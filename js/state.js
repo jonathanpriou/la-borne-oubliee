@@ -5,7 +5,8 @@ export const STORAGE_KEY = 'borne-oubliee.chapitre1.v1';
 
 // Ordre du parcours. "kind" choisit le contrôleur de l'écran (énigme, planche…).
 export const FLOW = [
-  { id: 'titre',        title: 'Écran titre',                     kind: 'title', ported: true },
+  { id: 'titre',        title: 'Couverture',                      kind: 'title', ported: true },
+  { id: 'menu',         title: 'Ouvrir l\'enquête',                kind: 'title', ported: true },
   { id: 'planche-1',    title: 'Planche I — la nuit du vol',      kind: 'comic', ported: true },
   { id: 'planche-2',    title: 'Planche II — le matin',           kind: 'comic', ported: true },
   { id: 'planche-3',    title: 'Planche III — la rencontre',      kind: 'comic', ported: true },

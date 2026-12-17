@@ -2,15 +2,15 @@
 import { DCLogic } from '../dc-lite.js';
 
 const TREES = [
-  { key: 'A', x: 59, y: 248 },
-  { key: 'B', x: 59, y: 368 },
-  { key: 'C', x: 438, y: 242 },
-  { key: 'D', x: 383, y: 87 }
+  { key: 'A', x: 93, y: 283 },
+  { key: 'B', x: 60, y: 348 },
+  { key: 'C', x: 377, y: 275 },
+  { key: 'D', x: 348, y: 143 }
 ];
 const WRONG = {
   B: "South, c'est le sud. Elle a écrit north : le nord, en haut du plan.",
   C: "Ce pont-là date de 2009. Elle a écrit old bridge : le vieux pont.",
-  D: "Big tree, c'est un grand arbre. Celui-ci est tout petit, et loin des ponts."
+  D: "Celui-ci est dans la cour de l'école, loin de la rivière. Elle a écrit north of the river, next to the old bridge."
 };
 const HINTS = [
   'Les mots importants : north = nord, river = rivière, old = vieux, bridge = pont, big tree = grand arbre.',

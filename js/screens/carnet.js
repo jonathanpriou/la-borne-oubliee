@@ -104,9 +104,9 @@ export function init(root, app) {
   const visited = PLACES.filter(p => solved >= p[0]).map(p => p[1]);
   $('#nb-map').setAttribute('aria-label', 'Plan ancien de Mirebourg dessiné à l\'encre.' + (visited.length ? ' Lieux visités : ' + visited.join(', ') + '.' : ' Aucun lieu visité pour l\'instant.'));
 
-  // Fermer : retour à l'écran en cours, ou à l'écran titre si le chapitre est fini
+  // Fermer : retour à l'écran en cours, ou au menu de l'enquête si le chapitre est fini
   const close = $('#close-carnet');
   const done = app.state.screen === 'carnet';
-  if (done) close.textContent = 'Retour à l\'écran titre';
-  close.addEventListener('click', () => app.go(done ? 'titre' : app.state.screen));
+  if (done) close.textContent = 'Retour au dossier';
+  close.addEventListener('click', () => app.go(done || app.from === 'menu' || !app.state.startedAt ? 'menu' : app.state.screen));
 }

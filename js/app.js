@@ -38,7 +38,7 @@ window.addEventListener('resize', fit);
 fit();
 
 // Écrans qui ont un script à eux ; les autres n'ont que des liens.
-const CONTROLLERS = new Set(['titre', 'planche-3', 'carnet']);
+const CONTROLLERS = new Set(['menu', 'planche-3', 'carnet']);
 
 const fragments = {};
 async function fragment(id) {
@@ -55,9 +55,10 @@ async function render(id) {
   const def = FLOW[screenIndex(id)];
   // Une nouvelle version attend : on la prend en passant sur un écran sans énigme en cours.
   if (updateReady && def.kind !== 'puzzle') { applyUpdate(); return; }
+  if (app.current !== id) app.from = app.current; // écran d'où l'on vient (le carnet y revient s'il a été ouvert depuis le menu)
   app.current = id;
-  // On mémorise où en est l'enfant (sauf l'écran titre et le carnet consulté en cours de route).
-  if (id !== 'titre' && id !== 'carnet') app.saveState({ screen: id, startedAt: app.state.startedAt || Date.now() });
+  // On mémorise où en est l'enfant (sauf la couverture, le menu et le carnet consulté en cours de route).
+  if (id !== 'titre' && id !== 'menu' && id !== 'carnet') app.saveState({ screen: id, startedAt: app.state.startedAt || Date.now() });
   if (id === 'carnet' && app.state.screen === 'planche-7') app.saveState({ screen: 'carnet' });
   const html = await fragment(id);
   if (app.current !== id) return; // une autre navigation est passée entre-temps

@@ -1,0 +1,63 @@
+<div style="position: relative; width: 1180px; height: 820px; overflow: hidden; background: #0A1222; font-family: 'Libre Baskerville', serif; color: #E8DCC0">
+<img src="assets/bd/MENU.jpg" alt="" aria-hidden="true" width="1180" height="820" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,8,15,0) 0%, rgba(5,8,15,0.05) 45%, rgba(5,8,15,0.55) 70%, rgba(5,8,15,0.7) 100%)"></div>
+
+<a href="#titre" style="position: absolute; left: 24px; top: 20px; display: flex; align-items: center; min-height: 44px; padding: 0 16px; background: rgba(9,13,22,0.6); border: 1px solid rgba(232,220,192,0.5); border-radius: 22px; color: #E8DCC0; font-size: 14px; text-decoration: none">← Couverture</a>
+
+<section aria-labelledby="menu-title" class="report" style="position: absolute; right: 44px; top: 30px; width: 470px; box-sizing: border-box; padding: 22px 28px 20px; color: #2A1A0E; transform: rotate(0.6deg); box-shadow: 0 16px 30px rgba(0,0,0,0.65); clip-path: polygon(0 1%, 30% 0, 70% 1%, 100% 0, 99% 50%, 100% 100%, 64% 99%, 30% 100%, 0 99%, 1% 50%); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px">
+<p style="margin: 0; font-family: 'Special Elite', monospace; font-size: 10.5px; letter-spacing: 0.1em; color: #5A4428; white-space: nowrap">COMMISSARIAT DE MIREBOURG · DOSSIER N° 1</p>
+<p style="margin: 0; padding: 2px 8px; border: 2px solid #8E2A21; color: #8E2A21; font-family: 'Special Elite', monospace; font-size: 12px; letter-spacing: 0.12em; transform: rotate(-4deg)">CONFIDENTIEL</p>
+</div>
+<div>
+<h1 id="menu-title" style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 34px; line-height: 1.05">L'Ombre de Mirebourg</h1>
+<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; color: #4A3520">Affaire du carnet de Léonie Marchand, volé au musée, vitrine VII.</p>
+</div>
+
+<button type="button" id="btn-new" class="btn-red" style="font-size: 23px; min-height: 54px">Nouvelle enquête</button>
+<button type="button" id="btn-resume" class="btn-ghost" style="flex-direction: column; min-height: 54px; color: #2A1A0E; border-color: #2A1A0E"><span style="font-family: 'IM Fell English SC', serif; font-size: 21px">Reprendre l'enquête</span><span id="resume-label" style="font-size: 13px; color: #5A4428"></span></button>
+<div style="display: flex; gap: 10px">
+<button type="button" id="btn-code" aria-expanded="false" aria-controls="code-form" class="btn-ghost" style="flex: 1; min-height: 46px; color: #2A1A0E; border: 1.5px solid #2A1A0E; font-size: 14px">J'ai un mot de passe</button>
+<a id="btn-carnet" href="#carnet" class="btn-ghost" style="flex: 1; min-height: 46px; color: #2A1A0E; border: 1.5px solid #2A1A0E; font-size: 14px">Mon carnet</a>
+</div>
+<form id="code-form" hidden style="display: flex; flex-direction: column; gap: 6px; margin: 0">
+<label for="code" style="font-size: 14px; color: #4A3520">Recopie le mot de passe de ton cahier</label>
+<div style="display: flex; gap: 8px">
+<input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PLUME-1" maxlength="12" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; background: #F4ECD8; color: #1E1C17; border: 2px solid #5A3A1C; padding: 0 12px; font-family: 'Special Elite', monospace; font-size: 19px; letter-spacing: 0.08em; text-transform: uppercase">
+<button type="submit" style="min-height: 46px; padding: 0 16px; background: #22385A; color: #E8DCC0; border: 2px solid #05080F; font-family: 'Libre Baskerville', serif; font-weight: 700; font-size: 14px">Valider</button>
+</div>
+<p id="code-msg" role="status" style="margin: 0; min-height: 18px; font-size: 13px; color: #8E2A21"></p>
+</form>
+
+<div style="border-top: 1.5px dashed #7A6444; padding-top: 10px">
+<h2 style="margin: 0 0 6px; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 20px">Les chapitres</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+<li style="display: flex; justify-content: space-between; gap: 10px"><span><strong style="font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 16px">1 · La borne oubliée</strong></span><span id="ch1-status" style="font-family: 'Kalam', cursive; font-size: 15px; color: #8E2A21"></span></li>
+<li style="display: flex; justify-content: space-between; gap: 10px; color: #7A6444"><span style="font-family: 'IM Fell English SC', serif; font-size: 16px">2 · ???</span><span style="font-family: 'Kalam', cursive; font-size: 15px">bientôt</span></li>
+<li style="display: flex; justify-content: space-between; gap: 10px; color: #7A6444"><span style="font-family: 'IM Fell English SC', serif; font-size: 16px">3 · ???</span><span style="font-family: 'Kalam', cursive; font-size: 15px">bientôt</span></li>
+</ol>
+</div>
+<button type="button" id="btn-parents" aria-haspopup="dialog" style="align-self: flex-start; min-height: 44px; padding: 0; background: transparent; border: none; color: #22385A; font-family: 'Libre Baskerville', serif; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">Pour les parents</button>
+</section>
+
+<div id="parents" hidden style="position: absolute; inset: 0; background: rgba(3,5,10,0.8); display: flex; align-items: center; justify-content: center; z-index: 10">
+<div class="parch" role="dialog" aria-modal="true" aria-labelledby="parents-title" style="width: 760px; max-height: 740px; overflow: auto; box-sizing: border-box; padding: 26px 32px; color: #2A1A0E; border: 2px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -6px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<h2 id="parents-title" style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 28px">Pour les parents</h2>
+<button type="button" id="parents-close" class="btn-ghost" style="min-height: 44px; color: #2A1A0E; border-color: #2A1A0E; font-size: 14px">Fermer</button>
+</div>
+<p style="margin: 0">Un jeu d'enquête en bande dessinée pour les enfants de CM2 et de 6e. Chaque étape fait travailler une matière : distinguer un fait d'une opinion, lire de l'anglais, les chiffres romains et les échelles, la classification des petites bêtes.</p>
+<h3 style="margin: 4px 0 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 20px">Installer le jeu sur une tablette</h3>
+<p style="margin: 0">Ouvrez le jeu dans le navigateur, puis choisissez « Sur l'écran d'accueil » (iPad, bouton Partager) ou « Installer l'application » (Android, menu ⋮). Une fois installé, il fonctionne sans connexion.</p>
+<h3 style="margin: 4px 0 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 20px">Données et sauvegarde</h3>
+<p style="margin: 0">Rien n'est envoyé sur Internet : ni compte, ni publicité, ni mesure d'audience. La partie et le nom de code restent sur cet appareil. À chaque étape, l'enfant recopie un mot de passe dans son cahier : il permet de reprendre la partie si l'appareil l'a oubliée.</p>
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" id="btn-erase" class="btn-ghost" style="min-height: 44px; color: #8E2A21; border-color: #8E2A21; font-size: 14px">Effacer la partie sur cet appareil</button>
+<p id="erase-msg" role="status" style="margin: 0; font-size: 13px; color: #8E2A21"></p>
+</div>
+<h3 style="margin: 4px 0 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 20px">Crédits</h3>
+<p style="margin: 0">Une histoire imaginée par Lina, Djon, Claude &amp; Gemini.</p>
+<p style="margin: 0">Illustrations peintes avec l'aide d'un outil d'intelligence artificielle (Gemini), puis relues et corrigées une à une. Polices libres, sous licence SIL Open Font License.</p>
+</div>
+</div>
+</div>
