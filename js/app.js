@@ -81,11 +81,16 @@ function route() {
 window.addEventListener('hashchange', route);
 
 // ---- Mode hors ligne et mises à jour (sans effet là où le navigateur ne le permet pas)
-let registration = null, updateReady = false, reloading = false;
-function applyUpdate() {
-  if (!registration || !registration.waiting || reloading) return;
-  reloading = true;
-  registration.waiting.postMessage('activer');
+// Une nouvelle version prend la main dès qu'elle est installée. La page la charge (rechargement)
+// tout de suite si l'écran n'est pas une énigme, sinon au prochain changement d'écran : on ne
+// charge jamais un écran de la nouvelle version avec le code de l'ancienne.
+let updateReady = false;
+window.__sw = { get ready() { return updateReady; } }; // utile pour les tests
+function applyUpdate() { location.reload(); }
+function markReady() {
+  updateReady = true;
+  const def = FLOW[screenIndex(app.current || 'titre')];
+  if (!def || def.kind !== 'puzzle') applyUpdate();
 }
 async function setupOffline() {
   let sw;
@@ -94,21 +99,11 @@ async function setupOffline() {
   if (!sw || !window.isSecureContext || window.self !== window.top) return;
   try {
     const hadController = !!sw.controller;
-    sw.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
-    registration = await sw.register('sw.js', { scope: './' });
-    const watch = w => w && w.addEventListener('statechange', () => {
-      if (w.state === 'installed' && sw.controller) markReady();
-    });
-    registration.addEventListener('updatefound', () => watch(registration.installing));
-    if (registration.waiting && sw.controller) markReady();
+    sw.addEventListener('controllerchange', () => { if (hadController) markReady(); });
+    const registration = await sw.register('sw.js', { scope: './' });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) registration.update().catch(() => {}); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { /* page de test ou navigateur sans ce mode : le jeu marche en ligne */ }
-}
-function markReady() {
-  updateReady = true;
-  const def = FLOW[screenIndex(app.current || 'titre')];
-  if (!def || def.kind !== 'puzzle') applyUpdate();
 }
 
 route();

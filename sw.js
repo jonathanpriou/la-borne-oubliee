@@ -1,12 +1,44 @@
 // Mode hors ligne de « Le Carnet de Léonie ». Fichier produit par build_sw.py : ne pas modifier à la main.
-// Chaque version a son propre cache, rempli d'un coup à l'installation : le jeu ne mélange jamais
-// des fichiers de deux versions. La nouvelle version attend que l'application lui dise de prendre
-// la main (jamais au milieu d'une énigme), puis l'ancienne est supprimée.
-const VERSION = '87df313c158a';
+// Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
+// version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
+// énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
+const VERSION = '5e3ff30779aa';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
  "manifest.webmanifest",
+ "assets/bd/P1-C1.jpg",
+ "assets/bd/P1-C2.jpg",
+ "assets/bd/P1-C3.jpg",
+ "assets/bd/P1-C4.jpg",
+ "assets/bd/P1-C5.jpg",
+ "assets/bd/P2-C1.jpg",
+ "assets/bd/P2-C2.jpg",
+ "assets/bd/P2-C3.jpg",
+ "assets/bd/P2-C4.jpg",
+ "assets/bd/P3-C1.jpg",
+ "assets/bd/P3-C2.jpg",
+ "assets/bd/P3-C3.jpg",
+ "assets/bd/P3-C4.jpg",
+ "assets/bd/P4-C1.jpg",
+ "assets/bd/P4-C2.jpg",
+ "assets/bd/P4-C3.jpg",
+ "assets/bd/P4-C4.jpg",
+ "assets/bd/P5-C1.jpg",
+ "assets/bd/P5-C2.jpg",
+ "assets/bd/P5-C3.jpg",
+ "assets/bd/P5-C4.jpg",
+ "assets/bd/P5-C5.jpg",
+ "assets/bd/P6-C1.jpg",
+ "assets/bd/P6-C2.jpg",
+ "assets/bd/P6-C3.jpg",
+ "assets/bd/P6-C4.jpg",
+ "assets/bd/P6-C5.jpg",
+ "assets/bd/P7-C1.jpg",
+ "assets/bd/P7-C2.jpg",
+ "assets/bd/P7-C3.jpg",
+ "assets/bd/P7-C4.jpg",
+ "assets/bd/P7-C5.jpg",
  "assets/fonts/im-fell-english-latin-400-italic.woff2",
  "assets/fonts/im-fell-english-latin-400-normal.woff2",
  "assets/fonts/im-fell-english-sc-latin-400-normal.woff2",
@@ -59,7 +91,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
+  event.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -68,8 +102,6 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
-
-self.addEventListener('message', event => { if (event.data === 'activer') self.skipWaiting(); });
 
 self.addEventListener('fetch', event => {
   const req = event.request;
