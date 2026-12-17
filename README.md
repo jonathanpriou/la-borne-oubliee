@@ -1,4 +1,4 @@
-# La Borne oubliée — chapitre 1
+# Le Carnet de Léonie — chapitre 1 : La borne oubliée
 
 Jeu d'enquête en bande dessinée pour les CM2 et les 6e. Application web installable, jouable sans connexion.
 Aucune donnée n'est collectée : la partie est enregistrée sur l'appareil du joueur.

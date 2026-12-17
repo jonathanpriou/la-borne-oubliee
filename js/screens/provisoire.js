@@ -25,7 +25,7 @@ export function init(root, app, def) {
   }
   root.innerHTML = `<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 20px 24px; background: radial-gradient(ellipse at 70% 30%, #1E2A3E 0%, #090D16 70%); display: flex; flex-direction: column; gap: 14px">
 <header style="height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #6B5A33">
-<button type="button" id="home" style="background: none; border: none; color: #EDE2C6; font-family: 'IM Fell English SC', serif; font-size: 24px; padding: 0; min-height: 44px">La Borne oubliée</button>
+<button type="button" id="home" style="background: none; border: none; color: #EDE2C6; font-family: 'IM Fell English SC', serif; font-size: 24px; padding: 0; min-height: 44px">Le Carnet de Léonie</button>
 <p style="margin: 0; font-size: 13px; letter-spacing: 0.24em; color: #C9B98F">ÉCRAN ${i + 1} SUR ${FLOW.length}</p>
 ${def.id === 'carnet' ? '<span></span>' : '<button type="button" id="open-carnet" class="btn-ghost" style="min-height: 44px; font-size: 14px; border-width: 1px; border-color: #B08A3E">Mon carnet</button>'}
 </header>

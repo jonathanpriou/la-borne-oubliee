@@ -1,4 +1,4 @@
-// La Borne oubliée — chapitre 1. Coquille de l'application : scène, navigation, sauvegarde.
+// Le Carnet de Léonie — chapitre 1, La borne oubliée. Coquille de l'application : scène, navigation, sauvegarde.
 import { FLOW, screenIndex, nextScreen, load, save } from './state.js';
 
 const stage = document.getElementById('stage');
@@ -70,7 +70,7 @@ async function render(id) {
   if (app.current !== id) return;
   await mod.init(stage, app, def);
   const h = stage.querySelector('h1, h2');
-  document.title = 'La Borne oubliée — ' + def.title;
+  document.title = 'Le Carnet de Léonie — ' + def.title;
   if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
 }
 

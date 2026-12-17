@@ -1,8 +1,8 @@
-// Mode hors ligne de « La Borne oubliée ». Fichier produit par build_sw.py : ne pas modifier à la main.
+// Mode hors ligne de « Le Carnet de Léonie ». Fichier produit par build_sw.py : ne pas modifier à la main.
 // Chaque version a son propre cache, rempli d'un coup à l'installation : le jeu ne mélange jamais
 // des fichiers de deux versions. La nouvelle version attend que l'application lui dise de prendre
 // la main (jamais au milieu d'une énigme), puis l'ancienne est supprimée.
-const VERSION = 'c3725d81f201';
+const VERSION = '87df313c158a';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
