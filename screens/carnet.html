@@ -1,0 +1,127 @@
+<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 22px 24px; background: radial-gradient(ellipse at 50% 40%, #24170E 0%, #0C0805 75%); font-family: 'Libre Baskerville', serif; color: #E8DCC0; display: flex; flex-direction: column; gap: 14px">
+
+<header style="height: 52px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #6B5A33">
+<p style="margin: 0; font-family: 'IM Fell English SC', serif; font-size: 24px; color: #EDE2C6">La Borne oubliée</p>
+<div style="display: flex; gap: 12px">
+<button type="button" id="close-carnet" style="display: flex; align-items: center; min-height: 44px; padding: 0 18px; background: #8E2A21; color: #F3E9D2; border: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 19px; text-decoration: none; cursor: pointer">Fermer le carnet</button>
+</div>
+</header>
+
+<div class="leather" style="flex: 1; min-height: 0; box-sizing: border-box; border: 1px solid #0B0705; border-radius: 12px; box-shadow: 0 18px 44px rgba(0,0,0,0.75), inset 0 0 0 7px rgba(0,0,0,0.25); padding: 16px; display: flex; position: relative">
+<div style="position: absolute; inset: 7px; border: 1.5px dashed #9C7A4A; border-radius: 8px; opacity: 0.55; pointer-events: none"></div>
+
+<section class="parch" style="position: relative; flex: 1; min-width: 0; box-sizing: border-box; color: #2A1A0E; padding: 24px 30px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset -26px 0 30px -18px rgba(60,35,10,0.55)">
+<div style="display: flex; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-family: 'IM Fell English', serif; font-weight: 400; font-size: 38px; line-height: 1.05">Carnet d'enquête</h1>
+<p style="margin: 6px 0 0; font-family: 'Kalam', cursive; font-size: 18px; color: #3A2412">appartient à : <span id="nb-name" style="font-weight: 700; border-bottom: 1.5px solid #3A2412"></span></p>
+<p style="margin: 14px 0 0; max-width: 300px; font-family: 'IM Fell English', serif; font-style: italic; font-size: 15px; line-height: 1.45; color: #4A3420">Affaire du carnet de Léonie Marchand, dérobé au musée de Mirebourg, vitrine VII.</p>
+</div>
+<figure style="margin: 0; flex-shrink: 0; transform: rotate(4deg); display: flex; flex-direction: column; align-items: center; gap: 4px">
+<svg viewBox="0 0 120 150" width="104" height="130" role="img" aria-label="Portrait ancien de Léonie Marchand, en chapeau d'exploratrice">
+<defs>
+<radialGradient id="sep" cx="0.5" cy="0.42" r="0.6"><stop offset="0.55" stop-color="#CDB68C"/><stop offset="1" stop-color="#8A6E44"/></radialGradient>
+<pattern id="hs" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V3" stroke="#3A2614" stroke-width="0.6"/></pattern>
+<clipPath id="ov"><ellipse cx="60" cy="75" rx="56" ry="71"/></clipPath>
+</defs>
+<rect x="0" y="0" width="120" height="150" fill="#F1E7CF"/>
+<g clip-path="url(#ov)">
+<rect width="120" height="150" fill="url(#sep)"/>
+<g stroke="#3A2614" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+<path d="M12 152 Q18 112 60 104 Q102 112 108 152Z" fill="#5A4128"/>
+<path d="M60 104 L48 152 M60 104 L72 152" fill="none" stroke-width="0.8"/>
+<path d="M60 104 Q84 112 96 132 L108 152 H90 Q86 124 70 110Z" fill="url(#hs)" stroke="none"/>
+<path d="M52 84 Q53 96 49 103 H71 Q67 96 68 84Z" fill="#D6BE96"/>
+<path d="M47 102 L60 113 L73 102 L71 94 Q60 99 49 94Z" fill="#EFE5CE"/>
+<path d="M60 38 Q80 39 83 60 Q85 74 79 84 Q71 95 60 95 Q48 94 42 84 Q36 72 37 59 Q40 39 60 38Z" fill="#DCC59E"/>
+<path d="M72 44 Q84 52 83 64 Q84 76 79 84 Q72 94 62 95 Q74 84 76 68 Q77 54 72 44Z" fill="url(#hs)" stroke="none"/>
+<path d="M37 64 Q34 40 60 34 Q86 38 84 64 Q82 48 66 45 Q60 44 58 48 Q52 44 44 50 Q38 56 37 64Z" fill="#3A2614"/>
+<path d="M37 62 Q34 76 40 86 Q38 74 41 64Z M84 62 Q86 76 81 86 Q83 74 81 64Z" fill="#3A2614"/>
+<ellipse cx="60" cy="34" rx="46" ry="8.5" fill="#4A3420"/>
+<path d="M39 32 Q41 13 60 12 Q79 13 81 32Z" fill="#4A3420"/>
+<path d="M40 27 Q60 31 80 27 L81 32 Q60 36 39 32Z" fill="#8E6A3A"/>
+<path d="M46 60 Q51 57 56 59 M64 59 Q69 57 74 60" fill="none" stroke-width="1.1"/>
+<path d="M47 64 Q51.5 61.5 56 64 Q51.5 66 47 64Z M64 64 Q68.5 61.5 73 64 Q68.5 66 64 64Z" fill="#F1E7CF" stroke-width="0.8"/>
+<circle cx="51.5" cy="64" r="1.6" fill="#2A1A0E" stroke="none"/><circle cx="68.5" cy="64" r="1.6" fill="#2A1A0E" stroke="none"/>
+<path d="M60 63 Q60 72 56.5 76.5 Q59 78.5 63 77" fill="none" stroke-width="0.9"/>
+<path d="M53.5 84 Q57 82.5 60 83.5 Q63 82.5 66.5 84 Q60 86.5 53.5 84Z" fill="#B07A5A" stroke-width="0.8"/>
+<path d="M56 88.5 Q60 89.5 64 88.5" fill="none" stroke-width="0.7"/>
+<circle cx="41" cy="80" r="1.4" fill="#E8DCC0" stroke-width="0.6"/>
+</g>
+</g>
+<ellipse cx="60" cy="75" rx="56" ry="71" fill="none" stroke="#6B4A28" stroke-width="2.5"/>
+<path d="M0 0 H26 L0 26Z M120 0 H94 L120 26Z M0 150 H26 L0 124Z M120 150 H94 L120 124Z" fill="#2A1A0E" opacity="0.85"/>
+</svg>
+<figcaption style="font-family: 'Kalam', cursive; font-size: 13px; color: #3A2412">Léonie M., 1868</figcaption>
+</figure>
+</div>
+
+<h2 style="margin: 4px 0 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 23px; color: #2A1A0E">Indices relevés</h2>
+<svg viewBox="0 0 200 8" width="200" height="8" style="margin-top: -8px" aria-hidden="true"><path d="M2 5 Q60 1 120 4 T198 3" fill="none" stroke="#5A3A1C" stroke-width="1.4" stroke-linecap="round"/></svg>
+<ol id="nb-clues" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-family: Kalam, cursive; font-size: 17px; line-height: 1.35; color: #2E1E10"></ol>
+
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px">
+<h2 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 23px; color: #2A1A0E">Fragments de la page</h2>
+<p id="nb-count" style="margin: 0; font-family: 'Kalam', cursive; font-size: 17px; color: #3A2412"></p>
+</div>
+<div id="nb-frags" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px"></div>
+
+<div id="nb-stamp" style="margin-top: auto; align-self: flex-start; transform: rotate(-3deg); border: 2.5px solid #8E2A21; outline: 1px solid #8E2A21; outline-offset: 2px; padding: 6px 14px; font-family: 'Special Elite', monospace; font-size: 15px; letter-spacing: 0.12em; color: #8E2A21; opacity: 0.88">MOT DE PASSE · <span id="nb-pw"></span></div>
+</section>
+
+<div style="width: 10px; flex-shrink: 0; background: linear-gradient(to right, #3A2412, #120A05 50%, #3A2412)" aria-hidden="true"></div>
+
+<section class="parch" style="position: relative; flex: 1; min-width: 0; box-sizing: border-box; color: #2A1A0E; padding: 24px 30px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 26px 0 30px -18px rgba(60,35,10,0.55)">
+<svg viewBox="0 0 500 384" width="100%" style="display: block" role="img" id="nb-map" aria-label="Plan ancien de Mirebourg dessiné à l'encre.">
+<defs>
+<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V4" stroke="#5A3A1C" stroke-width="0.7"/></pattern>
+<pattern id="wv" width="12" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5 q3 -2.5 6 0 t6 0" fill="none" stroke="#3A4E66" stroke-width="0.7"/></pattern>
+</defs>
+<g fill="none" stroke="#3A2412" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="44" width="492" height="336" stroke-width="1.6"/>
+<rect x="9" y="49" width="482" height="326" stroke-width="0.6"/>
+<path d="M120 6 H380 Q392 6 392 18 V30 Q392 40 380 40 H120 Q108 40 108 30 V18 Q108 6 120 6Z" fill="#E9DCBC" stroke-width="1.2"/>
+<path d="M108 14 Q96 14 96 22 Q96 32 108 30 M392 14 Q404 14 404 22 Q404 32 392 30" stroke-width="1"/>
+<path d="M9 252 Q120 228 250 256 T491 246 V280 Q380 298 250 286 T9 284Z" fill="url(#wv)" stroke-width="1.1"/>
+<path d="M9 140 H491 M9 148 H491" stroke-width="0.9"/>
+<path d="M246 49 V252 M254 49 V140 M254 148 V252" stroke-width="0.9"/>
+<path d="M70 375 L104 286 M80 375 L112 290 M386 256 V375 M394 256 V375" stroke-width="0.9"/>
+<g fill="url(#hatch)" stroke-width="1">
+<path d="M30 64 H104 V128 H30Z"/><path d="M290 62 H350 V128 H290Z"/><path d="M396 60 H468 V128 H396Z"/>
+<path d="M150 162 H222 V220 H150Z"/><path d="M300 184 H366 V232 H300Z"/><path d="M140 306 H230 V360 H140Z"/><path d="M288 308 H356 V356 H288Z"/>
+</g>
+<path d="M150 96 L188 74 L226 96Z M152 96 H224 V130 H152Z" fill="#E9DCBC" stroke-width="1"/>
+<path d="M162 100 V128 M176 100 V128 M200 100 V128 M214 100 V128" stroke-width="0.7"/>
+<rect x="86" y="232" width="32" height="62" fill="#E9DCBC" stroke-width="1"/>
+<path d="M86 246 H118 M86 262 H118 M86 278 H118" stroke-width="0.6"/>
+<rect x="378" y="244" width="24" height="48" fill="#E9DCBC" stroke-width="1"/>
+<circle cx="250" cy="144" r="15" fill="#E9DCBC" stroke-width="1"/><circle cx="250" cy="144" r="8" fill="url(#wv)" stroke-width="0.8"/>
+<g stroke-width="0.9"><circle cx="66" cy="214" r="9"/><circle cx="56" cy="222" r="6"/><circle cx="76" cy="222" r="6"/><path d="M66 228 V236"/>
+<circle cx="440" cy="196" r="7"/><circle cx="300" cy="364" r="0"/><circle cx="452" cy="200" r="5"/></g>
+</g>
+<g transform="translate(440 320)" fill="none" stroke="#3A2412" stroke-width="0.9">
+<circle r="30"/><circle r="24" stroke-width="0.5"/>
+<path d="M0 -40 L6 0 L0 40 L-6 0Z" fill="#3A2412"/>
+<path d="M0 -40 L6 0 L-6 0Z" fill="#8E2A21" stroke="none"/>
+<path d="M-40 0 L0 5 L40 0 L0 -5Z" fill="#E9DCBC"/>
+<path d="M-20 -20 L3 -3 M20 20 L-3 3 M20 -20 L3 -3 M-20 20 L-3 3" stroke-width="0.6"/>
+</g>
+<g font-family="IM Fell English" fill="#2A1A0E">
+<text x="250" y="29" font-size="17" text-anchor="middle" font-style="italic">Plan de la ville de Mirebourg</text>
+<text x="440" y="274" font-size="12" text-anchor="middle">N</text>
+<text x="188" y="69" font-size="13" text-anchor="middle" font-style="italic">le Musée</text>
+<text x="310" y="170" font-size="14" font-style="italic">la Fontaine</text>
+<text x="300" y="248" font-size="12" font-style="italic" fill="#3A4E66">la Rivière</text>
+</g>
+<g id="seal-1">
+<path d="M278 144 q12 -14 24 -2 q8 12 -4 22 q-14 8 -22 -4 q-6 -8 2 -16z" fill="#8E2A21" stroke="#5A1812" stroke-width="1.5"/>
+<path d="M283 152 l5 5 l9 -10" fill="none" stroke="#F1E0C8" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g id="seal-2" transform="translate(-176 70)"><path d="M278 144 q12 -14 24 -2 q8 12 -4 22 q-14 8 -22 -4 q-6 -8 2 -16z" fill="#8E2A21" stroke="#5A1812" stroke-width="1.5"/><path d="M283 152 l5 5 l9 -10" fill="none" stroke="#F1E0C8" stroke-width="2" stroke-linecap="round"/></g>
+<g id="q-1"><circle cx="290" cy="150" r="11" fill="#E9DCBC" stroke="#5A3A1C" stroke-width="1.2" stroke-dasharray="3 2.5"/><text x="290" y="155" font-family="Kalam" font-size="15" fill="#5A3A1C" text-anchor="middle">?</text></g>
+<g id="q-2"><circle cx="102" cy="214" r="11" fill="none" stroke="#5A3A1C" stroke-width="1.2" stroke-dasharray="3 2.5"/><text x="102" y="219" font-family="Kalam" font-size="15" fill="#5A3A1C" text-anchor="middle">?</text></g>
+</svg>
+<ul id="nb-places" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-family: 'Kalam', cursive; font-size: 17px; color: #2E1E10"></ul>
+</section>
+</div>
+</div>

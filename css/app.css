@@ -1,0 +1,44 @@
+/* La Borne oubliée — feuille de styles commune.
+   Polices hébergées avec l'application (licence OFL) : aucune requête vers un service tiers. */
+@font-face { font-family: 'IM Fell English'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/im-fell-english-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-style: italic; font-weight: 400; font-display: swap; src: url(../assets/fonts/im-fell-english-latin-400-italic.woff2) format('woff2'); }
+@font-face { font-family: 'IM Fell English SC'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/im-fell-english-sc-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Josefin Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/fonts/josefin-sans-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Josefin Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/fonts/josefin-sans-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Kalam'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/kalam-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Kalam'; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/fonts/kalam-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Libre Baskerville'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/libre-baskerville-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Libre Baskerville'; font-style: italic; font-weight: 400; font-display: swap; src: url(../assets/fonts/libre-baskerville-latin-400-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Libre Baskerville'; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/fonts/libre-baskerville-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Patrick Hand SC'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/patrick-hand-sc-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/special-elite-latin-400-normal.woff2) format('woff2'); }
+
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: #03050A; overflow: hidden; }
+body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* La scène fait toujours 1180 x 820 ; elle est mise à l'échelle pour tenir dans l'écran, bandes noires autour. */
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1180px; height: 820px;
+  transform-origin: 50% 50%; overflow: hidden; background: #0A0F19;
+  font-family: 'Libre Baskerville', serif; color: #E8DCC0;
+}
+#stage a { color: #E8DCC0; }
+#stage button, #stage a { cursor: pointer; }
+#stage :focus-visible { outline: 3px solid #F0B95A; outline-offset: 2px; }
+#stage [tabindex="-1"]:focus { outline: none; }
+
+.parch { background: #E8D9B5 url(../assets/tex/parchment.jpg) center/cover; }
+.report { background: #EFE6CC url(../assets/tex/report.jpg) center/cover; }
+.leather { background: #3A2416 url(../assets/tex/leather.jpg) center/cover; }
+
+/* Boutons communs */
+.btn-red { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; background: #8E2A21; color: #F3E9D2 !important; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 21px; text-decoration: none; }
+.btn-ghost { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; background: transparent; color: #E8DCC0; border: 2px solid #E8DCC0; font-family: 'Libre Baskerville', serif; font-size: 15px; text-decoration: none; }
+.btn-red[disabled], .btn-ghost[disabled] { opacity: 0.4; cursor: default; }
+
+/* Message bref en bas de la scène */
+#toast { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 640px; box-sizing: border-box; padding: 12px 20px; background: #E8DCC0; color: #1E1A12; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'Libre Baskerville', serif; font-size: 15px; text-align: center; box-shadow: 0 8px 18px rgba(0,0,0,0.6); z-index: 50; }
+#toast[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
