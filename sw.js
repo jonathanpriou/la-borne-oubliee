@@ -2,11 +2,23 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = '5e3ff30779aa';
+const VERSION = 'ceba271eb558';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
  "manifest.webmanifest",
+ "assets/bd/COUVERTURE.jpg",
+ "assets/bd/E-ARCHI.jpg",
+ "assets/bd/E-BORNE.jpg",
+ "assets/bd/E-BOULANGER.jpg",
+ "assets/bd/E-COFFRE.jpg",
+ "assets/bd/E-FONTAINE.jpg",
+ "assets/bd/E-GARCON.jpg",
+ "assets/bd/E-JOGGEUSE.jpg",
+ "assets/bd/E-LEONIE.jpg",
+ "assets/bd/E-MOSAIQUE.jpg",
+ "assets/bd/E-PLAN.jpg",
+ "assets/bd/MENU.jpg",
  "assets/bd/P1-C1.jpg",
  "assets/bd/P1-C2.jpg",
  "assets/bd/P1-C3.jpg",
@@ -68,16 +80,17 @@ const FILES = [
  "js/puzzles/etape-3.js",
  "js/puzzles/etape-4.js",
  "js/screens/carnet.js",
+ "js/screens/menu.js",
  "js/screens/planche-3.js",
  "js/screens/provisoire.js",
  "js/screens/puzzle.js",
  "js/screens/statique.js",
- "js/screens/titre.js",
  "screens/carnet.html",
  "screens/etape-1.html",
  "screens/etape-2.html",
  "screens/etape-3.html",
  "screens/etape-4.html",
+ "screens/menu.html",
  "screens/planche-1.html",
  "screens/planche-2.html",
  "screens/planche-3.html",
