@@ -7,9 +7,11 @@ export async function init(root, app, def) {
   const { Component } = await import('../puzzles/' + def.id + '.js');
   if (app.current !== def.id) return;
   const html = tpl.innerHTML;
-  mount(root, html, Component, comp => {
-    if (comp.state.solved && (app.state.solved || 0) < def.step) {
+  const comp = mount(root, html, Component, c => {
+    if (c.state.solved && (app.state.solved || 0) < def.step) {
       app.saveState({ solved: def.step });
     }
   });
+  // On revient sur une énigme déjà résolue (bouton Retour) : elle s'affiche résolue, la suite reste ouverte.
+  if ((app.state.solved || 0) >= def.step && comp.alreadySolved) comp.setState(comp.alreadySolved());
 }
