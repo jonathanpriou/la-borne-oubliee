@@ -90,6 +90,10 @@ class Component extends DCLogic {
     if (word === 'CLE') { this.setState({ msg: "Les Romains n'avaient pas d'accents, mais ce cadenas a été fabriqué par quelqu'un de très pointilleux.", tries: this.state.tries + 1 }); return; }
     this.setState({ msg: 'Le cadenas ne bouge pas. Vérifie chaque bête avec la clé, une par une, puis prends leurs premières lettres.', tries: this.state.tries + 1 });
   }
+  // état d'une énigme déjà résolue, quand on y revient avec le bouton Retour
+  alreadySolved() {
+    return { res: { 0: 'coccinelle', 1: 'limace', 2: 'escargot' }, node: { 0: 'coccinelle', 1: 'limace', 2: 'escargot' }, wheels: [2, 12, 5], solved: true };
+  }
   hintClick() {
     if (this.state.solved) return;
     if (this.state.hint < 3) { this.setState({ hint: this.state.hint + 1 }); return; }

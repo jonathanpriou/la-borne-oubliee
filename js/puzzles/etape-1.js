@@ -61,6 +61,12 @@ class Component extends DCLogic {
     const ok = CARDS.every(c => a[c.id] === c.ans);
     this.setState({ checked: true, solved: ok });
   }
+  // état d'une énigme déjà résolue, quand on y revient avec le bouton Retour
+  alreadySolved() {
+    const all = {};
+    CARDS.forEach(c => { all[c.id] = c.ans; });
+    return { answers: all, checked: true, solved: true };
+  }
   hintClick() {
     if (this.state.solved) return;
     if (this.state.hint < 3) { this.setState({ hint: this.state.hint + 1 }); return; }

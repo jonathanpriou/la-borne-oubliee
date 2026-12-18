@@ -74,6 +74,8 @@ class Component extends DCLogic {
     if (name === 'Les Sources') { this.setState({ picked: name, solved: true }); return; }
     this.setState({ picked: name, msg: V_WRONG[name] });
   }
+  // état d'une énigme déjà résolue, quand on y revient avec le bouton Retour
+  alreadySolved() { return { q1: '12', q2: '18', step: 3, rulerX: 58, picked: 'Les Sources', solved: true }; }
   hintClick() {
     const s = this.state;
     if (s.solved) return;

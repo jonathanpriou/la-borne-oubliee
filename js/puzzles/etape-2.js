@@ -52,6 +52,8 @@ class Component extends DCLogic {
     const tried = Object.assign({}, this.state.tried, { [k]: true });
     this.setState({ tried, last: k, solved: k === 'A' });
   }
+  // état d'une énigme déjà résolue, quand on y revient avec le bouton Retour
+  alreadySolved() { return { solved: true, tried: Object.assign({}, this.state.tried, { A: true }) }; }
   hintClick() {
     if (this.state.solved) return;
     if (this.state.hint < 3) { this.setState({ hint: this.state.hint + 1 }); return; }
