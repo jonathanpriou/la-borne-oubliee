@@ -1,0 +1,99 @@
+<template id="dc-tpl">
+<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 22px 24px; background: radial-gradient(ellipse at 70% 30%, #2A2418 0%, #0E0B07 70%); font-family: 'Libre Baskerville', serif; color: #E8DCC0; display: flex; flex-direction: column; gap: 14px">
+
+<header style="height: 52px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #6B5A33">
+<p style="margin: 0; font-family: 'IM Fell English SC', serif; font-size: 24px; color: #EDE2C6">Le Carnet de Léonie</p>
+<div style="display: flex; align-items: center; gap: 14px">
+<p style="margin: 0; font-size: 13px; letter-spacing: 0.24em; color: #C9B98F">ÉTAPE IV SUR IV · QUI A PRIS L'AMPHORE ?</p>
+<div style="display: flex; gap: 6px" aria-hidden="true">
+<span style="width: 10px; height: 10px; transform: rotate(45deg); background: #F0B95A; border: 1px solid #0B0F17"></span><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #F0B95A; border: 1px solid #0B0F17"></span><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #F0B95A; border: 1px solid #0B0F17"></span><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #F0B95A; border: 1px solid #0B0F17"></span>
+</div>
+</div>
+<div style="display: flex; gap: 10px"><a data-retour href="#c3-planche-7" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #B08A3E; color: #E8DCC0; font-size: 14px; text-decoration: none">← Retour</a><a href="#menu" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #B08A3E; color: #E8DCC0; font-size: 14px; text-decoration: none">Dossier</a><a href="#c3-carnet" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #B08A3E; color: #E8DCC0; font-size: 14px; text-decoration: none">Mon carnet</a></div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 22px">
+
+<aside style="position: relative; width: 320px; flex-shrink: 0; box-sizing: border-box; border: 2px solid #E8DCC0; outline: 2px solid #05080F; background: #0C1320; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+<!--peint:archi--><img src="assets/bd/E-ARCHI.jpg" alt="" aria-hidden="true" width="316" height="706" decoding="async" style="display: block; width: 316px; height: 706px; object-fit: cover; object-position: center bottom; position: absolute; left: 0; bottom: 0">
+<!--peint:bulle--><button type="button" onClick="{{hintClick}}" style="position: relative; min-height: 46px; background: rgba(9,13,22,0.85); color: #E8DCC0; border: 1px solid #B08A3E; font-family: 'Libre Baskerville', serif; font-size: 14px">{{hintLabel}}</button>
+<!--peint:bulle2--><div style="position: relative; box-sizing: border-box; height: 160px; display: flex; align-items: center; justify-content: center; background: transparent; color: #1A1A1A; border: 1.5px solid transparent; border-radius: 48% / 26%; padding: 16px 22px"><!--forme--><style>.b-sans{display:none}aside:has(.report) .b-avec{display:none}aside:has(.report) .b-sans{display:block}</style><svg class="b-avec" viewBox="0 0 288 160" width="288" height="160" aria-hidden="true" style="position: absolute; left: -1.5px; top: -1.5px; z-index: 0; overflow: visible; pointer-events: none"><path d="M172.9 159.4 L180.5 159.0 L188.0 158.4 L195.4 157.7 L202.7 156.8 L209.7 155.9 L216.6 154.8 L223.3 153.6 L229.8 152.3 L236.0 150.9 L241.9 149.4 L247.5 147.8 L252.8 146.1 L257.8 144.3 L262.5 142.5 L266.8 140.5 L270.8 138.5 L274.3 136.4 L277.5 134.3 L280.2 132.1 L282.6 129.9 L284.5 127.7 L286.0 125.4 L287.1 123.1 L287.8 120.7 L288.0 118.4 L288.0 41.6 L287.8 39.3 L287.1 36.9 L286.0 34.6 L284.5 32.3 L282.6 30.1 L280.2 27.9 L277.5 25.7 L274.3 23.6 L270.8 21.5 L266.8 19.5 L262.5 17.5 L257.8 15.7 L252.8 13.9 L247.5 12.2 L241.9 10.6 L236.0 9.1 L229.8 7.7 L223.3 6.4 L216.6 5.2 L209.7 4.1 L202.7 3.2 L195.4 2.3 L188.0 1.6 L180.5 1.0 L172.9 0.6 L165.2 0.3 L157.5 0.1 L149.8 0.0 L138.2 0.0 L130.5 0.1 L122.8 0.3 L115.1 0.6 L107.5 1.0 L100.0 1.6 L92.6 2.3 L85.3 3.2 L78.3 4.1 L71.4 5.2 L64.7 6.4 L58.2 7.7 L52.0 9.1 L46.1 10.6 L40.5 12.2 L35.2 13.9 L30.2 15.7 L25.5 17.5 L21.2 19.5 L17.2 21.5 L13.7 23.6 L10.5 25.7 L7.8 27.9 L5.4 30.1 L3.5 32.3 L2.0 34.6 L0.9 36.9 L0.2 39.3 L0.0 41.6 L0.0 118.4 L0.2 120.7 L0.9 123.1 L2.0 125.4 L3.5 127.7 L5.4 129.9 L7.8 132.1 L10.5 134.3 L13.7 136.4 L17.2 138.5 L21.2 140.5 L25.5 142.5 L30.2 144.3 L35.2 146.1 L40.5 147.8 L46.1 149.4 L52.0 150.9 L58.2 152.3 L64.7 153.6 L71.4 154.8 L78.3 155.9 L85.3 156.8 L92.6 157.7 L100.0 158.4 L107.5 159.0 L115.1 159.4 L122.8 159.7 L130.5 159.9 L138.2 160.0 L149.8 160.0 L154.6 160.0 L154.6 162.6 L154.7 167.9 L154.8 173.1 L155.0 178.3 L155.3 183.5 L155.7 188.7 L156.2 193.9 L156.8 199.1 L157.4 204.2 L158.2 209.4 L159.0 214.6 L159.9 219.7 L160.9 224.9 L162.0 230.0 L163.2 235.2 L164.5 240.3 L165.8 245.5 L167.2 250.6 L168.8 255.7 L170.4 260.8 L172.1 265.9 L173.9 271.0 L172.9 265.8 L172.0 260.7 L171.3 255.5 L170.6 250.3 L170.0 245.2 L169.4 240.0 L169.0 234.8 L168.7 229.6 L168.4 224.4 L168.2 219.1 L168.2 213.9 L168.2 208.7 L168.2 203.5 L168.4 198.2 L168.7 193.0 L169.0 187.7 L169.5 182.5 L170.0 177.2 L170.6 171.9 L171.3 166.7 L172.1 161.4 L172.4 159.4 L172.9 159.4Z" fill="#F6F1E4" stroke="#05080F" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="b-sans" viewBox="0 0 288 160" width="288" height="160" aria-hidden="true" style="position: absolute; left: -1.5px; top: -1.5px; z-index: 0; overflow: visible; pointer-events: none"><path d="M149.8 0.0 L157.5 0.1 L165.2 0.3 L172.9 0.6 L180.5 1.0 L188.0 1.6 L195.4 2.3 L202.7 3.2 L209.7 4.1 L216.6 5.2 L223.3 6.4 L229.8 7.7 L236.0 9.1 L241.9 10.6 L247.5 12.2 L252.8 13.9 L257.8 15.7 L262.5 17.5 L266.8 19.5 L270.8 21.5 L274.3 23.6 L277.5 25.7 L280.2 27.9 L282.6 30.1 L284.5 32.3 L286.0 34.6 L287.1 36.9 L287.8 39.3 L288.0 41.6 L288.0 118.4 L287.8 120.7 L287.1 123.1 L286.0 125.4 L284.5 127.7 L282.6 129.9 L280.2 132.1 L277.5 134.3 L274.3 136.4 L270.8 138.5 L266.8 140.5 L262.5 142.5 L257.8 144.3 L252.8 146.1 L247.5 147.8 L241.9 149.4 L236.0 150.9 L229.8 152.3 L223.3 153.6 L216.6 154.8 L209.7 155.9 L202.7 156.8 L195.4 157.7 L188.0 158.4 L180.5 159.0 L172.9 159.4 L165.2 159.7 L157.5 159.9 L149.8 160.0 L138.2 160.0 L130.5 159.9 L122.8 159.7 L115.1 159.4 L107.5 159.0 L100.0 158.4 L92.6 157.7 L85.3 156.8 L78.3 155.9 L71.4 154.8 L64.7 153.6 L58.2 152.3 L52.0 150.9 L46.1 149.4 L40.5 147.8 L35.2 146.1 L30.2 144.3 L25.5 142.5 L21.2 140.5 L17.2 138.5 L13.7 136.4 L10.5 134.3 L7.8 132.1 L5.4 129.9 L3.5 127.7 L2.0 125.4 L0.9 123.1 L0.2 120.7 L0.0 118.4 L0.0 41.6 L0.2 39.3 L0.9 36.9 L2.0 34.6 L3.5 32.3 L5.4 30.1 L7.8 27.9 L10.5 25.7 L13.7 23.6 L17.2 21.5 L21.2 19.5 L25.5 17.5 L30.2 15.7 L35.2 13.9 L40.5 12.2 L46.1 10.6 L52.0 9.1 L58.2 7.7 L64.7 6.4 L71.4 5.2 L78.3 4.1 L85.3 3.2 L92.6 2.3 L100.0 1.6 L107.5 1.0 L115.1 0.6 L122.8 0.3 L130.5 0.1 L138.2 0.0 L149.8 0.0Z" fill="#F6F1E4" stroke="#05080F" stroke-width="1.6" stroke-linejoin="round"/></svg><!--/forme-->
+<p style="position: relative; z-index: 1; margin: 0; font-family: 'Patrick Hand SC', cursive; font-size: 17px; line-height: 1.22; text-align: center">{{archi}}</p>
+
+</div>
+<sc-for list="{{hints}}" as="h" hint-placeholder-count="0">
+<div class="report" style="position: relative; color: #2A1A0E; padding: 10px 12px 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.55); clip-path: polygon(0 3%, 25% 0, 55% 4%, 80% 0, 100% 3%, 98% 50%, 100% 97%, 70% 100%, 40% 96%, 12% 100%, 0 96%, 2% 50%)">
+<p style="margin: 0; font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.3"><strong>{{h.label}} —</strong> {{h.text}}</p>
+</div>
+</sc-for>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div>
+<h1 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #EDE2C6">Qui a pris l'amphore ?</h1>
+<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">Croise les indices : qui était où, et à quel moment ? Lucius est-il vraiment le voleur ?</p>
+</div>
+<div style="display: flex; gap: 14px">
+<section aria-label="Les indices" style="width: 300px; flex-shrink: 0; box-sizing: border-box; padding: 10px 14px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.3">
+<h2 style="margin: 0 0 4px; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 19px">Les indices</h2>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px">
+<li>Le gardien de la porte : « Lucius est sorti avec son mulet au coucher du soleil. Les portes ferment à la nuit. »</li>
+<li>Les traces du mulet descendent jusqu'au gué de la rivière, et ne remontent pas.</li>
+<li>Matu allume son feu à l'aube, jamais avant, et n'a pas quitté son atelier.</li>
+<li>Sur l'amphore, celui qui l'a portée a gratté son nom : <span style="font-family: 'Libre Baskerville', serif; letter-spacing: 0.1em">ΔΑΝΟ</span>.</li>
+</ol>
+</section>
+<section aria-label="Tablette : l'alphabet grec" style="flex: 1; min-width: 0; position: relative; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #6A5232">
+<img src="assets/bd/c3/E-TABLETTE.jpg" alt="" aria-hidden="true" width="456" height="220" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<div style="position: absolute; left: 14px; top: 12px; box-sizing: border-box; padding: 8px 12px; background: rgba(239,226,194,0.92); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Libre Baskerville', serif">
+<p style="margin: 0 0 4px; font-family: 'IM Fell English SC', serif; font-size: 15px">Lettres grecques</p>
+<div style="display: grid; grid-template-columns: repeat(4, 54px); gap: 2px 6px; font-size: 15px">
+<span>Α = A</span><span>Β = B</span><span>Γ = G</span><span>Δ = D</span><span>Ε = E</span><span>Λ = L</span><span>Ν = N</span><span>Ο = O</span>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-family: 'Kalam', cursive; font-size: 16px">ΔΑΝΟ, ça se lit : <input type="text" maxlength="8" aria-label="Le nom gratté sur l'amphore, en lettres de chez nous" value="{{name}}" onInput="{{setName}}" disabled="{{solved}}" style="width: 110px; height: 34px; box-sizing: border-box; font-family: 'Special Elite', monospace; font-size: 18px; text-transform: uppercase; background: #FBF4E2; border: 1px solid #5A3A1C"></label>
+</div>
+</section>
+</div>
+<section aria-label="La grille de déduction" style="box-sizing: border-box; padding: 8px 14px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; display: flex; gap: 22px; align-items: flex-start">
+<div role="group" aria-label="Qui était où ?" style="display: grid; grid-template-columns: 62px repeat(3, 86px); gap: 3px; align-items: center; font-family: 'Chiffres', 'Libre Baskerville', serif; font-size: 13px">
+<span></span><span style="height: 34px; display: flex; align-items: flex-end; justify-content: center; text-align: center; line-height: 1.1">au gué</span><span style="height: 34px; display: flex; align-items: flex-end; justify-content: center; text-align: center; line-height: 1.1">au cellier</span><span style="height: 34px; display: flex; align-items: flex-end; justify-content: center; text-align: center; line-height: 1.1">à l'atelier</span>
+<sc-for list="{{gridPlaces}}" as="r">
+<span style="text-align: right; padding-right: 6px; font-size: 15px">{{r.who}}</span>
+<sc-for list="{{r.cells}}" as="c"><button type="button" onClick="{{c.click}}" aria-label="{{c.label}}" disabled="{{solved}}" style="width: 86px; height: 40px; background: #FBF4E2; border: 1.5px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 22px; line-height: 1; color: {{c.color}}">{{c.mark}}</button></sc-for>
+</sc-for>
+</div>
+<div role="group" aria-label="Qui, à quel moment ?" style="display: grid; grid-template-columns: 62px repeat(3, 86px); gap: 3px; align-items: center; font-family: 'Chiffres', 'Libre Baskerville', serif; font-size: 13px">
+<span></span><span style="height: 34px; display: flex; align-items: flex-end; justify-content: center; text-align: center; line-height: 1.1">au coucher du soleil</span><span style="height: 34px; display: flex; align-items: flex-end; justify-content: center; text-align: center; line-height: 1.1">à minuit</span><span style="height: 34px; display: flex; align-items: flex-end; justify-content: center; text-align: center; line-height: 1.1">à l'aube</span>
+<sc-for list="{{gridTimes}}" as="r">
+<span style="text-align: right; padding-right: 6px; font-size: 15px">{{r.who}}</span>
+<sc-for list="{{r.cells}}" as="c"><button type="button" onClick="{{c.click}}" aria-label="{{c.label}}" disabled="{{solved}}" style="width: 86px; height: 40px; background: #FBF4E2; border: 1.5px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 22px; line-height: 1; color: {{c.color}}">{{c.mark}}</button></sc-for>
+</sc-for>
+</div>
+</section>
+<p style="margin: -4px 0 0; font-size: 13px; color: #C9B98F">Touche une case : ✓ puis ✗ puis vide.</p>
+<sc-if value="{{notSolved}}">
+<div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; border-top: 1px solid #3A3222; padding-top: 10px">
+<p style="margin: 0; font-size: 15px; color: #D8CCAE">Remplis les deux grilles et lis le nom grec, puis vérifie.</p>
+<button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
+</div>
+</sc-if>
+<sc-if value="{{solved}}">
+<div style="margin-top: auto; display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-family: 'Chiffres', 'IM Fell English', serif; font-style: italic; font-size: 16px; line-height: 1.4; color: #E8DCC0">Cinto, la gorge serrée : « Dano… mon frère ? » Lucius est innocent : ce sont les preuves qui le disent, pas les soupçons.</p>
+<p style="margin: 0; font-size: 12px; color: #C9B98F">Partie enregistrée sur cet appareil. Rien n'est envoyé sur Internet.</p>
+</div>
+<div style="position: relative; flex-shrink: 0; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.6))">
+<div class="parch" style="color: #2A1A0E; padding: 10px 16px 9px; transform: rotate(-1deg); clip-path: polygon(0 3%, 14% 0, 40% 3%, 66% 0, 88% 3%, 100% 0, 99% 50%, 100% 100%, 76% 97%, 50% 100%, 24% 97%, 0 100%, 2% 50%)">
+<p style="margin: 0; font-family: 'Special Elite', monospace; font-size: 10px; letter-spacing: 0.16em; color: #5A4428">MOT DE PASSE D'ÉTAPE</p>
+<p style="margin: 2px 0 0; font-family: 'Special Elite', monospace; font-size: 28px; line-height: 1.1; letter-spacing: 0.06em">TONNEAU-4</p>
+<p style="margin: 0; font-family: 'Kalam', cursive; font-size: 14px; line-height: 1.25; color: #3A2412">Recopie-le dans ton cahier.</p>
+</div>
+</div>
+<a href="#c3-planche-8" style="display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; background: #8E2A21; color: #F3E9D2; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 21px; text-decoration: none; white-space: nowrap">Étape suivante →</a>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</template>
