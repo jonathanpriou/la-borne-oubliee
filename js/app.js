@@ -1,5 +1,5 @@
-// Le Carnet de Léonie — chapitres 1 et 2. Coquille de l'application : scène, navigation, sauvegarde.
-import { load, save, load2, save2, screenDef, nextScreenAny, setLastChapter, furthestOf } from './state.js';
+// Le Carnet de Léonie — chapitres 1 à 3. Coquille de l'application : scène, navigation, sauvegarde.
+import { load, save, load2, save2, load3, save3, screenDef, nextScreenAny, setLastChapter, furthestOf } from './state.js';
 
 const stage = document.getElementById('stage');
 const toastEl = document.getElementById('toast');
@@ -7,7 +7,7 @@ const storage = (() => { try { return window.localStorage; } catch (e) { return 
 
 const app = {
   // Une sauvegarde par chapitre ; app.state est celle du chapitre de l'écran affiché (le chapitre 1 hors du jeu).
-  states: { 1: load(storage), 2: load2(storage) },
+  states: { 1: load(storage), 2: load2(storage), 3: load3(storage) },
   chapter: 1,
   get state() { return this.states[this.chapter]; },
   set state(v) { this.states[this.chapter] = v; },
@@ -15,7 +15,7 @@ const app = {
   current: null,
   saveState(patch) {
     if (patch) Object.assign(this.state, patch);
-    const ok = (this.chapter === 2 ? save2 : save)(storage, this.state);
+    const ok = (this.chapter === 3 ? save3 : this.chapter === 2 ? save2 : save)(storage, this.state);
     if (!ok && this.storageOk) { this.storageOk = false; this.toast("Cet appareil n'accepte pas la sauvegarde. Garde bien tes mots de passe d'étape."); }
     return ok;
   },
@@ -42,7 +42,7 @@ window.addEventListener('resize', fit);
 fit();
 
 // Écrans qui ont un script à eux ; les autres n'ont que des liens.
-const CONTROLLERS = new Set(['menu', 'planche-3', 'carnet', 'c2-carnet']);
+const CONTROLLERS = new Set(['menu', 'planche-3', 'carnet', 'c2-carnet', 'c3-carnet']);
 
 const fragments = {};
 async function fragment(id) {
@@ -63,20 +63,26 @@ async function render(id) {
     save2(storage, app.states[2]);
   }
   // Le chapitre 2 ne s'ouvre qu'avec son code : sans lui, retour au dossier.
-  if (def.ch === 2 && !app.states[2].unlocked) { id = 'menu'; def = screenDef(id); if (location.hash !== '#menu') history.replaceState(null, '', '#menu'); }
+  // Fin du chapitre 2 : le chapitre 3 s'ouvre tout seul.
+  if (!app.states[3].unlocked && (id === 'c2-planche-8' || app.states[2].screen === 'c2-planche-8' || app.states[2].screen === 'c2-carnet')) {
+    app.states[3] = Object.assign({}, app.states[3], { unlocked: true });
+    save3(storage, app.states[3]);
+  }
+  if ((def.ch === 2 || def.ch === 3) && !app.states[def.ch].unlocked) { id = 'menu'; def = screenDef(id); if (location.hash !== '#menu') history.replaceState(null, '', '#menu'); }
   // Une nouvelle version attend : on la prend en passant sur un écran sans énigme en cours.
   if (updateReady && def.kind !== 'puzzle') { applyUpdate(); return; }
   if (app.current !== id) app.from = app.current; // écran d'où l'on vient (le carnet y revient s'il a été ouvert depuis le menu)
   app.current = id;
-  app.chapter = def.ch === 2 ? 2 : 1;
+  app.chapter = def.ch === 2 || def.ch === 3 ? def.ch : 1;
   // On mémorise où en est l'enfant (sauf la couverture, le menu et le carnet consulté en cours de route).
-  if (id !== 'titre' && id !== 'menu' && id !== 'carnet' && id !== 'c2-carnet') {
+  if (id !== 'titre' && id !== 'menu' && id !== 'carnet' && id !== 'c2-carnet' && id !== 'c3-carnet') {
     // Le point de reprise reste le plus loin atteint : relire une planche depuis le sommaire ne fait pas reculer.
     app.saveState({ screen: app.state.startedAt ? furthestOf(app.state.screen, id) : id, startedAt: app.state.startedAt || Date.now() });
     setLastChapter(storage, app.chapter);
   }
   if (id === 'carnet' && app.state.screen === 'planche-7') app.saveState({ screen: 'carnet' });
   if (id === 'c2-carnet' && app.state.screen === 'c2-planche-8') app.saveState({ screen: 'c2-carnet' });
+  if (id === 'c3-carnet' && app.state.screen === 'c3-planche-10') app.saveState({ screen: 'c3-carnet' });
   const html = await fragment(id);
   if (app.current !== id) return; // une autre navigation est passée entre-temps
   stage.innerHTML = html || '';

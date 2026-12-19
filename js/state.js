@@ -147,14 +147,15 @@ export const STEP_TITLES2 = {
 export function screenDef(id) {
   const d = FLOW.find(s => s.id === id);
   if (d) return Object.assign({ ch: 1 }, d);
-  return FLOW2.find(s => s.id === id) || null;
+  return FLOW2.find(s => s.id === id) || FLOW3.find(s => s.id === id) || null;
 }
 export function nextScreenAny(id) {
   const d = screenDef(id);
   if (!d) return null;
-  if (d.ch !== 2) return nextScreen(id);
-  const i = FLOW2.findIndex(s => s.id === id);
-  return i >= 0 && i < FLOW2.length - 1 ? FLOW2[i + 1].id : null;
+  if (d.ch !== 2 && d.ch !== 3) return nextScreen(id);
+  const F = d.ch === 3 ? FLOW3 : FLOW2;
+  const i = F.findIndex(s => s.id === id);
+  return i >= 0 && i < F.length - 1 ? F[i + 1].id : null;
 }
 
 export function freshState2() {
@@ -211,7 +212,7 @@ export function reset2(storage) {
 // Dernier chapitre joué, pour « Reprendre l'enquête ».
 export const LAST_KEY = 'borne-oubliee.dernier-chapitre';
 export function lastChapter(storage) {
-  try { return storage && storage.getItem(LAST_KEY) === '2' ? 2 : 1; } catch (e) { return 1; }
+  try { const v = storage && storage.getItem(LAST_KEY); return v === '3' ? 3 : v === '2' ? 2 : 1; } catch (e) { return 1; }
 }
 export function setLastChapter(storage, ch) {
   try { storage && storage.setItem(LAST_KEY, String(ch)); } catch (e) { /* rien */ }
@@ -220,6 +221,98 @@ export function setLastChapter(storage, ch) {
 // Ordre d'un écran dans son chapitre (pour garder le point le plus loin atteint : relire ne fait pas reculer).
 export function orderOf(id) {
   const i = FLOW.findIndex(s => s.id === id);
-  return i >= 0 ? i : FLOW2.findIndex(s => s.id === id);
+  if (i >= 0) return i;
+  const j = FLOW2.findIndex(s => s.id === id);
+  return j >= 0 ? j : FLOW3.findIndex(s => s.id === id);
 }
 export function furthestOf(a, b) { return orderOf(b) > orderOf(a) ? b : a; }
+
+// ---------------------------------------------------------------------------------------------
+// Chapitre 3 — Le Feu de l'oppidum. Même principe que le chapitre 2 : sauvegarde à part, ouverture
+// à la fin du chapitre 2 ou avec son code.
+
+export const STORAGE_KEY3 = 'borne-oubliee.chapitre3.v1';
+export const UNLOCK_CODE3 = 'OPPIDUM';
+
+export const FLOW3 = [
+  { id: 'c3-planche-1',  title: 'Chapitre 3 · Planche I — le Châtelard',          kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-etape-1',    title: 'Chapitre 3 · Étape 1 — le motif du rempart',       kind: 'puzzle', step: 1, ch: 3, ported: true },
+  { id: 'c3-planche-2',  title: 'Chapitre 3 · Planche II — la bascule',            kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-3',  title: 'Chapitre 3 · Planche III — l\'oppidum',            kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-4',  title: 'Chapitre 3 · Planche IV — la forge',              kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-5',  title: 'Chapitre 3 · Planche V — l\'amphore disparue',     kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-etape-2',    title: 'Chapitre 3 · Étape 2 — la balance du bronzier',    kind: 'puzzle', step: 2, ch: 3, ported: true },
+  { id: 'c3-sauvegarde', title: 'Chapitre 3 · Fin de la matinée et sauvegarde',     kind: 'save', step: 2, ch: 3, ported: true },
+  { id: 'c3-planche-6',  title: 'Chapitre 3 · Planche VI — midi sur le rempart',    kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-etape-3',    title: 'Chapitre 3 · Étape 3 — les mots de Cinto',         kind: 'puzzle', step: 3, ch: 3, ported: true },
+  { id: 'c3-planche-7',  title: 'Chapitre 3 · Planche VII — chez la tonnelière',    kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-etape-4',    title: 'Chapitre 3 · Étape 4 — qui a pris l\'amphore ?',   kind: 'puzzle', step: 4, ch: 3, ported: true },
+  { id: 'c3-planche-8',  title: 'Chapitre 3 · Planche VIII — le feu du départ',     kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-9',  title: 'Chapitre 3 · Planche IX — avant / maintenant',     kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-10', title: 'Chapitre 3 · Planche X — la page de Léonie',       kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-carnet',     title: 'Chapitre 3 · Carnet d\'enquête',                   kind: 'notebook', ch: 3, ported: true }
+];
+
+export const PASSWORDS3 = {
+  'LYRE-1': { solved: 1, resume: 'c3-planche-2' },
+  'FIBULE-2': { solved: 2, resume: 'c3-sauvegarde' },
+  'CHENE-3': { solved: 3, resume: 'c3-planche-7' },
+  'TONNEAU-4': { solved: 4, resume: 'c3-planche-8' }
+};
+
+export const STEP_TITLES3 = {
+  1: 'Le motif du rempart',
+  2: 'La balance du bronzier',
+  3: 'Les mots de Cinto',
+  4: 'Qui a pris l\'amphore ?'
+};
+
+export function freshState3() {
+  return { v: 1, unlocked: false, solved: 0, screen: 'c3-planche-1', startedAt: null };
+}
+
+export function applyPassword3(state, raw) {
+  const key = normalizePassword(raw);
+  if (key === UNLOCK_CODE3) {
+    return { ok: true, key, unlock: true, state: Object.assign({}, state, { unlocked: true }) };
+  }
+  const p = PASSWORDS3[key];
+  if (!p) return { ok: false, state };
+  return {
+    ok: true, key,
+    state: Object.assign({}, state, { unlocked: true, solved: Math.max(state.solved || 0, p.solved), screen: p.resume, startedAt: state.startedAt || Date.now() })
+  };
+}
+
+export function resumeLabel3(state) {
+  if (!state || !state.unlocked || !state.startedAt) return null;
+  const i = FLOW3.findIndex(s => s.id === state.screen);
+  if (i < 0) return null;
+  const step = Math.min(4, (state.solved || 0) + 1);
+  if (state.screen === 'c3-carnet' || state.screen === 'c3-planche-10') return 'Chapitre terminé · Épilogue';
+  if (i === 0) return 'Prologue';
+  return 'Étape ' + step + ' · ' + STEP_TITLES3[step];
+}
+
+export function load3(storage) {
+  try {
+    const raw = storage && storage.getItem(STORAGE_KEY3);
+    if (!raw) return freshState3();
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1 || !FLOW3.some(d => d.id === s.screen)) return freshState3();
+    return Object.assign(freshState3(), s);
+  } catch (e) { return freshState3(); }
+}
+
+export function save3(storage, state) {
+  if (!storage) return false;
+  try { storage.setItem(STORAGE_KEY3, JSON.stringify(state)); return true; }
+  catch (e) { return false; }
+}
+
+// Recommencer le chapitre 3 : il reste ouvert.
+export function reset3(storage) {
+  const s = Object.assign(freshState3(), { unlocked: true });
+  save3(storage, s);
+  return s;
+}
