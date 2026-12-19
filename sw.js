@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = 'c8fd077f73d6';
+const VERSION = 'dd5bb1ec1f89';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -127,6 +127,10 @@ const FILES = [
  "assets/bd/c3/C3-P10-C2.jpg",
  "assets/bd/c3/C3-P10-C3.jpg",
  "assets/bd/c3/C3-P10-C4.jpg",
+ "assets/bd/c3/C3-P11-C1.jpg",
+ "assets/bd/c3/C3-P11-C2.jpg",
+ "assets/bd/c3/C3-P11-C3.jpg",
+ "assets/bd/c3/C3-P11-C4.jpg",
  "assets/bd/c3/C3-P2-C1.jpg",
  "assets/bd/c3/C3-P2-C2.jpg",
  "assets/bd/c3/C3-P2-C3.jpg",
@@ -139,7 +143,6 @@ const FILES = [
  "assets/bd/c3/C3-P4-C2.jpg",
  "assets/bd/c3/C3-P4-C3.jpg",
  "assets/bd/c3/C3-P4-C4.jpg",
- "assets/bd/c3/C3-P4-C5.jpg",
  "assets/bd/c3/C3-P5-C1.jpg",
  "assets/bd/c3/C3-P5-C2.jpg",
  "assets/bd/c3/C3-P5-C3.jpg",
@@ -164,6 +167,7 @@ const FILES = [
  "assets/bd/c3/C3-P9-C2.jpg",
  "assets/bd/c3/C3-P9-C3.jpg",
  "assets/bd/c3/C3-P9-C4.jpg",
+ "assets/bd/c3/C3-P9-C5.jpg",
  "assets/bd/c3/E-BALANCE.jpg",
  "assets/bd/c3/E-CHATELARD.jpg",
  "assets/bd/c3/E-CINTO.jpg",
@@ -240,6 +244,7 @@ const FILES = [
  "screens/c3-etape-4.html",
  "screens/c3-planche-1.html",
  "screens/c3-planche-10.html",
+ "screens/c3-planche-11.html",
  "screens/c3-planche-2.html",
  "screens/c3-planche-3.html",
  "screens/c3-planche-4.html",
