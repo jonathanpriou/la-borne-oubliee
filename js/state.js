@@ -235,29 +235,30 @@ export const STORAGE_KEY3 = 'borne-oubliee.chapitre3.v1';
 export const UNLOCK_CODE3 = 'OPPIDUM';
 
 export const FLOW3 = [
-  { id: 'c3-planche-1',  title: 'Chapitre 3 · Planche I — le Châtelard',          kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-1',  title: 'Chapitre 3 · Planche I — au musée',            kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-2',  title: 'Chapitre 3 · Planche II — le Châtelard',          kind: 'comic', ch: 3, ported: true },
   { id: 'c3-etape-1',    title: 'Chapitre 3 · Étape 1 — le motif du rempart',       kind: 'puzzle', step: 1, ch: 3, ported: true },
-  { id: 'c3-planche-2',  title: 'Chapitre 3 · Planche II — la bascule',            kind: 'comic', ch: 3, ported: true },
-  { id: 'c3-planche-3',  title: 'Chapitre 3 · Planche III — l\'oppidum',            kind: 'comic', ch: 3, ported: true },
-  { id: 'c3-planche-4',  title: 'Chapitre 3 · Planche IV — la forge',              kind: 'comic', ch: 3, ported: true },
-  { id: 'c3-planche-5',  title: 'Chapitre 3 · Planche V — l\'amphore disparue',     kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-3',  title: 'Chapitre 3 · Planche III — la bascule',           kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-4',  title: 'Chapitre 3 · Planche IV — l\'oppidum',             kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-5',  title: 'Chapitre 3 · Planche V — la forge',               kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-6',  title: 'Chapitre 3 · Planche VI — l\'amphore disparue',    kind: 'comic', ch: 3, ported: true },
   { id: 'c3-etape-2',    title: 'Chapitre 3 · Étape 2 — la balance du bronzier',    kind: 'puzzle', step: 2, ch: 3, ported: true },
   { id: 'c3-sauvegarde', title: 'Chapitre 3 · Fin de la matinée et sauvegarde',     kind: 'save', step: 2, ch: 3, ported: true },
-  { id: 'c3-planche-6',  title: 'Chapitre 3 · Planche VI — midi sur le rempart',    kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-7',  title: 'Chapitre 3 · Planche VII — midi sur le rempart',   kind: 'comic', ch: 3, ported: true },
   { id: 'c3-etape-3',    title: 'Chapitre 3 · Étape 3 — les mots de Cinto',         kind: 'puzzle', step: 3, ch: 3, ported: true },
-  { id: 'c3-planche-7',  title: 'Chapitre 3 · Planche VII — chez la tonnelière',    kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-8',  title: 'Chapitre 3 · Planche VIII — chez la tonnelière',   kind: 'comic', ch: 3, ported: true },
   { id: 'c3-etape-4',    title: 'Chapitre 3 · Étape 4 — qui a pris l\'amphore ?',   kind: 'puzzle', step: 4, ch: 3, ported: true },
-  { id: 'c3-planche-8',  title: 'Chapitre 3 · Planche VIII — le feu du départ',     kind: 'comic', ch: 3, ported: true },
-  { id: 'c3-planche-9',  title: 'Chapitre 3 · Planche IX — avant / maintenant',     kind: 'comic', ch: 3, ported: true },
-  { id: 'c3-planche-10', title: 'Chapitre 3 · Planche X — la page de Léonie',       kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-9',  title: 'Chapitre 3 · Planche IX — le feu du départ',       kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-10', title: 'Chapitre 3 · Planche X — avant / maintenant',      kind: 'comic', ch: 3, ported: true },
+  { id: 'c3-planche-11', title: 'Chapitre 3 · Planche XI — la page de Léonie',      kind: 'comic', ch: 3, ported: true },
   { id: 'c3-carnet',     title: 'Chapitre 3 · Carnet d\'enquête',                   kind: 'notebook', ch: 3, ported: true }
 ];
 
 export const PASSWORDS3 = {
-  'LYRE-1': { solved: 1, resume: 'c3-planche-2' },
+  'LYRE-1': { solved: 1, resume: 'c3-planche-3' },
   'FIBULE-2': { solved: 2, resume: 'c3-sauvegarde' },
-  'CHENE-3': { solved: 3, resume: 'c3-planche-7' },
-  'TONNEAU-4': { solved: 4, resume: 'c3-planche-8' }
+  'CHENE-3': { solved: 3, resume: 'c3-planche-8' },
+  'TONNEAU-4': { solved: 4, resume: 'c3-planche-9' }
 };
 
 export const STEP_TITLES3 = {
@@ -289,7 +290,7 @@ export function resumeLabel3(state) {
   const i = FLOW3.findIndex(s => s.id === state.screen);
   if (i < 0) return null;
   const step = Math.min(4, (state.solved || 0) + 1);
-  if (state.screen === 'c3-carnet' || state.screen === 'c3-planche-10') return 'Chapitre terminé · Épilogue';
+  if (state.screen === 'c3-carnet' || state.screen === 'c3-planche-11') return 'Chapitre terminé · Épilogue';
   if (i === 0) return 'Prologue';
   return 'Étape ' + step + ' · ' + STEP_TITLES3[step];
 }
