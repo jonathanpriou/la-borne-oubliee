@@ -1,6 +1,6 @@
 // « Ouvrir l'enquête » : nouvelle enquête, reprise, mot de passe d'étape, carnet, chapitres, page pour les parents.
 // (La couverture, elle, n'a qu'un lien vers cet écran.)
-import { freshState, applyPassword, resumeLabel, reset, applyPassword2, resumeLabel2, save2, freshState2, lastChapter, reset2 } from '../state.js';
+import { freshState, applyPassword, resumeLabel, reset, applyPassword2, resumeLabel2, save2, freshState2, lastChapter, reset2, applyPassword3, resumeLabel3, save3, freshState3, reset3 } from '../state.js';
 
 export function init(root, app) {
   const $ = sel => root.querySelector(sel);
@@ -8,9 +8,14 @@ export function init(root, app) {
   const st2 = () => app.states[2];
   const label2 = resumeLabel2(st2());
   // « Reprendre » rouvre le dernier chapitre joué ; le chapitre 1 garde son libellé d'origine.
-  const on2 = lastChapter(store) === 2 && !!label2;
-  const label = on2 ? (label2.startsWith('Chapitre terminé') ? 'Chapitre 2 terminé · Épilogue' : 'Chapitre 2 · ' + label2) : resumeLabel(app.state);
+  const st3 = () => app.states[3];
+  const label3 = resumeLabel3(st3());
+  const on3 = lastChapter(store) === 3 && !!label3;
+  const on2 = !on3 && lastChapter(store) === 2 && !!label2;
+  const label = on3 ? (label3.startsWith('Chapitre terminé') ? 'Chapitre 3 terminé · Épilogue' : 'Chapitre 3 · ' + label3)
+    : on2 ? (label2.startsWith('Chapitre terminé') ? 'Chapitre 2 terminé · Épilogue' : 'Chapitre 2 · ' + label2) : resumeLabel(app.state);
   if (on2) $('#btn-carnet').setAttribute('href', '#c2-carnet');
+  if (on3) $('#btn-carnet').setAttribute('href', '#c3-carnet');
   const resumeBtn = $('#btn-resume');
   if (label) { $('#resume-label').textContent = label; }
   else { resumeBtn.disabled = true; resumeBtn.style.opacity = '0.4'; $('#resume-label').textContent = 'Aucune partie sur cet appareil'; }
@@ -35,6 +40,32 @@ export function init(root, app) {
   showCh2();
   ch2Btn.addEventListener('click', openCh2);
 
+  // Chapitre 3 : même principe, ouvert à la fin du chapitre 2 ou avec son code.
+  const ch3Btn = $('#btn-ch3');
+  const showCh3 = () => {
+    const s = st3(), l = resumeLabel3(s);
+    if (!s.unlocked) return;
+    $('#ch3-locked').hidden = true; ch3Btn.hidden = false;
+    $('#ch3-row').style.color = '#2A1A0E';
+    $('#ch3-status').style.color = '#8E2A21';
+    $('#ch3-status').textContent = !l ? 'à commencer' : l.startsWith('Chapitre terminé') ? 'résolu ✓' : 'en cours · ' + l.split(' · ')[0];
+  };
+  const openCh3 = () => {
+    const s = st3();
+    if (!s.startedAt) { s.startedAt = Date.now(); s.screen = 'c3-planche-1'; save3(store, s); }
+    app.go(s.screen);
+  };
+  showCh3();
+  ch3Btn.addEventListener('click', openCh3);
+  const restart3Row = $('#ch3-restart-row'), restart3Btn = $('#btn-ch3-restart'), restart3Msg = $('#ch3-restart-msg');
+  restart3Row.hidden = !(st3().unlocked && st3().startedAt);
+  let restart3Armed = false;
+  restart3Btn.addEventListener('click', () => {
+    if (!restart3Armed) { restart3Armed = true; restart3Btn.textContent = 'Oui, recommencer'; restart3Msg.textContent = 'Les énigmes seront à refaire.'; return; }
+    app.states[3] = reset3(store);
+    openCh3();
+  });
+
   // Recommencer le chapitre 2 : deux appuis ; le chapitre reste ouvert et le chapitre 1 n'est pas touché.
   const restartRow = $('#ch2-restart-row'), restartBtn = $('#btn-ch2-restart'), restartMsg = $('#ch2-restart-msg');
   const showRestart = () => { const s = st2(); restartRow.hidden = !(s.unlocked && s.startedAt); };
@@ -56,7 +87,7 @@ export function init(root, app) {
   // « Nouvelle enquête » repart du début, sans question : pour continuer, il y a « Reprendre l'enquête »
   // et, si l'appareil a oublié la partie, les mots de passe d'étape.
   $('#btn-new').addEventListener('click', startNew);
-  resumeBtn.addEventListener('click', () => { if (label) app.go(on2 ? st2().screen : app.state.screen); });
+  resumeBtn.addEventListener('click', () => { if (label) app.go(on3 ? st3().screen : on2 ? st2().screen : app.state.screen); });
 
   const form = $('#code-form'), toggle = $('#btn-code'), input = $('#code'), msg = $('#code-msg');
   toggle.addEventListener('click', () => {
@@ -74,6 +105,14 @@ export function init(root, app) {
         save2(store, r2.state);
         if (r2.unlock) { app.toast('Le chapitre 2 est ouvert : Le Serment de la fontaine.'); openCh2(); }
         else { app.toast('Mot de passe ' + r2.key + ' accepté. L\'enquête reprend !'); app.go(r2.state.screen); }
+        return;
+      }
+      const r3 = applyPassword3(st3(), input.value);
+      if (r3.ok) {
+        app.states[3] = r3.state;
+        save3(store, r3.state);
+        if (r3.unlock) { app.toast('Le chapitre 3 est ouvert : Le Feu de l\'oppidum.'); openCh3(); }
+        else { app.toast('Mot de passe ' + r3.key + ' accepté. L\'enquête reprend !'); app.go(r3.state.screen); }
         return;
       }
     }
@@ -100,11 +139,15 @@ export function init(root, app) {
     app.state = freshState();
     app.states[2] = freshState2();
     save2(store, app.states[2]);
+    app.states[3] = freshState3();
+    save3(store, app.states[3]);
     eraseMsg.textContent = 'Partie effacée.';
     erase.disabled = true; erase.textContent = 'Effacer la partie sur cet appareil';
     resumeBtn.disabled = true; resumeBtn.style.opacity = '0.4'; $('#resume-label').textContent = 'Aucune partie sur cet appareil';
     $('#ch1-status').textContent = 'à commencer';
     ch2Btn.hidden = true; $('#ch2-locked').hidden = false; restartRow.hidden = true;
     $('#ch2-row').style.color = '#7A6444'; $('#ch2-status').style.color = ''; $('#ch2-status').textContent = 'avec un code';
+    ch3Btn.hidden = true; $('#ch3-locked').hidden = false; restart3Row.hidden = true;
+    $('#ch3-row').style.color = '#7A6444'; $('#ch3-status').style.color = ''; $('#ch3-status').textContent = 'avec un code';
   });
 }
