@@ -1,5 +1,5 @@
 // Carnet d'enquête : se remplit selon la progression sauvegardée.
-import { PASSWORDS } from '../state.js';
+import { PASSWORDS, save2 } from '../state.js';
 
 const PW = Object.fromEntries(Object.entries(PASSWORDS).map(([k, v]) => [v.solved, k]));
 
@@ -109,4 +109,17 @@ export function init(root, app) {
   const done = app.state.screen === 'carnet';
   if (done) close.textContent = 'Retour au dossier';
   close.addEventListener('click', () => app.go(done || app.from === 'menu' || !app.state.startedAt ? 'menu' : app.state.screen));
+
+  // Chapitre 1 terminé : le chapitre 2 est ouvert, avec son code pour une autre tablette.
+  const next2 = $('#nb-next2');
+  if (done && next2) {
+    next2.hidden = false;
+    $('#nb-go2').addEventListener('click', () => {
+      const s2 = app.states[2];
+      s2.unlocked = true;
+      if (!s2.startedAt) { s2.startedAt = Date.now(); s2.screen = 'c2-planche-1'; }
+      try { save2(window.localStorage, s2); } catch (e) { /* stockage indisponible */ }
+      app.go(s2.screen);
+    });
+  }
 }
