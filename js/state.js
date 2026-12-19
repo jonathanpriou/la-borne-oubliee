@@ -100,3 +100,115 @@ export function reset(storage) {
   try { storage && storage.removeItem(STORAGE_KEY); } catch (e) { /* rien */ }
   return freshState();
 }
+
+// ---------------------------------------------------------------------------------------------
+// Chapitre 2 — Le Serment de la fontaine. Sauvegarde à part : le chapitre 1 n'est jamais touché.
+// Le chapitre 2 ne s'ouvre qu'avec un code, tapé dans « J'ai un mot de passe ».
+
+export const STORAGE_KEY2 = 'borne-oubliee.chapitre2.v1';
+export const UNLOCK_CODE = 'COCARDE';
+
+export const FLOW2 = [
+  { id: 'c2-planche-1',  title: 'Chapitre 2 · Planche I — la cocarde pâlie',     kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-etape-1',    title: 'Chapitre 2 · Étape 1 — l\'heure du serment',     kind: 'puzzle', step: 1, ch: 2, ported: true },
+  { id: 'c2-planche-2',  title: 'Chapitre 2 · Planche II — midi sur la place',   kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-3',  title: 'Chapitre 2 · Planche III — 13 juillet 1790',    kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-4',  title: 'Chapitre 2 · Planche IV — l\'imprimerie',        kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-etape-2',    title: 'Chapitre 2 · Étape 2 — le billet de plomb',      kind: 'puzzle', step: 2, ch: 2, ported: true },
+  { id: 'c2-sauvegarde', title: 'Chapitre 2 · Fin de la journée et sauvegarde',   kind: 'save', step: 2, ch: 2, ported: true },
+  { id: 'c2-planche-5',  title: 'Chapitre 2 · Planche V — le coffre vide',       kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-etape-3',    title: 'Chapitre 2 · Étape 3 — la frise des témoins',    kind: 'puzzle', step: 3, ch: 2, ported: true },
+  { id: 'c2-planche-6',  title: 'Chapitre 2 · Planche VI — le relais du coche',  kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-etape-4',    title: 'Chapitre 2 · Étape 4 — le chef-lieu',            kind: 'puzzle', step: 4, ch: 2, ported: true },
+  { id: 'c2-planche-7',  title: 'Chapitre 2 · Planche VII — chez la brodeuse',   kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-8',  title: 'Chapitre 2 · Planche VIII — le serment',        kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-carnet',     title: 'Chapitre 2 · Carnet d\'enquête',                 kind: 'notebook', ch: 2, ported: true }
+];
+
+export const PASSWORDS2 = {
+  'MIDI-1': { solved: 1, resume: 'c2-planche-2' },
+  'PLOMB-2': { solved: 2, resume: 'c2-sauvegarde' },
+  'FRISE-3': { solved: 3, resume: 'c2-planche-6' },
+  'HAMPE-4': { solved: 4, resume: 'c2-planche-7' }
+};
+
+export const STEP_TITLES2 = {
+  1: 'L\'heure du serment',
+  2: 'Le billet de plomb',
+  3: 'La frise des témoins',
+  4: 'Le chef-lieu du district'
+};
+
+// Écran du parcours, quel que soit le chapitre (le chapitre 1 garde ses fonctions à lui, plus haut).
+export function screenDef(id) {
+  const d = FLOW.find(s => s.id === id);
+  if (d) return Object.assign({ ch: 1 }, d);
+  return FLOW2.find(s => s.id === id) || null;
+}
+export function nextScreenAny(id) {
+  const d = screenDef(id);
+  if (!d) return null;
+  if (d.ch !== 2) return nextScreen(id);
+  const i = FLOW2.findIndex(s => s.id === id);
+  return i >= 0 && i < FLOW2.length - 1 ? FLOW2[i + 1].id : null;
+}
+
+export function freshState2() {
+  return { v: 1, unlocked: false, solved: 0, screen: 'c2-planche-1', startedAt: null };
+}
+
+// Le code d'ouverture ou un mot de passe d'étape du chapitre 2. Un mot de passe d'étape ouvre aussi le chapitre.
+export function applyPassword2(state, raw) {
+  const key = normalizePassword(raw);
+  if (key === UNLOCK_CODE) {
+    return { ok: true, key, unlock: true, state: Object.assign({}, state, { unlocked: true }) };
+  }
+  const p = PASSWORDS2[key];
+  if (!p) return { ok: false, state };
+  return {
+    ok: true, key,
+    state: Object.assign({}, state, { unlocked: true, solved: Math.max(state.solved || 0, p.solved), screen: p.resume, startedAt: state.startedAt || Date.now() })
+  };
+}
+
+export function resumeLabel2(state) {
+  if (!state || !state.unlocked || !state.startedAt) return null;
+  const i = FLOW2.findIndex(s => s.id === state.screen);
+  if (i < 0) return null;
+  const step = Math.min(4, (state.solved || 0) + 1);
+  if (state.screen === 'c2-carnet' || state.screen === 'c2-planche-8') return 'Chapitre terminé · Épilogue';
+  if (i <= FLOW2.findIndex(s => s.id === 'c2-planche-1')) return 'Prologue';
+  return 'Étape ' + step + ' · ' + STEP_TITLES2[step];
+}
+
+export function load2(storage) {
+  try {
+    const raw = storage && storage.getItem(STORAGE_KEY2);
+    if (!raw) return freshState2();
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1 || !FLOW2.some(d => d.id === s.screen)) return freshState2();
+    return Object.assign(freshState2(), s);
+  } catch (e) { return freshState2(); }
+}
+
+export function save2(storage, state) {
+  if (!storage) return false;
+  try { storage.setItem(STORAGE_KEY2, JSON.stringify(state)); return true; }
+  catch (e) { return false; }
+}
+
+// Recommencer le chapitre 2 : il reste ouvert.
+export function reset2(storage) {
+  const s = Object.assign(freshState2(), { unlocked: true });
+  save2(storage, s);
+  return s;
+}
+
+// Dernier chapitre joué, pour « Reprendre l'enquête ».
+export const LAST_KEY = 'borne-oubliee.dernier-chapitre';
+export function lastChapter(storage) {
+  try { return storage && storage.getItem(LAST_KEY) === '2' ? 2 : 1; } catch (e) { return 1; }
+}
+export function setLastChapter(storage, ch) {
+  try { storage && storage.setItem(LAST_KEY, String(ch)); } catch (e) { /* rien */ }
+}

@@ -1,27 +1,31 @@
-// Le Carnet de Léonie — chapitre 1, La borne oubliée. Coquille de l'application : scène, navigation, sauvegarde.
-import { FLOW, screenIndex, nextScreen, load, save } from './state.js';
+// Le Carnet de Léonie — chapitres 1 et 2. Coquille de l'application : scène, navigation, sauvegarde.
+import { load, save, load2, save2, screenDef, nextScreenAny, setLastChapter } from './state.js';
 
 const stage = document.getElementById('stage');
 const toastEl = document.getElementById('toast');
 const storage = (() => { try { return window.localStorage; } catch (e) { return null; } })();
 
 const app = {
-  state: load(storage),
+  // Une sauvegarde par chapitre ; app.state est celle du chapitre de l'écran affiché (le chapitre 1 hors du jeu).
+  states: { 1: load(storage), 2: load2(storage) },
+  chapter: 1,
+  get state() { return this.states[this.chapter]; },
+  set state(v) { this.states[this.chapter] = v; },
   storageOk: !!storage,
   current: null,
   saveState(patch) {
     if (patch) Object.assign(this.state, patch);
-    const ok = save(storage, this.state);
+    const ok = (this.chapter === 2 ? save2 : save)(storage, this.state);
     if (!ok && this.storageOk) { this.storageOk = false; this.toast("Cet appareil n'accepte pas la sauvegarde. Garde bien tes mots de passe d'étape."); }
     return ok;
   },
   // Aller à un écran du parcours. Le carnet s'ouvre par-dessus le jeu : il ne change pas l'écran sauvegardé.
   go(id) {
-    if (screenIndex(id) < 0) id = 'titre';
+    if (!screenDef(id)) id = 'titre';
     if (location.hash !== '#' + id) location.hash = '#' + id;
     else render(id);
   },
-  next() { const n = nextScreen(this.current); if (n) this.go(n); },
+  next() { const n = nextScreenAny(this.current); if (n) this.go(n); },
   toast(msg, ms = 4200) {
     toastEl.textContent = msg; toastEl.hidden = false;
     clearTimeout(this._t); this._t = setTimeout(() => { toastEl.hidden = true; }, ms);
@@ -38,12 +42,12 @@ window.addEventListener('resize', fit);
 fit();
 
 // Écrans qui ont un script à eux ; les autres n'ont que des liens.
-const CONTROLLERS = new Set(['menu', 'planche-3', 'carnet']);
+const CONTROLLERS = new Set(['menu', 'planche-3', 'carnet', 'c2-carnet']);
 
 const fragments = {};
 async function fragment(id) {
   if (id in fragments) return fragments[id];
-  if (!FLOW[screenIndex(id)].ported) return (fragments[id] = null);
+  if (!screenDef(id).ported) return (fragments[id] = null);
   try {
     const r = await fetch('screens/' + id + '.html');
     fragments[id] = r.ok ? await r.text() : null;
@@ -52,14 +56,21 @@ async function fragment(id) {
 }
 
 async function render(id) {
-  const def = FLOW[screenIndex(id)];
+  let def = screenDef(id);
+  // Le chapitre 2 ne s'ouvre qu'avec son code : sans lui, retour au dossier.
+  if (def.ch === 2 && !app.states[2].unlocked) { id = 'menu'; def = screenDef(id); if (location.hash !== '#menu') history.replaceState(null, '', '#menu'); }
   // Une nouvelle version attend : on la prend en passant sur un écran sans énigme en cours.
   if (updateReady && def.kind !== 'puzzle') { applyUpdate(); return; }
   if (app.current !== id) app.from = app.current; // écran d'où l'on vient (le carnet y revient s'il a été ouvert depuis le menu)
   app.current = id;
+  app.chapter = def.ch === 2 ? 2 : 1;
   // On mémorise où en est l'enfant (sauf la couverture, le menu et le carnet consulté en cours de route).
-  if (id !== 'titre' && id !== 'menu' && id !== 'carnet') app.saveState({ screen: id, startedAt: app.state.startedAt || Date.now() });
+  if (id !== 'titre' && id !== 'menu' && id !== 'carnet' && id !== 'c2-carnet') {
+    app.saveState({ screen: id, startedAt: app.state.startedAt || Date.now() });
+    setLastChapter(storage, app.chapter);
+  }
   if (id === 'carnet' && app.state.screen === 'planche-7') app.saveState({ screen: 'carnet' });
+  if (id === 'c2-carnet' && app.state.screen === 'c2-planche-8') app.saveState({ screen: 'c2-carnet' });
   const html = await fragment(id);
   if (app.current !== id) return; // une autre navigation est passée entre-temps
   stage.innerHTML = html || '';
@@ -77,7 +88,7 @@ async function render(id) {
 
 function route() {
   const id = (location.hash.match(/^#\/?([\w-]+)/) || [])[1] || 'titre';
-  render(screenIndex(id) >= 0 ? id : 'titre');
+  render(screenDef(id) ? id : 'titre');
 }
 window.addEventListener('hashchange', route);
 
@@ -90,7 +101,7 @@ window.__sw = { get ready() { return updateReady; } }; // utile pour les tests
 function applyUpdate() { location.reload(); }
 function markReady() {
   updateReady = true;
-  const def = FLOW[screenIndex(app.current || 'titre')];
+  const def = screenDef(app.current || 'titre');
   if (!def || def.kind !== 'puzzle') applyUpdate();
 }
 async function setupOffline() {
