@@ -30,7 +30,7 @@ export function init(root, app) {
   const $ = s => root.querySelector(s);
   const st = app.states[3];
   const solved = st.solved || 0;
-  const finished = st.screen === 'c3-carnet' || st.screen === 'c3-planche-10';
+  const finished = st.screen === 'c3-carnet' || st.screen === 'c3-planche-11';
 
   $('#nb-name').textContent = (app.states[1] && app.states[1].codeName) || 'un enquêteur sans nom';
 
