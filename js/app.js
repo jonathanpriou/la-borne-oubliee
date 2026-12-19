@@ -57,6 +57,11 @@ async function fragment(id) {
 
 async function render(id) {
   let def = screenDef(id);
+  // Fin du chapitre 1 (épilogue ou carnet final) : le chapitre 2 s'ouvre tout seul.
+  if (!app.states[2].unlocked && (id === 'planche-7' || app.states[1].screen === 'planche-7' || app.states[1].screen === 'carnet')) {
+    app.states[2] = Object.assign({}, app.states[2], { unlocked: true });
+    save2(storage, app.states[2]);
+  }
   // Le chapitre 2 ne s'ouvre qu'avec son code : sans lui, retour au dossier.
   if (def.ch === 2 && !app.states[2].unlocked) { id = 'menu'; def = screenDef(id); if (location.hash !== '#menu') history.replaceState(null, '', '#menu'); }
   // Une nouvelle version attend : on la prend en passant sur un écran sans énigme en cours.
