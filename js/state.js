@@ -212,3 +212,10 @@ export function lastChapter(storage) {
 export function setLastChapter(storage, ch) {
   try { storage && storage.setItem(LAST_KEY, String(ch)); } catch (e) { /* rien */ }
 }
+
+// Ordre d'un écran dans son chapitre (pour garder le point le plus loin atteint : relire ne fait pas reculer).
+export function orderOf(id) {
+  const i = FLOW.findIndex(s => s.id === id);
+  return i >= 0 ? i : FLOW2.findIndex(s => s.id === id);
+}
+export function furthestOf(a, b) { return orderOf(b) > orderOf(a) ? b : a; }

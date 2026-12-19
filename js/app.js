@@ -1,5 +1,5 @@
 // Le Carnet de Léonie — chapitres 1 et 2. Coquille de l'application : scène, navigation, sauvegarde.
-import { load, save, load2, save2, screenDef, nextScreenAny, setLastChapter } from './state.js';
+import { load, save, load2, save2, screenDef, nextScreenAny, setLastChapter, furthestOf } from './state.js';
 
 const stage = document.getElementById('stage');
 const toastEl = document.getElementById('toast');
@@ -71,7 +71,8 @@ async function render(id) {
   app.chapter = def.ch === 2 ? 2 : 1;
   // On mémorise où en est l'enfant (sauf la couverture, le menu et le carnet consulté en cours de route).
   if (id !== 'titre' && id !== 'menu' && id !== 'carnet' && id !== 'c2-carnet') {
-    app.saveState({ screen: id, startedAt: app.state.startedAt || Date.now() });
+    // Le point de reprise reste le plus loin atteint : relire une planche depuis le sommaire ne fait pas reculer.
+    app.saveState({ screen: app.state.startedAt ? furthestOf(app.state.screen, id) : id, startedAt: app.state.startedAt || Date.now() });
     setLastChapter(storage, app.chapter);
   }
   if (id === 'carnet' && app.state.screen === 'planche-7') app.saveState({ screen: 'carnet' });
