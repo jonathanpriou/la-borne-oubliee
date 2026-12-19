@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = '19ef23067da6';
+const VERSION = '60c75c12f72a';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -122,6 +122,7 @@ const FILES = [
  "icons/icon.svg",
  "js/app.js",
  "js/dc-lite.js",
+ "js/sommaire.js",
  "js/state.js",
  "js/puzzles/c2-etape-1.js",
  "js/puzzles/c2-etape-2.js",
