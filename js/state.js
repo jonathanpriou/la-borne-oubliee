@@ -10,15 +10,17 @@ export const FLOW = [
   { id: 'planche-1',    title: 'Planche I — la nuit du vol',      kind: 'comic', ported: true },
   { id: 'planche-2',    title: 'Planche II — le matin',           kind: 'comic', ported: true },
   { id: 'planche-3',    title: 'Planche III — la rencontre',      kind: 'comic', ported: true },
+  { id: 'planche-3b',   title: 'Planche IV — les témoins',        kind: 'comic', ported: true },
   { id: 'etape-1',      title: 'Étape 1 — la scène du crime',     kind: 'puzzle', step: 1, ported: true },
-  { id: 'planche-4',    title: 'Planche IV — la fontaine',        kind: 'comic', ported: true },
+  { id: 'planche-4',    title: 'Planche V — la fontaine',        kind: 'comic', ported: true },
   { id: 'sauvegarde-1', title: 'Fin d\'étape et sauvegarde',      kind: 'save', step: 1, ported: true },
   { id: 'etape-2',      title: 'Étape 2 — le fragment en anglais', kind: 'puzzle', step: 2, ported: true },
-  { id: 'planche-5',    title: 'Planche V — la bascule',          kind: 'comic', ported: true },
+  { id: 'planche-5',    title: 'Planche VI — la bascule',          kind: 'comic', ported: true },
   { id: 'etape-3',      title: 'Étape 3 — la borne romaine',      kind: 'puzzle', step: 3, ported: true },
-  { id: 'planche-6',    title: 'Planche VI — la villa',           kind: 'comic', ported: true },
+  { id: 'planche-6',    title: 'Planche VII — la villa',           kind: 'comic', ported: true },
   { id: 'etape-4',      title: 'Étape 4 — le jardin de la villa', kind: 'puzzle', step: 4, ported: true },
-  { id: 'planche-7',    title: 'Planche VII — épilogue',          kind: 'comic', ported: true },
+  { id: 'planche-6b',   title: 'Planche VIII — le coffre',        kind: 'comic', ported: true },
+  { id: 'planche-7',    title: 'Planche IX — épilogue',          kind: 'comic', ported: true },
   { id: 'carnet',       title: 'Carnet d\'enquête',                kind: 'notebook', ported: true }
 ];
 
@@ -26,7 +28,7 @@ export const PASSWORDS = {
   'PLUME-1': { solved: 1, resume: 'etape-2' },
   'PONT-2': { solved: 2, resume: 'planche-5' },
   'BORNE-3': { solved: 3, resume: 'planche-6' },
-  'VILLA-4': { solved: 4, resume: 'planche-7' }
+  'VILLA-4': { solved: 4, resume: 'planche-6b' }
 };
 
 export const STEP_TITLES = {
@@ -75,7 +77,7 @@ export function resumeLabel(state) {
   if (i < 0) return null;
   const step = Math.min(4, (state.solved || 0) + 1);
   if (state.screen === 'carnet' || state.screen === 'planche-7') return 'Chapitre terminé · Épilogue';
-  if (i <= screenIndex('planche-3')) return 'Prologue';
+  if (i <= screenIndex('planche-3b')) return 'Prologue';
   return 'Étape ' + step + ' · ' + STEP_TITLES[step];
 }
 
@@ -110,18 +112,20 @@ export const UNLOCK_CODE = 'COCARDE';
 
 export const FLOW2 = [
   { id: 'c2-planche-1',  title: 'Chapitre 2 · Planche I — la cocarde pâlie',     kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-1b', title: 'Chapitre 2 · Planche II — les archives',       kind: 'comic', ch: 2, ported: true },
   { id: 'c2-etape-1',    title: 'Chapitre 2 · Étape 1 — l\'heure du serment',     kind: 'puzzle', step: 1, ch: 2, ported: true },
-  { id: 'c2-planche-2',  title: 'Chapitre 2 · Planche II — midi sur la place',   kind: 'comic', ch: 2, ported: true },
-  { id: 'c2-planche-3',  title: 'Chapitre 2 · Planche III — 13 juillet 1790',    kind: 'comic', ch: 2, ported: true },
-  { id: 'c2-planche-4',  title: 'Chapitre 2 · Planche IV — l\'imprimerie',        kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-2',  title: 'Chapitre 2 · Planche III — midi sur la place',   kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-3',  title: 'Chapitre 2 · Planche IV — 13 juillet 1790',    kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-4',  title: 'Chapitre 2 · Planche V — l\'imprimerie',        kind: 'comic', ch: 2, ported: true },
   { id: 'c2-etape-2',    title: 'Chapitre 2 · Étape 2 — le billet de plomb',      kind: 'puzzle', step: 2, ch: 2, ported: true },
   { id: 'c2-sauvegarde', title: 'Chapitre 2 · Fin de la journée et sauvegarde',   kind: 'save', step: 2, ch: 2, ported: true },
-  { id: 'c2-planche-5',  title: 'Chapitre 2 · Planche V — le coffre vide',       kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-5',  title: 'Chapitre 2 · Planche VI — le coffre vide',       kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-5b', title: 'Chapitre 2 · Planche VII — la rumeur',         kind: 'comic', ch: 2, ported: true },
   { id: 'c2-etape-3',    title: 'Chapitre 2 · Étape 3 — la frise des témoins',    kind: 'puzzle', step: 3, ch: 2, ported: true },
-  { id: 'c2-planche-6',  title: 'Chapitre 2 · Planche VI — le relais du coche',  kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-6',  title: 'Chapitre 2 · Planche VIII — le relais du coche',  kind: 'comic', ch: 2, ported: true },
   { id: 'c2-etape-4',    title: 'Chapitre 2 · Étape 4 — le chef-lieu',            kind: 'puzzle', step: 4, ch: 2, ported: true },
-  { id: 'c2-planche-7',  title: 'Chapitre 2 · Planche VII — chez la brodeuse',   kind: 'comic', ch: 2, ported: true },
-  { id: 'c2-planche-8',  title: 'Chapitre 2 · Planche VIII — le serment',        kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-7',  title: 'Chapitre 2 · Planche IX — chez la brodeuse',   kind: 'comic', ch: 2, ported: true },
+  { id: 'c2-planche-8',  title: 'Chapitre 2 · Planche X — le serment',        kind: 'comic', ch: 2, ported: true },
   { id: 'c2-carnet',     title: 'Chapitre 2 · Carnet d\'enquête',                 kind: 'notebook', ch: 2, ported: true }
 ];
 
@@ -177,7 +181,7 @@ export function resumeLabel2(state) {
   if (i < 0) return null;
   const step = Math.min(4, (state.solved || 0) + 1);
   if (state.screen === 'c2-carnet' || state.screen === 'c2-planche-8') return 'Chapitre terminé · Épilogue';
-  if (i <= FLOW2.findIndex(s => s.id === 'c2-planche-1')) return 'Prologue';
+  if (i <= FLOW2.findIndex(s => s.id === 'c2-planche-1b')) return 'Prologue';
   return 'Étape ' + step + ' · ' + STEP_TITLES2[step];
 }
 
