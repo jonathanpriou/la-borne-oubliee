@@ -1,5 +1,6 @@
 // Carnet du chapitre 2 : se remplit selon la progression sauvegardée du chapitre 2.
 import { PASSWORDS2 } from '../state.js';
+import { openSommaire } from '../sommaire.js';
 
 const PW = Object.fromEntries(Object.entries(PASSWORDS2).map(([k, v]) => [v.solved, k]));
 const CLUES = [
@@ -87,5 +88,11 @@ export function init(root, app) {
   // Fermer : retour à l'écran en cours, ou au dossier si le chapitre est fini
   const close = $('#close-carnet');
   if (finished) close.textContent = 'Retour au dossier';
-  close.addEventListener('click', () => app.go(finished || app.from === 'menu' || !st.startedAt ? 'menu' : st.screen));
+  // (si l'on relisait une ancienne planche, on y revient ; sinon au point de reprise)
+  const from = app.from && !['titre', 'menu', 'carnet', 'c2-carnet'].includes(app.from) ? app.from : null;
+  close.addEventListener('click', () => app.go(finished || app.from === 'menu' || !st.startedAt ? 'menu' : from || st.screen));
+
+  // Sommaire du chapitre : relire une planche ou une énigme déjà atteinte
+  const som = $('#btn-sommaire');
+  som.addEventListener('click', () => openSommaire(app, 2, som));
 }

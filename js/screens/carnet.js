@@ -1,5 +1,6 @@
 // Carnet d'enquête : se remplit selon la progression sauvegardée.
 import { PASSWORDS, save2 } from '../state.js';
+import { openSommaire } from '../sommaire.js';
 
 const PW = Object.fromEntries(Object.entries(PASSWORDS).map(([k, v]) => [v.solved, k]));
 
@@ -108,7 +109,9 @@ export function init(root, app) {
   const close = $('#close-carnet');
   const done = app.state.screen === 'carnet';
   if (done) close.textContent = 'Retour au dossier';
-  close.addEventListener('click', () => app.go(done || app.from === 'menu' || !app.state.startedAt ? 'menu' : app.state.screen));
+  // (si l'on relisait une ancienne planche, on y revient ; sinon au point de reprise)
+  const from = app.from && !['titre', 'menu', 'carnet', 'c2-carnet'].includes(app.from) ? app.from : null;
+  close.addEventListener('click', () => app.go(done || app.from === 'menu' || !app.state.startedAt ? 'menu' : from || app.state.screen));
 
   // Chapitre 1 terminé : le chapitre 2 est ouvert, avec son code pour une autre tablette.
   const next2 = $('#nb-next2');
@@ -122,4 +125,8 @@ export function init(root, app) {
       app.go(s2.screen);
     });
   }
+
+  // Sommaire du chapitre : relire une planche ou une énigme déjà atteinte
+  const som = $('#btn-sommaire');
+  som.addEventListener('click', () => openSommaire(app, 1, som));
 }
