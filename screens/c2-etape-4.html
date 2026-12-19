@@ -1,0 +1,90 @@
+<template id="dc-tpl">
+<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 22px 24px; background: radial-gradient(ellipse at 70% 30%, #1E2A3E 0%, #090D16 70%); font-family: 'Libre Baskerville', serif; color: #E8DCC0; display: flex; flex-direction: column; gap: 14px">
+
+<header style="height: 52px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #6B5A33">
+<p style="margin: 0; font-family: 'IM Fell English SC', serif; font-size: 24px; color: #EDE2C6">Le Carnet de Léonie</p>
+<div style="display: flex; align-items: center; gap: 14px">
+<p style="margin: 0; font-size: 13px; letter-spacing: 0.24em; color: #C9B98F">ÉTAPE IV SUR IV · LE CHEF-LIEU</p>
+<div style="display: flex; gap: 6px" aria-hidden="true">
+<span style="width: 10px; height: 10px; transform: rotate(45deg); background: #F0B95A; border: 1px solid #0B0F17"></span><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #F0B95A; border: 1px solid #0B0F17"></span><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #F0B95A; border: 1px solid #0B0F17"></span><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #F0B95A; border: 1px solid #0B0F17"></span>
+</div>
+</div>
+<div style="display: flex; gap: 10px"><a data-retour href="#c2-planche-6" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #B08A3E; color: #E8DCC0; font-size: 14px; text-decoration: none">← Retour</a><a href="#menu" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #B08A3E; color: #E8DCC0; font-size: 14px; text-decoration: none">Dossier</a><a href="#c2-carnet" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #B08A3E; color: #E8DCC0; font-size: 14px; text-decoration: none">Mon carnet</a></div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 22px">
+
+<aside style="position: relative; width: 320px; flex-shrink: 0; box-sizing: border-box; border: 2px solid #E8DCC0; outline: 2px solid #05080F; background: #0C1320; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+<!--peint:archi--><img src="assets/bd/E-ARCHI.jpg" alt="" aria-hidden="true" width="316" height="706" decoding="async" style="display: block; width: 316px; height: 706px; object-fit: cover; object-position: center bottom; position: absolute; left: 0; bottom: 0">
+<!--peint:bulle--><button type="button" onClick="{{hintClick}}" style="position: relative; min-height: 46px; background: rgba(9,13,22,0.85); color: #E8DCC0; border: 1px solid #B08A3E; font-family: 'Libre Baskerville', serif; font-size: 14px">{{hintLabel}}</button>
+<!--peint:bulle2--><div style="position: relative; box-sizing: border-box; height: 160px; display: flex; align-items: center; justify-content: center; background: transparent; color: #1A1A1A; border: 1.5px solid transparent; border-radius: 48% / 26%; padding: 16px 22px"><!--forme--><style>.b-sans{display:none}aside:has(.report) .b-avec{display:none}aside:has(.report) .b-sans{display:block}</style><svg class="b-avec" viewBox="0 0 288 160" width="288" height="160" aria-hidden="true" style="position: absolute; left: -1.5px; top: -1.5px; z-index: 0; overflow: visible; pointer-events: none"><path d="M172.9 159.4 L180.5 159.0 L188.0 158.4 L195.4 157.7 L202.7 156.8 L209.7 155.9 L216.6 154.8 L223.3 153.6 L229.8 152.3 L236.0 150.9 L241.9 149.4 L247.5 147.8 L252.8 146.1 L257.8 144.3 L262.5 142.5 L266.8 140.5 L270.8 138.5 L274.3 136.4 L277.5 134.3 L280.2 132.1 L282.6 129.9 L284.5 127.7 L286.0 125.4 L287.1 123.1 L287.8 120.7 L288.0 118.4 L288.0 41.6 L287.8 39.3 L287.1 36.9 L286.0 34.6 L284.5 32.3 L282.6 30.1 L280.2 27.9 L277.5 25.7 L274.3 23.6 L270.8 21.5 L266.8 19.5 L262.5 17.5 L257.8 15.7 L252.8 13.9 L247.5 12.2 L241.9 10.6 L236.0 9.1 L229.8 7.7 L223.3 6.4 L216.6 5.2 L209.7 4.1 L202.7 3.2 L195.4 2.3 L188.0 1.6 L180.5 1.0 L172.9 0.6 L165.2 0.3 L157.5 0.1 L149.8 0.0 L138.2 0.0 L130.5 0.1 L122.8 0.3 L115.1 0.6 L107.5 1.0 L100.0 1.6 L92.6 2.3 L85.3 3.2 L78.3 4.1 L71.4 5.2 L64.7 6.4 L58.2 7.7 L52.0 9.1 L46.1 10.6 L40.5 12.2 L35.2 13.9 L30.2 15.7 L25.5 17.5 L21.2 19.5 L17.2 21.5 L13.7 23.6 L10.5 25.7 L7.8 27.9 L5.4 30.1 L3.5 32.3 L2.0 34.6 L0.9 36.9 L0.2 39.3 L0.0 41.6 L0.0 118.4 L0.2 120.7 L0.9 123.1 L2.0 125.4 L3.5 127.7 L5.4 129.9 L7.8 132.1 L10.5 134.3 L13.7 136.4 L17.2 138.5 L21.2 140.5 L25.5 142.5 L30.2 144.3 L35.2 146.1 L40.5 147.8 L46.1 149.4 L52.0 150.9 L58.2 152.3 L64.7 153.6 L71.4 154.8 L78.3 155.9 L85.3 156.8 L92.6 157.7 L100.0 158.4 L107.5 159.0 L115.1 159.4 L122.8 159.7 L130.5 159.9 L138.2 160.0 L149.8 160.0 L154.6 160.0 L154.6 162.6 L154.7 167.9 L154.8 173.1 L155.0 178.3 L155.3 183.5 L155.7 188.7 L156.2 193.9 L156.8 199.1 L157.4 204.2 L158.2 209.4 L159.0 214.6 L159.9 219.7 L160.9 224.9 L162.0 230.0 L163.2 235.2 L164.5 240.3 L165.8 245.5 L167.2 250.6 L168.8 255.7 L170.4 260.8 L172.1 265.9 L173.9 271.0 L172.9 265.8 L172.0 260.7 L171.3 255.5 L170.6 250.3 L170.0 245.2 L169.4 240.0 L169.0 234.8 L168.7 229.6 L168.4 224.4 L168.2 219.1 L168.2 213.9 L168.2 208.7 L168.2 203.5 L168.4 198.2 L168.7 193.0 L169.0 187.7 L169.5 182.5 L170.0 177.2 L170.6 171.9 L171.3 166.7 L172.1 161.4 L172.4 159.4 L172.9 159.4Z" fill="#F6F1E4" stroke="#05080F" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="b-sans" viewBox="0 0 288 160" width="288" height="160" aria-hidden="true" style="position: absolute; left: -1.5px; top: -1.5px; z-index: 0; overflow: visible; pointer-events: none"><path d="M149.8 0.0 L157.5 0.1 L165.2 0.3 L172.9 0.6 L180.5 1.0 L188.0 1.6 L195.4 2.3 L202.7 3.2 L209.7 4.1 L216.6 5.2 L223.3 6.4 L229.8 7.7 L236.0 9.1 L241.9 10.6 L247.5 12.2 L252.8 13.9 L257.8 15.7 L262.5 17.5 L266.8 19.5 L270.8 21.5 L274.3 23.6 L277.5 25.7 L280.2 27.9 L282.6 30.1 L284.5 32.3 L286.0 34.6 L287.1 36.9 L287.8 39.3 L288.0 41.6 L288.0 118.4 L287.8 120.7 L287.1 123.1 L286.0 125.4 L284.5 127.7 L282.6 129.9 L280.2 132.1 L277.5 134.3 L274.3 136.4 L270.8 138.5 L266.8 140.5 L262.5 142.5 L257.8 144.3 L252.8 146.1 L247.5 147.8 L241.9 149.4 L236.0 150.9 L229.8 152.3 L223.3 153.6 L216.6 154.8 L209.7 155.9 L202.7 156.8 L195.4 157.7 L188.0 158.4 L180.5 159.0 L172.9 159.4 L165.2 159.7 L157.5 159.9 L149.8 160.0 L138.2 160.0 L130.5 159.9 L122.8 159.7 L115.1 159.4 L107.5 159.0 L100.0 158.4 L92.6 157.7 L85.3 156.8 L78.3 155.9 L71.4 154.8 L64.7 153.6 L58.2 152.3 L52.0 150.9 L46.1 149.4 L40.5 147.8 L35.2 146.1 L30.2 144.3 L25.5 142.5 L21.2 140.5 L17.2 138.5 L13.7 136.4 L10.5 134.3 L7.8 132.1 L5.4 129.9 L3.5 127.7 L2.0 125.4 L0.9 123.1 L0.2 120.7 L0.0 118.4 L0.0 41.6 L0.2 39.3 L0.9 36.9 L2.0 34.6 L3.5 32.3 L5.4 30.1 L7.8 27.9 L10.5 25.7 L13.7 23.6 L17.2 21.5 L21.2 19.5 L25.5 17.5 L30.2 15.7 L35.2 13.9 L40.5 12.2 L46.1 10.6 L52.0 9.1 L58.2 7.7 L64.7 6.4 L71.4 5.2 L78.3 4.1 L85.3 3.2 L92.6 2.3 L100.0 1.6 L107.5 1.0 L115.1 0.6 L122.8 0.3 L130.5 0.1 L138.2 0.0 L149.8 0.0Z" fill="#F6F1E4" stroke="#05080F" stroke-width="1.6" stroke-linejoin="round"/></svg><!--/forme-->
+<p style="position: relative; z-index: 1; margin: 0; font-family: 'Patrick Hand SC', cursive; font-size: 17px; line-height: 1.22; text-align: center">{{archi}}</p>
+
+</div>
+<sc-for list="{{hints}}" as="h" hint-placeholder-count="0">
+<div class="report" style="position: relative; color: #2A1A0E; padding: 10px 12px 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.55); clip-path: polygon(0 3%, 25% 0, 55% 4%, 80% 0, 100% 3%, 98% 50%, 100% 97%, 70% 100%, 40% 96%, 12% 100%, 0 96%, 2% 50%)">
+<p style="margin: 0; font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.3"><strong>{{h.label}} —</strong> {{h.text}}</p>
+</div>
+</sc-for>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div>
+<h1 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #EDE2C6">Le chef-lieu du district</h1>
+<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">Trois villes candidates. Une seule respecte la règle de l'Assemblée.</p>
+</div>
+<div style="display: flex; gap: 16px; align-items: flex-start">
+<section aria-label="Carte du district, imprimée par Maître Garnier" style="position: relative; width: 600px; height: 450px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden">
+<img src="assets/bd/c2/E-CARTE.jpg" alt="" aria-hidden="true" width="600" height="450" decoding="async" style="display: block; width: 600px; height: 450px">
+<span style="position: absolute; left: 410px; top: 345.0px; font-family: 'IM Fell English', serif; font-style: italic; font-size: 13px; color: #3A2412; text-shadow: 0 0 3px #F1E4C4, 0 0 6px #F1E4C4; pointer-events: none">ancienne voie romaine</span>
+<span style="position: absolute; left: 75.0px; top: 341.0px; transform: translateX(-50%); white-space: nowrap; font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; color: #2A1A0E; text-shadow: 0 0 3px #F1E4C4, 0 0 6px #F1E4C4, 0 0 9px #F1E4C4; pointer-events: none; ">Mirebourg</span><span style="position: absolute; left: 165.0px; top: 391.0px; transform: translateX(-50%); white-space: nowrap; font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; color: #2A1A0E; text-shadow: 0 0 3px #F1E4C4, 0 0 6px #F1E4C4, 0 0 9px #F1E4C4; pointer-events: none; ">Belval</span><span style="position: absolute; left: 195.0px; top: 341.0px; transform: translateX(-50%); white-space: nowrap; font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; color: #2A1A0E; text-shadow: 0 0 3px #F1E4C4, 0 0 6px #F1E4C4, 0 0 9px #F1E4C4; pointer-events: none; text-decoration: underline; text-decoration-color: #8E2A21; text-underline-offset: 3px; font-weight: 700;">Fontclair</span><span style="position: absolute; left: 254.99999999999997px; top: 391.0px; transform: translateX(-50%); white-space: nowrap; font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; color: #2A1A0E; text-shadow: 0 0 3px #F1E4C4, 0 0 6px #F1E4C4, 0 0 9px #F1E4C4; pointer-events: none; text-decoration: underline; text-decoration-color: #8E2A21; text-underline-offset: 3px; font-weight: 700;">Les Sources</span><span style="position: absolute; left: 207.0px; top: 197.0px; white-space: nowrap; font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; color: #2A1A0E; text-shadow: 0 0 3px #F1E4C4, 0 0 6px #F1E4C4, 0 0 9px #F1E4C4; pointer-events: none; text-decoration: underline; text-decoration-color: #8E2A21; text-underline-offset: 3px; font-weight: 700;">Montclair</span><span style="position: absolute; left: 97.0px; top: 44.0px; white-space: nowrap; font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; color: #2A1A0E; text-shadow: 0 0 3px #F1E4C4, 0 0 6px #F1E4C4, 0 0 9px #F1E4C4; pointer-events: none; ">Vallon</span><span style="position: absolute; left: 377.0px; top: 134.0px; white-space: nowrap; font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; color: #2A1A0E; text-shadow: 0 0 3px #F1E4C4, 0 0 6px #F1E4C4, 0 0 9px #F1E4C4; pointer-events: none; ">Saint-Aubin</span><div aria-hidden="true" style="position: absolute; left: 423px; top: 16px; width: 162px; height: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Chiffres', 'IM Fell English', serif; color: #2A1A0E">
+<span style="font-style: italic; font-size: 13px">1 cm = 5 km</span>
+<svg viewBox="0 0 120 22" width="120" height="22" style="display: block"><rect x="10" y="2" width="50" height="5" fill="#2A1A0E"/><rect x="60" y="2" width="50" height="5" fill="#F4ECD8" stroke="#2A1A0E" stroke-width="1"/>
+<text x="10" y="19" font-size="10" text-anchor="middle" font-family="Libre Baskerville">0</text><text x="60" y="19" font-size="10" text-anchor="middle" font-family="Libre Baskerville">5 km</text><text x="110" y="19" font-size="10" text-anchor="middle" font-family="Libre Baskerville">10 km</text></svg>
+</div><svg viewBox="0 0 600 450" width="600" height="450" aria-hidden="true" style="position: absolute; left: 0; top: 0; pointer-events: none">
+<sc-if value="{{hasRuler}}" hint-placeholder-val="{{ false }}">
+<g transform="translate({{rx}} {{ry}}) rotate({{rangle}})">
+<rect x="-8" y="-20" width="{{rlenPad}}" height="28" fill="#F6EED6" stroke="#2A1A0E" stroke-width="1.2" opacity="0.95"/>
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="0">
+<line x1="{{t.x}}" y1="-20" x2="{{t.x}}" y2="{{t.y2}}" stroke="#2A1A0E" stroke-width="{{t.w}}"/>
+<text x="{{t.x}}" y="4" text-anchor="middle" font-family="Libre Baskerville" font-size="11" font-weight="700" fill="#2A1A0E">{{t.label}}</text>
+</sc-for>
+<line x1="0" y1="8" x2="{{rlen}}" y2="8" stroke="#8E2A21" stroke-width="2"/>
+</g>
+</sc-if>
+</svg><sc-for list="{{villages}}" as="v" hint-placeholder-count="7">
+<button type="button" onClick="{{v.pick}}" aria-label="{{v.label}}" aria-pressed="{{v.pressed}}" style="position: absolute; left: {{v.x}}px; top: {{v.y}}px; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; background: {{v.bg}}; border: 2px dashed {{v.ring}}; border-radius: 50%"></button>
+</sc-for>
+</section>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div class="report" style="box-sizing: border-box; color: #2A1A0E; padding: 10px 12px; box-shadow: 0 8px 18px rgba(0,0,0,0.6)">
+<p style="margin: 0; font-family: 'Special Elite', monospace; font-size: 10px; letter-spacing: 0.12em; color: #5A4428">LA RÈGLE</p>
+<p style="margin: 4px 0 0; font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.3">Touche deux villages : la règle graduée se pose entre eux. Compte les centimètres.</p>
+<p aria-live="polite" style="margin: 6px 0 0; font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.3; color: #8E2A21">{{rulerMsg}}</p>
+</div>
+<p style="margin: 2px 0 0; font-size: 14px; line-height: 1.4; color: #D8CCAE">Au plus 30 km entre chaque commune et le chef-lieu. Le chef-lieu, c'est…</p>
+<sc-for list="{{cands}}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="min-height: 46px; padding: 0 12px; border: 1.5px solid #2A1A0E; font-family: 'IM Fell English SC', serif; font-size: 18px; background: {{c.bg}}; color: {{c.fg}}">{{c.name}}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{solved}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: auto; display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-family: 'Chiffres', 'IM Fell English', serif; font-style: italic; font-size: 16px; line-height: 1.4; color: #E8DCC0">Montclair ! Aucune commune du district n'en est à plus de 30 km. La brodeuse y habite : la bannière y est.</p>
+<p style="margin: 0; font-size: 12px; color: #C9B98F">Partie enregistrée sur cet appareil. Rien n'est envoyé sur Internet.</p>
+</div>
+<div style="position: relative; flex-shrink: 0; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.6))">
+<div class="parch" style="color: #2A1A0E; padding: 10px 16px 9px; transform: rotate(-1deg); clip-path: polygon(0 3%, 14% 0, 40% 3%, 66% 0, 88% 3%, 100% 0, 99% 50%, 100% 100%, 76% 97%, 50% 100%, 24% 97%, 0 100%, 2% 50%)">
+<p style="margin: 0; font-family: 'Special Elite', monospace; font-size: 10px; letter-spacing: 0.16em; color: #5A4428">MOT DE PASSE D'ÉTAPE</p>
+<p style="margin: 2px 0 0; font-family: 'Special Elite', monospace; font-size: 30px; line-height: 1.1; letter-spacing: 0.08em">HAMPE-4</p>
+<p style="margin: 0; font-family: 'Kalam', cursive; font-size: 14px; line-height: 1.25; color: #3A2412">Recopie-le dans ton cahier.</p>
+</div>
+</div>
+<a href="#c2-planche-7" style="display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; background: #8E2A21; color: #F3E9D2; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 21px; text-decoration: none; white-space: nowrap">Étape suivante →</a>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</template>
