@@ -397,7 +397,8 @@ const mk = (arr, props) => arr.map((p, i) => Object.assign({}, p, typeof props =
 const SEQ = {
   p1: mk(P.p1, i => ({ amb: 'night', ev: ['chime', 'torch', 'torch', 'glass', 'run'][i] })),
   p2: mk(P.p2, i => ({ amb: 'museum', ev: [null, 'phone', null, null][i] })),
-  p3a: mk(P.p3a, i => ({ amb: 'museum', ev: [null, 'croak'][i] })),
+  p3a: mk(P.p3a.slice(0, 1), { amb: 'museum' }),
+  p3c: mk(P.p3a.slice(1), { amb: 'museum', ev: 'croak' }),
   p3b: mk(P.p3b, { amb: 'museum' }),
   p5: mk(P.p5, i => ({ amb: i < 2 ? 'today' : 'roman', ev: [null, 'glow', 'bascule', null, null][i], kx: ['-1.5%', '1%', '0%', '-2%', '1.5%'][i] })),
   p6: mk(P.p6, { amb: 'roman', kx: '-2%' }),
@@ -420,7 +421,7 @@ const FLOW = {
 };
 function setCode() { const v = ($('#codeIn').value || '').trim().slice(0, 12); if (!v) { $('#codeIn').focus(); return; } C.code = v; delete $('#genBox').dataset.lock;
   $('#genBox').innerHTML = `<h3>Mon carnet</h3><p class="desc">La plume gratte le papier\u2026</p><p class="ink" id="inkName"></p>`; fx('pick');
-  let i = 0; const t = 'Enquêteur ' + v; const iv = setInterval(() => { $('#inkName').textContent = t.slice(0, ++i); if (i >= t.length) { clearInterval(iv); setTimeout(() => { closeModal(); note('Je m\u2019appelle ' + v + '. Mme Ferrand m\u2019a confié l\u2019enquête : le carnet de Léonie Marchand a été volé.', true); goRoom('vitrine', true); }, 900); } }, 90); }
+  let i = 0; const t = 'Enquêteur ' + v; const iv = setInterval(() => { $('#inkName').textContent = t.slice(0, ++i); if (i >= t.length) { clearInterval(iv); setTimeout(() => { closeModal(); note('Je m\u2019appelle ' + v + '. Mme Ferrand m\u2019a confié l\u2019enquête : le carnet de Léonie Marchand a été volé.', true); startSeq(SEQ.p3c, () => goRoom('vitrine', true), 'LE MUSÉE'); }, 900); } }, 90); }
 function readPage() { modal(`<h3>La page de Léonie<button onclick="closeModal()" aria-label="Fermer">✕</button></h3><div class="leonie"><span class="date">12 mai 1868.</span><br>${english('Dear diary, today I found an old stone with Roman numbers. The stone is north of the river, next to the old bridge, under a big tree.')}<br><br>J\u2019ai suivi la vieille voie romaine jusqu\u2019aux Sources. Les Romains comptaient leurs routes en pas, moi je les compte en découvertes. Mirebourg est bien plus vieille qu\u2019on ne le croit.<br><span class="sig">— Léonie</span></div><p class="desc"><i>Touche un mot anglais pour le traduire.</i></p>`); }
 
 /* ---------------- Écrans ---------------- */
