@@ -22,8 +22,8 @@ body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 /* La scène fait toujours 1180 x 820 ; elle est mise à l'échelle pour tenir dans l'écran, bandes noires autour. */
 #stage {
-  position: absolute; left: 50%; top: 50%; width: 1180px; height: 820px;
-  transform-origin: 50% 50%; overflow: hidden; background: #0A0F19;
+  position: fixed; left: 0; top: 0; width: 1180px; height: 820px;
+  transform-origin: 0 0; overflow: hidden; background: #0A0F19;
   font-family: 'Libre Baskerville', serif; color: #E8DCC0;
 }
 #stage a { color: #E8DCC0; }
@@ -43,5 +43,24 @@ body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 /* Message bref en bas de la scène */
 #toast { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 640px; box-sizing: border-box; padding: 12px 20px; background: #E8DCC0; color: #1E1A12; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'Libre Baskerville', serif; font-size: 15px; text-align: center; box-shadow: 0 8px 18px rgba(0,0,0,0.6); z-index: 50; }
 #toast[hidden] { display: none; }
+
+/* Téléphone en hauteur : accueil et menu en page verticale (voir fit() dans app.js) */
+#stage.portrait > div:first-child { width: 100% !important; height: 100% !important; }
+#stage[data-ecran="titre"] > div > img { object-position: 84% 50% !important; }
+#stage[data-ecran="titre"] > div > div:nth-of-type(2) { top: 64px !important; padding: 0 16px !important; }
+#stage[data-ecran="titre"] h1 { font-size: 58px !important; -webkit-text-stroke-width: 2px !important; text-shadow: 4px 4px 0 #05080F !important; }
+#stage[data-ecran="titre"] h1 + p { font-size: 28px !important; }
+#stage[data-ecran="titre"] #open-case { left: 50% !important; right: auto !important; bottom: 44px !important; transform: translateX(-50%); min-height: 56px !important; padding: 0 26px !important; border-radius: 28px !important; font-size: 23px !important; white-space: nowrap; background: rgba(9,13,22,0.75) !important; }
+#stage[data-ecran="menu"] > div:first-child { overflow-y: auto !important; overflow-x: hidden !important; overscroll-behavior: contain; }
+#stage[data-ecran="menu"] > div > img { position: absolute !important; height: 240px !important; object-position: 30% 60% !important; }
+#stage[data-ecran="menu"] > div > div[aria-hidden] { height: 240px !important; background: linear-gradient(180deg, rgba(5,8,15,0) 60%, rgba(10,18,34,1) 100%) !important; }
+#stage[data-ecran="menu"] section { position: relative !important; right: auto !important; top: auto !important; width: auto !important; margin: 196px 12px 24px !important; padding: 18px 18px 16px !important; transform: none !important; }
+#stage[data-ecran="menu"] section > div:first-child > p:first-child { font-size: 9px !important; white-space: normal !important; }
+#stage[data-ecran="menu"] section h1 { font-size: 30px !important; }
+#stage[data-ecran="menu"] section > a, #stage[data-ecran="menu"] section > button { font-size: 19px !important; flex-wrap: wrap; text-align: center; padding: 6px 12px !important; }
+#stage[data-ecran="menu"] section > #btn-parents { font-size: 14px !important; padding: 0 !important; }
+#stage[data-ecran="menu"] section ol { font-size: 15px !important; }
+#stage[data-ecran="menu"] #parents { position: fixed !important; }
+#stage[data-ecran="menu"] #parents > div { width: calc(100% - 20px) !important; max-height: 92% !important; padding: 18px 16px !important; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
