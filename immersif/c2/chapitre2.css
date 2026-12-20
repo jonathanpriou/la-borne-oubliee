@@ -1,0 +1,112 @@
+/* Chapitre 2 immersif : styles des quatre énigmes. */
+.clockwrap { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; }
+#clk { width: min(220px, 60vw); height: auto; cursor: grab; user-select: none; }
+.clockbtn { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.clockbtn .big { font-family: 'Kalam', cursive; font-size: 30px; color: #22385A; }
+.clockbtn .mbtn { margin: 0 3px; min-width: 76px; }
+.epreuve { margin: 10px auto 0; padding: 14px; max-width: 520px; background: #FBF4E2; border: 1px solid #5A3A1C; font-family: 'Libre Baskerville', serif; font-size: 19px; text-align: center; animation: up .6s ease-out; }
+.witgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 10px; }
+.wg { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; background: rgba(255,255,255,.3); border: 1px solid #5A3A1C; cursor: pointer; font-family: 'IM Fell English SC', serif; font-size: 14px; color: #2A1A0E; min-height: 44px; }
+.wg img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #2A1A0E; }
+.wg.done { opacity: .6; } .wg.done span::after { content: ' \2713'; color: #22385A; }
+.frise { display: block; width: 100%; height: auto; margin: 6px 0; background: rgba(255,255,255,.35); border: 1px solid #5A3A1C; }
+.carte2 { border: 2px solid #2A1A0E; margin: 6px 0; }
+.carte2 svg { display: block; width: 100%; height: auto; }
+.regle2 { animation: up .4s ease-out; }
+
+.b3q .mbtn.lc { font-family: 'Libre Baskerville', serif; font-variant: normal; text-transform: none; font-size: 17px; letter-spacing: .02em; }
+
+/* l'affiche de 1790 : papier, typographie de l'époque, coin arraché */
+.affiche { position: relative; margin: 4px auto 12px; max-width: 560px; padding: 16px 26px 22px; background: radial-gradient(ellipse at 30% 20%, #FBF4DF 0%, #F1E3BF 60%, #E4CF9F 100%); color: #1E1A14; border: 1px solid #A68A5A; font-family: 'Libre Baskerville', serif; font-size: 15px; line-height: 1.5; text-align: center;
+  clip-path: polygon(0 0, 100% 0, 100% 76%, 95% 79%, 97% 83%, 89% 86%, 92% 91%, 82% 93%, 85% 100%, 0 100%); }
+.affiche p { margin: 0 0 6px; }
+.affiche .af-orn { font-size: 22px; color: #6B4E2E; margin: 0; }
+.affiche .af-t { font-family: 'IM Fell English SC', serif; font-size: 26px; letter-spacing: .04em; margin: 2px 0 0; }
+.affiche .af-s { font-family: 'IM Fell English', serif; font-style: italic; font-size: 16px; }
+.affiche .af-d { font-family: 'IM Fell English SC', serif; font-size: 17px; }
+.affiche hr { border: 0; border-top: 1px solid #6B4E2E; border-bottom: 1px solid #6B4E2E; height: 2px; width: 55%; margin: 8px auto 10px; }
+.affiche b { font-weight: normal; border-bottom: 1.5px dotted #8E2A21; }
+.affiche .af-last { white-space: nowrap; text-align: left; padding-left: 12%; }
+.affiche .af-imp { margin-top: 12px; font-size: 11px; font-style: italic; color: #5A4A30; text-align: left; }
+/* le billet de plomb */
+.plombw { margin: 6px 0 8px; padding: 12px 8px; background: #5E646B url(img/E-PLOMB.jpg) center/cover; border: 2px solid #2A1A0E; overflow: hidden; }
+.plomb { font-family: 'Libre Baskerville', serif; font-size: 24px; color: #DADDE0; text-shadow: 0 1px 0 #2B2E33, 0 -1px 0 #8C9097; white-space: nowrap; text-align: center; transform: scaleX(-1); }
+.pw sup { font-size: .55em; color: #F0C36A; margin-left: 1px; }
+.e2row label { display: block; }
+.e2w { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; flex-wrap: wrap; }
+.lead { display: inline-flex; gap: 3px; transform: scaleX(-1); }
+.lead i { font-style: normal; display: inline-block; width: 30px; height: 40px; line-height: 40px; text-align: center; font-family: 'Libre Baskerville', serif; font-size: 26px; color: #E3E6E9; background: linear-gradient(#8A9097, #5B6168); border: 1px solid #2B2E33; border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.mirr { display: inline-block; padding: 4px 12px; font-family: 'Libre Baskerville', serif; font-size: 24px; color: #2A1A0E; background: linear-gradient(135deg, #FDFBF4, #E6E8EB); border: 3px solid #C9A24A; border-radius: 8px; animation: up .4s ease-out; }
+
+/* ===== glisser-déposer commun ===== */
+.ghost { position: fixed; z-index: 999; pointer-events: none; opacity: .92; transform: rotate(-3deg) scale(1.04); box-shadow: 0 10px 22px rgba(0,0,0,.45); margin: 0 !important; }
+.lift { opacity: .35; }
+.sel { outline: 3px solid #F0B95A !important; outline-offset: 2px; }
+[data-drop].hov { outline: 3px dashed #F0B95A; outline-offset: 2px; }
+.lbl { margin: 8px 0 4px; font-family: 'IM Fell English SC', serif; font-size: 15px; color: #5A3A1C; }
+
+/* ===== énigme 1 : réglette et bandes ===== */
+.regle { display: block; width: 100%; height: auto; margin: 4px 0 8px; border: 1.5px solid #5A3A1C; cursor: pointer; touch-action: manipulation; }
+.bandIn { animation: up .3s ease-out; }
+.tray { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 6px; }
+.bandw { display: flex; align-items: center; gap: 10px; font-family: 'IM Fell English', serif; font-size: 16px; }
+.band { height: 30px; min-width: 20px; flex: none; border: 1px solid #05080F; cursor: grab; box-shadow: 2px 2px 0 rgba(0,0,0,.25); background-image: repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,255,255,.18) 9px 10px); }
+.affiche { font-size: 15px; }
+
+/* ===== énigme 2 : imprimerie ===== */
+.essai { display: flex; justify-content: center; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin: 6px 0 10px; }
+.sortw, .encrier { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: 'IM Fell English', serif; font-size: 14px; color: #5A3A1C; }
+.sortbig { width: 64px; height: 84px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #C9CDD2, #7F858C 60%, #5E646B); border: 1px solid #2B2E33; border-radius: 3px; cursor: grab; box-shadow: 3px 3px 0 rgba(0,0,0,.3); }
+.sortbig span { display: inline-block; transform: scaleX(-1); font-family: 'Libre Baskerville', serif; font-size: 48px; color: #EEF0F2; text-shadow: 0 2px 0 #3B3F44; }
+.sortbig.ink span { color: #111; text-shadow: none; }
+.encrier { padding: 6px; }
+.encrier i { display: block; width: 86px; height: 50px; border-radius: 50%; background: radial-gradient(ellipse at 40% 35%, #444 0%, #0A0A0A 60%); border: 4px solid #5A3A1C; }
+.papier { width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; background: #FBF6E8; border: 1px solid #A8916A; box-shadow: 2px 3px 6px rgba(0,0,0,.25); }
+.papier .imp { font-family: 'Libre Baskerville', serif; font-weight: 700; font-size: 64px; color: #151515; animation: stamp .35s ease-out; }
+@keyframes stamp { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.atel2, .presse2 { position: relative; padding: 10px 8px; background: radial-gradient(ellipse at 30% 20%, #6B7077 0%, #4A4F55 45%, #2E3236 100%); border: 2px solid #2A1A0E; touch-action: none; }
+.forme { box-sizing: border-box; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; background: rgba(20,22,26,.55); border: 2px solid #1A1C20; }
+.fl { display: flex; gap: 2px; transform: scaleX(-1); }
+.so { width: var(--cw, 26px); height: calc(var(--cw, 26px) * 1.35); display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #C9CDD2, #8A9097 60%, #666C73); border: 1px solid #2B2E33; border-radius: 2px; font-family: 'Libre Baskerville', serif; font-size: calc(var(--cw, 26px) * .78); color: #F2F4F6; text-shadow: 0 1px 0 #3B3F44; box-sizing: border-box; }
+.so.sp { background: #4A4F55; width: calc(var(--cw, 26px) * .5); }
+.so.hole { background: #121316; border: 1.5px dashed #F0B95A; }
+.so.fill { border-color: #F0B95A; cursor: pointer; }
+.so.ink { background: linear-gradient(135deg, #3A3D42, #15171A); color: #6E737A; text-shadow: 0 1px 0 #2a2a2a; }
+.casse { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px; background: linear-gradient(#7A5634, #5A3A1C); border: 2px solid #2A1A0E; }
+.cas { display: flex; justify-content: center; padding: 6px 0; background: #3B2A1C; box-shadow: inset 0 2px 4px rgba(0,0,0,.6); }
+.casse .so { --cw: 34px; cursor: grab; }
+.casse .so b { font-weight: 400; display: inline-block; transform: scaleX(-1); }
+.atel2 .lbl, .presse2 + .lbl { color: #EDE2C6; }
+.presse2 + .lbl { color: #5A3A1C; }
+.miroir { position: absolute; right: 8px; top: 8px; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(214,224,232,.85) 55%, rgba(150,165,178,.9)); border: 5px solid #B08A3E; box-shadow: 0 6px 14px rgba(0,0,0,.5); cursor: grab; display: flex; align-items: center; justify-content: center; z-index: 5; touch-action: none; }
+.miroir::after { content: ''; position: absolute; right: -16px; bottom: -14px; width: 26px; height: 9px; background: #7A5634; border: 1px solid #2A1A0E; transform: rotate(45deg); border-radius: 3px; }
+.miroir span { font-family: 'Libre Baskerville', serif; font-size: 44px; color: #1A1A1A; line-height: 1; }
+.miroir.on { border-color: #F0B95A; }
+.presse2 { display: flex; align-items: center; gap: 8px; padding-right: 70px; overflow: hidden; }
+.presse2 .forme { flex: 1; }
+.balle { position: absolute; left: 10px; top: 10px; width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8A6A4A, #4A2E1A 60%, #120B06); border: 2px solid #120B06; cursor: grab; z-index: 5; box-shadow: 0 6px 12px rgba(0,0,0,.5); touch-action: none; }
+.balle::after { content: ''; position: absolute; left: 50%; top: -22px; width: 12px; height: 26px; margin-left: -6px; background: #7A5634; border: 1px solid #2A1A0E; border-radius: 4px; }
+.feuille { position: absolute; left: 12%; right: 80px; top: 8px; bottom: 8px; background: rgba(251,246,232,.93); border: 1px solid #A8916A; animation: up .3s ease-out; pointer-events: none; }
+.levier { position: absolute; right: 6px; top: 50%; width: 58px; height: 150px; margin-top: -75px; opacity: .45; }
+.levier.on { opacity: 1; cursor: grab; filter: drop-shadow(0 0 6px #F0B95A); }
+.levier #barreau { transition: none; }
+.e2p { white-space: normal; line-height: 1.6; animation: sortie 1s ease-out; }
+@keyframes sortie { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.coq { display: inline-block; min-width: .6em; padding: 0 3px; border: 2px solid #C0392B; border-radius: 50%; color: #8E2A21; }
+
+/* ===== énigme 3 : les témoins ===== */
+.e3top { display: flex; gap: 8px; align-items: stretch; }
+.e3top .frise { flex: 1; min-width: 0; margin: 0; }
+.rumeur { width: 96px; flex: none; display: flex; flex-direction: column; gap: 3px; align-items: center; padding: 6px 4px; background: radial-gradient(ellipse at 50% 40%, rgba(142,42,33,.18), rgba(142,42,33,.05)); border: 2px dashed #8E2A21; border-radius: 40% 40% 12px 12px; font-family: 'IM Fell English SC', serif; color: #8E2A21; font-size: 15px; text-align: center; }
+.rumeur i { font-style: normal; font-family: 'Patrick Hand SC', cursive; font-size: 12px; color: #2A1A0E; background: #F6F1E4; padding: 1px 4px; transform: rotate(-4deg); border: 1px solid #A8916A; }
+.wit { display: flex; gap: 10px; align-items: center; }
+.wit img { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 2px solid #2A1A0E; flex: none; }
+.dep { flex: 1; padding: 10px 12px; background: #FBF4E2; border: 1px solid #5A3A1C; box-shadow: 3px 3px 0 rgba(0,0,0,.2); font-family: 'Patrick Hand SC', cursive; font-size: 17px; line-height: 1.25; cursor: grab; }
+.dep small { display: block; font-family: 'IM Fell English SC', serif; font-size: 14px; color: #5A3A1C; }
+.frise .hit:hover circle, .frise .hit:hover rect { filter: brightness(1.3); }
+@media (max-width: 520px) { .e3top { flex-direction: column; } .rumeur { width: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; border-radius: 12px; min-height: 44px; } }
+@media (max-width: 520px) { .presse2 { padding-right: 48px; } .levier { width: 44px; right: 2px; } .balle { width: 54px; height: 54px; } .miroir { width: 62px; height: 62px; } .miroir span { font-size: 36px; } .casse .so { --cw: 30px; } }
+/* iOS : un toucher ne déclenche « click » que sur un élément qui en a l'air */
+[data-drop], [data-drop] *, .frise .hit, .frise .hit * { cursor: pointer; }
+.frise .hit circle { animation: pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { 50% { transform: scale(1.25); } }

@@ -1,0 +1,319 @@
+'use strict';
+/* Chapitre 2 immersif : les trois énigmes « à la main » (l'heure du serment, le billet de plomb, les témoins).
+   Tout se joue en faisant glisser des objets ; un simple toucher sélectionne l'objet, un second toucher le pose. */
+
+/* ---------------- Glisser-déposer (ou toucher puis toucher) ---------------- */
+const DRG = { sel: null, just: false };
+function grab(el, onDrop) {
+  if (!el) return;
+  el.style.touchAction = 'none';
+  el.onpointerdown = e => {
+    if (e.button > 0) return;
+    const x0 = e.clientX, y0 = e.clientY; let ghost = null, dx = 0, dy = 0;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    el.onpointermove = ev => {
+      if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) {
+        const r = el.getBoundingClientRect(); dx = x0 - r.left; dy = y0 - r.top;
+        ghost = el.cloneNode(true); ghost.removeAttribute('id'); ghost.classList.add('ghost');
+        ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
+        document.body.appendChild(ghost); el.classList.add('lift'); unselect();
+      }
+      if (ghost) { ghost.style.left = (ev.clientX - dx) + 'px'; ghost.style.top = (ev.clientY - dy) + 'px'; hover(ev.clientX, ev.clientY); }
+    };
+    el.onpointerup = el.onpointercancel = ev => {
+      el.onpointermove = el.onpointerup = el.onpointercancel = null;
+      if (ghost) { ghost.remove(); el.classList.remove('lift'); hover(); const t = ev.type === 'pointerup' && dropAt(ev.clientX, ev.clientY); if (t) onDrop(t, ev.clientX, ev.clientY); }
+      else if (ev.type === 'pointerup') { unselect(); DRG.sel = { el, onDrop }; el.classList.add('sel'); DRG.just = true; setTimeout(() => { DRG.just = false; }, 0); fx('tap'); }
+    };
+  };
+}
+function dropAt(x, y) { for (const e of document.elementsFromPoint(x, y)) { if (e.closest('.miroir, .balle')) continue; const d = e.closest('[data-drop]'); if (d) return d; if (e.closest('#genBox')) return null; } return null; }
+function hover(x, y) { document.querySelectorAll('[data-drop].hov').forEach(d => d.classList.remove('hov')); if (x !== undefined) { const t = dropAt(x, y); if (t) t.classList.add('hov'); } }
+function unselect() { if (DRG.sel) DRG.sel.el.classList.remove('sel'); DRG.sel = null; }
+document.addEventListener('click', e => {
+  if (!DRG.sel || DRG.just) return;
+  const t = e.target.closest('[data-drop]');
+  if (t && $('#genBox').contains(t)) { const s = DRG.sel; unselect(); s.onDrop(t, e.clientX, e.clientY); }
+});
+function svgPt(svg, x, y) { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse()); return p; }
+function hintBtn(n, max, last) { return `<button class="mbtn" onclick="${n.fn}()">${n.h < max ? 'Un indice' : last}</button>`; }
+
+/* =====================================================================
+   Énigme 1 : l'heure du serment. On pose le début, puis les bandes de durée
+   bout à bout sur la réglette ; on règle enfin l'horloge de la mairie.
+   ===================================================================== */
+const BANDS = [
+  { id: 'messe', lab: 'Messe', full: 'La messe', d: 70, col: '#22385A' },
+  { id: 'attente', lab: 'Attente', full: 'L\u2019attente après la messe', d: 15, col: '#7A6444' },
+  { id: 'marche', lab: 'Marche', full: 'La marche du cortège', d: 35, col: '#4E7A3A' },
+  { id: 'discours', lab: 'Discours', full: 'Le discours du maire', d: 15, col: '#8E2A21' }];
+const TRAY = ['marche', 'discours', 'messe', 'attente'];
+const E1 = { ph: 'pin', pin: null, chain: [], t: 10 * 60, hint: 0, err: 0, fb: null, solved: false };
+const hm = t => Math.floor(t / 60) + ' h ' + String(t % 60).padStart(2, '0');
+const RX = m => 20 + (m - 570) * 2;            /* réglette : 9 h 30 → 12 h 30 */
+function heure() { Object.assign(E1, { ph: 'pin', pin: null, chain: [], t: 10 * 60, hint: 0, err: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderHeure(); }
+function chainEnd() { return E1.pin + E1.chain.reduce((s, id) => s + BANDS.find(b => b.id === id).d, 0); }
+function regleSvg() {
+  let g = `<svg id="regle" viewBox="0 0 400 112" class="regle" ${E1.ph === 'bands' ? 'data-drop="regle"' : ''} role="img" aria-label="Réglette des heures, de 9 h 30 à 12 h 30"><rect x="0" y="0" width="400" height="112" fill="#F3E8CC"/><g font-family="IM Fell English" fill="#2A1A0E">`;
+  for (let m = 570; m <= 750; m += 5) { const big = m % 60 === 0, mid = m % 15 === 0; g += `<line x1="${RX(m)}" y1="${big ? 22 : mid ? 28 : 32}" x2="${RX(m)}" y2="40" stroke="#5A3A1C" stroke-width="${big ? 1.6 : .8}"/>`; if (big) g += `<text x="${RX(m)}" y="17" text-anchor="middle" font-size="13">${m / 60} h</text>`; else if (mid) g += `<text x="${RX(m)}" y="20" text-anchor="middle" font-size="8" fill="#7A6444">${m % 60}</text>`; }
+  g += `<line x1="20" y1="40" x2="380" y2="40" stroke="#5A3A1C" stroke-width="1.6"/>`;
+  if (E1.pin !== null) {
+    let x = E1.pin;
+    E1.chain.forEach(id => { const b = BANDS.find(z => z.id === id), w = b.d * 2; g += `<rect x="${RX(x)}" y="52" width="${w}" height="26" fill="${b.col}" stroke="#05080F" stroke-width=".8" class="bandIn"/>`;
+      g += w > 52 ? `<text x="${RX(x) + w / 2}" y="69" text-anchor="middle" font-size="11" fill="#F3E9D2">${b.lab}</text>` : `<text x="${RX(x) + w / 2}" y="92" text-anchor="middle" font-size="9" stroke="#F3E8CC" stroke-width="3" paint-order="stroke">${b.lab}</text>`; x += b.d; });
+    g += `<line x1="${RX(E1.pin)}" y1="34" x2="${RX(E1.pin)}" y2="104" stroke="#8E2A21" stroke-width="2"/><text x="${RX(E1.pin) + 3}" y="104" font-size="10" fill="#8E2A21">Rassemblement</text>`;
+    if (E1.chain.length === BANDS.length) { const e = chainEnd(); g += `<line x1="${RX(e)}" y1="34" x2="${RX(e)}" y2="104" stroke="#8E2A21" stroke-width="2" stroke-dasharray="4 3"/><text x="${RX(e) + 3}" y="104" font-size="10" fill="#8E2A21">${E1.solved ? 'Le serment !' : 'Le serment ?'}</text>`; }
+  }
+  return g + '</g></svg>';
+}
+function clockSvg() {
+  const h = Math.floor(E1.t / 60) % 12, m = E1.t % 60, ah = (h + m / 60) * 30, am = m * 6, P = Math.PI / 180;
+  return `<svg id="clk" viewBox="0 0 200 200" aria-label="Horloge réglée sur ${hm(E1.t)}"><circle cx="100" cy="100" r="92" fill="#F6F1E4" stroke="#2A1A0E" stroke-width="4"/>${[...Array(12)].map((_, i) => `<text x="${100 + 74 * Math.sin(i * 30 * P)}" y="${106 - 74 * Math.cos(i * 30 * P)}" text-anchor="middle" font-family="IM Fell English" font-size="16" fill="#2A1A0E">${['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'][i]}</text>`).join('')}
+  <line x1="100" y1="100" x2="${100 + 44 * Math.sin(ah * P)}" y2="${100 - 44 * Math.cos(ah * P)}" stroke="#2A1A0E" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="100" x2="${100 + 66 * Math.sin(am * P)}" y2="${100 - 66 * Math.cos(am * P)}" stroke="#8E2A21" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#2A1A0E"/></svg>`;
+}
+const AFFICHE = `<div class="affiche"><p class="af-orn">\u2766</p><p class="af-t">Fête de la Fédération</p><p class="af-s">de la ville de Mirebourg</p><p class="af-d">Mercredi 14 juillet 1790</p><hr>
+  <p>Rassemblement des gardes nationales et des citoyens sur la place, à <b>9 heures trois quarts</b>.</p>
+  <p>Messe à l\u2019église : <b>une heure et dix minutes</b>.</p>
+  <p><b>Un quart d\u2019heure</b> après la messe, départ du cortège jusqu\u2019à l\u2019autel de la patrie : <b>trente-cinq minutes</b> de marche.</p>
+  <p>Discours de M. le Maire : <b>un quart d\u2019heure</b>.</p>
+  <p class="af-last">Aussitôt après, le serment civique sur l\u2019autel de la patrie, à</p><p class="af-imp">De l\u2019imprimerie de J. Garnier, place de la Fontaine</p></div>`;
+function renderHeure() {
+  const s = E1;
+  const desc = { pin: 'Le coin de l\u2019heure est arraché. Reconstitue la journée sur la réglette. D\u2019abord : <b>touche la réglette</b> à l\u2019heure du rassemblement.',
+    bands: 'Fais glisser chaque bande sur la réglette, <b>dans l\u2019ordre de l\u2019affiche</b> : elle se colle au bout de la précédente. Sa longueur, c\u2019est sa durée.',
+    clock: 'La journée finit pile sur un trait de la réglette. Règle l\u2019horloge de la mairie sur cette heure : fais tourner la grande aiguille du doigt, ou utilise les boutons.' }[s.ph];
+  const tray = s.ph === 'bands' ? `<div class="tray">${TRAY.filter(id => !s.chain.includes(id)).map(id => { const b = BANDS.find(z => z.id === id); return `<div class="bandw"><div class="band" data-b="${id}" style="background:${b.col}" data-d="${b.d}"></div><span>${b.full} \u00B7 ${b.d === 70 ? '1 h 10' : b.d + ' min'}</span></div>`; }).join('')}</div>` : '';
+  const clock = s.ph === 'clock' ? `<div class="clockwrap">${clockSvg()}<div class="clockbtn"><div class="big">${hm(s.t)}</div><div><button class="mbtn" onclick="e1move(-60)">\u2212 1 h</button><button class="mbtn" onclick="e1move(60)">+ 1 h</button></div><div><button class="mbtn" onclick="e1move(-5)">\u2212 5 min</button><button class="mbtn" onclick="e1move(5)">+ 5 min</button></div></div></div>` : '';
+  const btns = s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e1end()">Aller à la fontaine à midi \u2192</button></div>'
+    : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${s.ph === 'clock' ? '<button class="mbtn main" onclick="e1check()">Vérifier</button>' : ''}<button class="mbtn" onclick="e1hint()">${s.hint < 2 ? 'Un indice' : 'Fais-le pour moi'}</button></div>`;
+  const ar = s.solved ? 'Midi pile. Les révolutionnaires étaient ponctuels.' : s.ph === 'pin' ? 'Une affiche de chez Garnier ! Le coin est arraché, juste sur l\u2019heure du serment. Reconstruisons la journée.' : s.ph === 'bands' ? 'Une bande, une durée. Mises bout à bout, elles font la journée. Comme des wagons… qui n\u2019existent pas encore.' : 'Plus qu\u2019à régler l\u2019horloge. Je n\u2019ai jamais su lire l\u2019heure, moi. Je me fie au soleil.';
+  modal(`<h3>L\u2019heure du serment</h3>${AFFICHE}<p class="desc">${desc}</p>${regleSvg()}${tray}${clock}${fb(s.fb)}${btns}${arch(ar)}`, 'wide');
+  bindHeure();
+}
+function bindHeure() {
+  const svg = $('#regle'); if (!svg) return;
+  if (E1.ph === 'pin') svg.onclick = e => { const p = svgPt(svg, e.clientX, e.clientY); e1pin(Math.round(((p.x - 20) / 2 + 570) / 5) * 5); };
+  if (E1.ph === 'bands') { const k = svg.getBoundingClientRect().width / 400; document.querySelectorAll('.band').forEach(b => { b.style.width = (b.dataset.d * 2 * k) + 'px'; grab(b, () => e1band(b.dataset.b)); }); }
+  if (E1.ph === 'clock') e1drag();
+}
+function e1pin(m) { if (E1.ph !== 'pin') return;
+  if (m === 585) { E1.pin = 585; E1.ph = 'bands'; E1.err = 0; E1.hint = 0; E1.fb = { t: 'Oui : 9 heures trois quarts, c\u2019est 9 h 45. Le rassemblement commence là.', ok: true }; fx('pick'); }
+  else { E1.err++; E1.fb = { t: `Tu as touché ${hm(m)}. ` + (E1.err > 1 ? 'Trois quarts d\u2019heure, c\u2019est 45 minutes : 9 heures trois quarts, c\u2019est donc 9 h 45.' : 'Relis la première ligne de l\u2019affiche : « 9 heures trois quarts ». Trois quarts d\u2019heure, combien de minutes ?') }; fx('deny'); }
+  keepScroll(renderHeure); }
+function e1band(id) { if (E1.ph !== 'bands') return; const want = BANDS[E1.chain.length];
+  if (id === want.id) { E1.chain.push(id); E1.err = 0; E1.hint = 0; fx('pick'); E1.fb = null;
+    if (E1.chain.length === BANDS.length) { E1.ph = 'clock'; E1.fb = { t: 'La journée est complète. Regarde où finit la dernière bande.', ok: true }; } }
+  else { E1.err++; const b = BANDS.find(z => z.id === id), prev = E1.chain.length ? BANDS.find(z => z.id === E1.chain[E1.chain.length - 1]).full.toLowerCase() : 'le rassemblement';
+    E1.fb = { t: E1.err > 1 ? `Pas encore ${b.full.toLowerCase()}. Sur l\u2019affiche, juste après ${prev}, il y a : ${want.full.toLowerCase()}.` : `Pas dans cet ordre. Relis l\u2019affiche : qu\u2019est-ce qui vient juste après ${prev} ?` }; fx('deny'); }
+  keepScroll(renderHeure); }
+function e1move(d) { if (E1.solved) return; E1.t = Math.min(14 * 60, Math.max(8 * 60, E1.t + d)); E1.fb = null; fx('wheel'); keepScroll(renderHeure); }
+function e1drag() { const svg = $('#clk'); if (!svg || E1.solved) return; svg.style.touchAction = 'none'; let last = null;
+  const ang = e => { const r = svg.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI + 360) % 360; };
+  svg.onpointerdown = e => { svg.setPointerCapture(e.pointerId); last = ang(e); e.preventDefault(); };
+  svg.onpointermove = e => { if (last === null) return; const a = ang(e); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; const st = Math.trunc(d / 30);
+    if (st) { last += st * 30; E1.t = Math.min(14 * 60, Math.max(8 * 60, E1.t + st * 5)); E1.fb = null; fx('wheel'); const old = $('#clk'); old.outerHTML = clockSvg(); $('.clockbtn .big').textContent = hm(E1.t); e1drag(); const n = $('#clk'); try { n.setPointerCapture(e.pointerId); } catch (_) {} n.onpointermove = svg.onpointermove; n.onpointerup = svg.onpointerup; } };
+  svg.onpointerup = svg.onpointercancel = () => { last = null; }; }
+function e1check() { if (E1.t === 12 * 60) { E1.solved = true; E1.fb = { t: '9 h 45 + 1 h 10 = 10 h 55 ; + 15 min = 11 h 10 ; + 35 min = 11 h 45 ; + 15 min = midi. Les cloches sonnent !', ok: true }; fx('unlock'); playSnd('cloches_midi', .8); }
+  else { E1.fb = { t: `L\u2019horloge marque ${hm(E1.t)}. ` + (E1.t % 60 === 0 && E1.t !== 720 ? 'Les minutes sont justes : regarde la petite aiguille, celle des heures.' : 'Regarde sur la réglette où finit la dernière bande, le discours.') }; fx('deny'); }
+  keepScroll(renderHeure); }
+function e1hint() { const s = E1;
+  if (s.hint < 2) { s.fb = { t: 'Indice : ' + ({ pin: ['« Trois quarts » d\u2019heure, c\u2019est 45 minutes.', 'Touche le trait de 9 h 45 : trois traits après 9 h 30.'], bands: ['Lis l\u2019affiche ligne par ligne : chaque durée se pose au bout de la précédente.', `La bande suivante : ${BANDS[s.chain.length].full.toLowerCase()}.`], clock: ['La dernière bande finit sur un trait épais : une heure pile.', 'La journée finit à midi : les deux aiguilles sur XII.'] }[s.ph][s.hint]), ok: true }; s.hint++; }
+  else if (s.ph === 'pin') return e1pin(585);
+  else if (s.ph === 'bands') return e1band(BANDS[s.chain.length].id);
+  else { s.t = 720; return e1check(); }
+  keepScroll(renderHeure); }
+function e1end() { S.e1 = true; gotObj('affiche', 'L\u2019affiche de la fête', true); note('Le serment avait lieu à midi, sur la place de la Fédération.', true); delete $('#genBox').dataset.lock; closeModal(); startSeq(SEQ.p2, () => goRoom('place1790', true), 'LA PLACE · MIDI'); }
+
+/* =====================================================================
+   Énigme 2 : le billet de plomb. Un caractère d'essai, la forme à réparer
+   avec la casse et le miroir d'Archibald, puis l'encrage et le tirage.
+   ===================================================================== */
+const FORME = ['ce qui doit', 'flotter demain', 'dort déjà', 'loin d\u2019ici'];
+const HOLES = { '0-3': 'q', '0-7': 'd', '2-0': 'd', '2-6': 'é', '2-8': 'à' };
+const CASSE = ['é', 'b', 'o', 'q', 'à', 'd', 'e', 'p', 'è', 'a'];
+const E2 = { st: 'essai', inkS: false, printed: false, fill: {}, inked: false, cov: {}, sheet: false, pulled: false, ok: false, hint: 0, fb: null, solved: false, tries: 0 };
+function plomb() { Object.assign(E2, { st: 'essai', inkS: false, printed: false, fill: {}, inked: false, cov: {}, sheet: false, pulled: false, ok: false, hint: 0, fb: null, solved: false, tries: 0 }); $('#genBox').dataset.lock = 1; renderPlomb(); }
+function formeHtml(mode) {
+  return `<div class="forme ${mode}">${FORME.map((l, r) => `<div class="fl">${[...l].map((ch, i) => { const k = r + '-' + i;
+    if (HOLES[k]) { const f = E2.fill[k]; return f ? `<span class="so fill${E2.cov[k] ? ' ink' : ''}" data-k="${k}" data-ch="${f}" ${mode === 'edit' ? 'data-drop="hole"' : ''}>${f}</span>` : `<span class="so hole" data-k="${k}" ${mode === 'edit' ? 'data-drop="hole"' : ''}></span>`; }
+    return ch === ' ' ? '<span class="so sp"></span>' : `<span class="so${E2.cov[k] ? ' ink' : ''}" data-k="${k}" data-ch="${ch}">${ch}</span>`; }).join('')}</div>`).join('')}</div>`;
+}
+function printedHtml() {
+  return `<div class="epreuve e2p">${FORME.map((l, r) => [...l].map((ch, i) => { const k = r + '-' + i; if (!HOLES[k]) return ch; const f = E2.fill[k]; return f === HOLES[k] ? ch : `<span class="coq">${f || '\u00A0'}</span>`; }).join('')).join(' ')}</div>`;
+}
+function renderPlomb() {
+  const s = E2; let h = '<h3>Le billet de plomb</h3>', ar = '';
+  if (s.st === 'essai') {
+    h += `<p class="desc">Garnier te tend un caractère de plomb : « Une lettre, c\u2019est un petit bloc de plomb. Encre-le, puis presse-le sur le papier. » Fais-le glisser sur l\u2019encre, puis sur la feuille.</p>
+    <div class="essai"><div class="sortw"><div id="sortE" class="sortbig${s.inkS ? ' ink' : ''}"><span>d</span></div><small>le caractère</small></div><div class="encrier" data-drop="encre"><i></i><small>l\u2019encre</small></div><div class="papier" data-drop="papier">${s.printed ? '<b class="imp">d</b>' : ''}</div></div>`;
+    h += fb(s.fb);
+    if (s.printed) h += `<p class="q2">Maître Garnier</p><p class="bub">« Tu vois ? Sur le plomb, on dirait un <b>b</b>. Sur le papier, c\u2019est un <b>d</b>. Le plomb, c\u2019est la lettre vue dans un miroir. »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.st='forme';E2.fb=null;renderPlomb()">Au marbre, voir le billet \u2192</button></div>`;
+    ar = s.printed ? 'À l\u2019envers sur le plomb, à l\u2019endroit sur le papier. Comme mes plumes dans une flaque.' : 'Et en plomb, c\u2019est écrit à l\u2019envers. Comme tout, ici.';
+  } else if (s.st === 'forme') {
+    const n = Object.keys(s.fill).length;
+    h += `<p class="desc">Le billet de L\u2019Ombre, composé par Garnier. Mais l\u2019apprenti a renversé la casse : <b>cinq caractères manquent</b>. Garnier ne sait pas lire ce qu\u2019il compose ; à toi de remettre les bons plombs, en les prenant dans la casse. Le <b>miroir d\u2019Archibald</b> montre ce qu\u2019un plomb imprimera : fais-le glisser dessus.</p>
+    <div class="atel2" id="atel2">${formeHtml('edit')}<p class="lbl">La casse</p><div class="casse">${CASSE.map(c => `<span class="cas"><span class="so mv" data-ch="${c}"><b>${c}</b></span></span>`).join('')}</div><div id="miroir" class="miroir" aria-label="Le miroir d\u2019Archibald"><span></span></div></div>`;
+    h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn main" ${n < 5 ? 'disabled' : ''} onclick="E2.st='presse';E2.fb=null;renderPlomb()">Encrer et tirer l\u2019épreuve \u2192</button><button class="mbtn" onclick="e2hint()">${s.hint < 2 ? 'Un indice' : 'Fais-le pour moi'}</button></div>`;
+    ar = n ? 'Touche un plomb posé pour le remettre dans la casse. Et mon miroir, prends-en soin : sept ans de malheur.' : 'Mon miroir de poche. Pose-le sur un plomb : il te montre la lettre à l\u2019endroit.';
+  } else {
+    const cells = Object.keys(s.cov).length, tot = document.querySelectorAll ? FORME.join('').replace(/ /g, '').length : 1;
+    const desc = !s.inked ? 'Frotte la balle d\u2019encre sur toute la forme : chaque plomb doit être noirci.' : !s.sheet ? 'La forme est encrée. Pose une feuille dessus.' : !s.pulled ? 'Tire le barreau de la presse vers toi, d\u2019un coup franc !' : '';
+    h += desc ? `<p class="desc">${desc}</p>` : '';
+    h += `<div class="presse2${s.pulled ? ' done' : ''}" id="presse2">${formeHtml('print')}${s.sheet && !s.pulled ? '<div class="feuille"></div>' : ''}${!s.inked ? '<div id="balle" class="balle" aria-label="La balle d\u2019encre"></div>' : ''}
+      <svg id="levier" class="levier${s.inked && s.sheet && !s.pulled ? ' on' : ''}" viewBox="0 0 60 150"><rect x="24" y="100" width="12" height="48" fill="#3B2A1C"/><g id="barreau" style="transform-origin:30px 104px"><rect x="26" y="14" width="8" height="92" rx="3" fill="#5A3A1C"/><circle cx="30" cy="14" r="11" fill="#2A1A0E"/></g></svg></div>`;
+    if (!s.inked) h += `<p class="lbl" style="text-align:center">${Math.round(100 * cells / tot)} % encré</p>`;
+    if (s.inked && !s.sheet) h += `<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.sheet=true;fx('scrape');renderPlomb()">Poser la feuille</button></div>`;
+    if (s.pulled) { h += printedHtml() + fb(s.fb);
+      h += s.ok ? `<p class="q2">Rose, à voix haute</p><p class="bub">« Ce qui doit flotter demain… dort déjà loin d\u2019ici. »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Ce qui doit flotter demain\u2026 \u2192</button></div>`
+        : `<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.st='forme';E2.pulled=false;E2.sheet=false;E2.fb=null;renderPlomb()">Corriger la forme</button></div>`; }
+    ar = s.pulled ? (s.ok ? 'Ce qui doit flotter demain\u2026 La bannière !' : 'Des coquilles ! C\u2019est le nom des fautes, chez les imprimeurs. Rien à voir avec les escargots.') : 'La balle d\u2019encre est en cuir, bourrée de laine. Garnier dit que ça sent bon. Garnier a des goûts bizarres.';
+  }
+  modal(h + arch(ar), 'wide');
+  bindPlomb();
+}
+function bindPlomb() {
+  const s = E2, fo = $('.forme');
+  if (fo) { const wmax = fo.parentElement.clientWidth - (s.st === 'presse' ? (innerWidth < 520 ? 56 : 90) : 24); fo.style.setProperty('--cw', Math.max(14, Math.min(30, Math.floor(wmax / 16.8))) + 'px'); }
+  if (s.st === 'essai') grab($('#sortE'), t => {
+    if (t.dataset.drop === 'encre') { s.inkS = true; s.fb = null; fx('scrape'); }
+    else if (!s.inkS) { s.fb = { t: 'Rien ne s\u2019imprime : sans encre, le plomb ne laisse aucune trace. Passe d\u2019abord par l\u2019encre.' }; fx('deny'); }
+    else { s.printed = true; s.fb = null; fx('pick'); playSnd('plomb_pose', .8); }
+    keepScroll(renderPlomb); });
+  if (s.st === 'forme') {
+    document.querySelectorAll('.casse .so').forEach(el => { el._drop = t => { if (t.dataset.drop !== 'hole') return; s.fill[t.dataset.k] = el.dataset.ch; s.fb = null; fx('pick'); playSnd('plomb_pose', .7); keepScroll(renderPlomb); }; grab(el, el._drop); });
+    document.querySelectorAll('.forme .fill').forEach(el => { el.onclick = () => { if (DRG.sel) return; delete s.fill[el.dataset.k]; fx('tap'); keepScroll(renderPlomb); }; });
+    miroir();
+  }
+  if (s.st === 'presse') { balle(); levier(); }
+}
+/* le miroir : il montre, à l'endroit, la lettre du plomb qu'il survole */
+function miroir() {
+  const m = $('#miroir'), box = $('#atel2'); if (!m || !box) return;
+  const show = () => { const r = m.getBoundingClientRect(); m.style.visibility = 'hidden'; const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); m.style.visibility = '';
+    const so = e && e.closest('.so[data-ch]'); m.querySelector('span').textContent = so ? so.dataset.ch : ''; m.classList.toggle('on', !!so); };
+  if (E2.mx !== undefined) { m.style.left = E2.mx + 'px'; m.style.top = E2.my + 'px'; show(); }
+  m.style.touchAction = 'none';
+  m.onpointerdown = e => { e.preventDefault(); m.setPointerCapture(e.pointerId); const b = box.getBoundingClientRect(), r = m.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    m.onpointermove = ev => { E2.mx = Math.max(-20, Math.min(b.width - 40, ev.clientX - b.left - dx)); E2.my = Math.max(-20, Math.min(b.height - 40, ev.clientY - b.top - dy)); m.style.left = E2.mx + 'px'; m.style.top = E2.my + 'px'; show(); };
+    m.onpointerup = m.onpointercancel = ev => { m.onpointermove = null;
+      /* un simple toucher sur le miroir prend le plomb qui est dessous */
+      if (ev.type === 'pointerup' && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 6) { m.style.visibility = 'hidden'; const u = document.elementFromPoint(ev.clientX, ev.clientY); m.style.visibility = '';
+        const so = u && u.closest('.casse .so'); if (so) { unselect(); DRG.sel = { el: so, onDrop: so._drop }; so.classList.add('sel'); DRG.just = true; setTimeout(() => { DRG.just = false; }, 0); fx('tap'); } } }; };
+}
+/* la balle d'encre : on la frotte sur la forme */
+function balle() {
+  const b = $('#balle'), box = $('#presse2'); if (!b || !box) return;
+  const cells = [...box.querySelectorAll('.so[data-k]')], tot = cells.length;
+  b.style.touchAction = 'none';
+  b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); const B = box.getBoundingClientRect(), r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; let n = 0;
+    b.onpointermove = ev => { const x = ev.clientX - B.left - dx, y = ev.clientY - B.top - dy; b.style.left = x + 'px'; b.style.top = y + 'px';
+      const cx = ev.clientX - dx + r.width / 2, cy = ev.clientY - dy + r.height / 2, rad = r.width * .9;
+      cells.forEach(c => { if (E2.cov[c.dataset.k]) return; const q = c.getBoundingClientRect(); if (Math.hypot(q.left + q.width / 2 - cx, q.top + q.height / 2 - cy) < rad) { E2.cov[c.dataset.k] = 1; c.classList.add('ink'); } });
+      const k = Object.keys(E2.cov).length; const lbl = box.nextElementSibling; if (lbl && lbl.classList.contains('lbl')) lbl.textContent = Math.round(100 * k / tot) + ' % encré';
+      if (++n % 6 === 0) playSnd('encrage', .5);
+      if (k >= tot * .8 && !E2.inked) { E2.inked = true; cells.forEach(c => { E2.cov[c.dataset.k] = 1; }); fx('unlock'); setTimeout(() => keepScroll(renderPlomb), 250); } };
+    b.onpointerup = b.onpointercancel = () => { b.onpointermove = null; }; };
+}
+/* le barreau de la presse : on le tire vers soi */
+function levier() {
+  const L = $('#levier'), g = $('#barreau'); if (!L || !L.classList.contains('on')) return;
+  L.style.touchAction = 'none'; let y0 = null, a = 0;
+  const set = v => { a = v; g.style.transform = `rotate(${-a}deg)`; };
+  L.onpointerdown = e => { e.preventDefault(); L.setPointerCapture(e.pointerId); y0 = e.clientY; };
+  L.onpointermove = e => { if (y0 === null) return; set(Math.max(0, Math.min(70, (e.clientY - y0) * .8))); };
+  L.onpointerup = L.onpointercancel = e => { if (y0 === null) return; const moved = Math.abs(e.clientY - y0) > 6; y0 = null;
+    if (a > 45 || !moved) { set(70); tirer(); } else { g.style.transition = 'transform .3s'; set(0); setTimeout(() => { g.style.transition = ''; }, 320); } };
+}
+function tirer() {
+  const s = E2; s.tries++; playSnd('tirage');
+  const bad = Object.keys(HOLES).filter(k => s.fill[k] !== HOLES[k]);
+  s.ok = !bad.length; s.pulled = true;
+  if (s.ok) { s.solved = true; s.fb = { t: 'L\u2019épreuve est parfaite : le billet s\u2019imprime à l\u2019endroit.', ok: true }; setTimeout(() => fx('unlock'), 700); }
+  else { const f = s.fill[bad[0]], want = HOLES[bad[0]];
+    s.fb = { t: `${bad.length} coquille${bad.length > 1 ? 's' : ''} sur l\u2019épreuve, entourée${bad.length > 1 ? 's' : ''} en rouge. ` + (f === 'b' && want === 'd' ? 'Le plomb que tu as pris imprime un b. Lequel imprime un d ?' : f === 'p' && want === 'q' ? 'Ce plomb imprime un p. Lequel imprime un q ?' : f === 'è' || f === 'é' ? 'Regarde le sens de l\u2019accent : dans un miroir, il penche de l\u2019autre côté.' : 'Passe le miroir d\u2019Archibald sur les plombs de la casse avant de choisir.') }; setTimeout(() => fx('deny'), 700); }
+  setTimeout(() => keepScroll(renderPlomb), 650);
+}
+function e2hint() { const s = E2;
+  if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Le plomb, c\u2019est la lettre dans un miroir. Passe le miroir d\u2019Archibald sur la casse : il montre ce que chaque plomb imprimera.', 'Pour imprimer un d, prends le plomb qui ressemble à un b ; pour un q, celui qui ressemble à un p. Et l\u2019accent penche de l\u2019autre côté !'][s.hint], ok: true }; s.hint++; }
+  else { Object.assign(s.fill, HOLES); s.fb = { t: 'Les cinq plombs sont en place : q, d, d, é, à. Tire l\u2019épreuve pour vérifier.', ok: true }; fx('pick'); }
+  keepScroll(renderPlomb); }
+function e2end() { S.e2 = true; gotObj('plomb', 'Le billet de plomb'); note(`Le billet de plomb : « ${BILLET2} ». La bannière !`, true); delete $('#genBox').dataset.lock; closeModal(); sauver(); FLOW.FINJOUR(); }
+
+/* =====================================================================
+   Énigme 3 : les témoins. Chaque déposition va sur la frise, à son heure,
+   ou dans la rumeur ; puis on touche, sur la frise, ce qui cloche.
+   ===================================================================== */
+const PV2 = [
+  { id: 'gr', who: 'Le greffier', whoL: 'le greffier', img: 'E-GREFFIER.jpg', text: 'À 15 h 30, j\u2019ai rangé la bannière dans le coffre. Je l\u2019ai vue de mes yeux.', ans: 'fait', t0: 15.5, t1: 15.5, lane: 'Le coffre', about: 'de la bannière dans le coffre', when: 'à 15 h 30', lab: 'bannière là' },
+  { id: 'co', who: 'Le cordonnier', whoL: 'le cordonnier', img: 'E-CORDONNIER.jpg', text: 'Baptiste servait le seigneur. Il est forcément contre la fête : c\u2019est lui !', ans: 'opi' },
+  { id: 'pa', who: 'Le palefrenier', whoL: 'le palefrenier', img: 'E-PALEFRENIER.jpg', text: 'De 15 h à 17 h, Baptiste a pansé les chevaux avec moi, à l\u2019écurie, au bout de la ville.', ans: 'fait', t0: 15, t1: 17, lane: 'Baptiste', about: 'de Baptiste', when: 'de 15 h à 17 h', lab: 'à l\u2019écurie' },
+  { id: 'ma', who: 'Le maire', whoL: 'le maire', img: 'E-MAIRE.jpg', text: 'À 18 h, j\u2019ai ouvert le coffre : il était vide.', ans: 'fait', t0: 18, t1: 18, lane: 'Le coffre', about: 'du coffre', when: 'à 18 h', lab: 'coffre vide' },
+  { id: 'ro', who: 'Rose', whoL: 'Rose', img: 'E-ROSE-P.jpg', text: 'De 17 h à 18 h, Baptiste a porté les affiches avec mon père. Je l\u2019ai vu tout le temps.', ans: 'fait', t0: 17, t1: 18, lane: 'Baptiste', about: 'de Baptiste', when: 'de 17 h à 18 h', lab: 'avec Garnier' },
+  { id: 're', who: 'La fille du relais', whoL: 'la fille du relais', img: 'E-RELAIS.jpg', text: 'À 15 h 45, j\u2019ai vu Mme Lambert sortir de la mairie avec un long paquet. Le coche est parti à 16 h.', ans: 'fait', t0: 15.75, t1: 15.75, lane: 'Mme Lambert', about: 'de Mme Lambert', when: 'à 15 h 45', lab: 'long paquet' },
+  { id: 'fo', who: 'Un homme de la foule', whoL: 'l\u2019homme de la foule', img: 'E-FOULE.jpg', text: 'Le valet du seigneur ! Tout le monde le dit : c\u2019est lui, c\u2019est sûr !', ans: 'opi' }
+];
+const LANES = ['Le coffre', 'Baptiste', 'Mme Lambert'];
+const FX = t => 84 + (t - 15) * 100, LY = i => 48 + i * 38;
+const E3 = { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0 };
+function drawFrise(ids, o = {}) {
+  let g = `<svg viewBox="0 0 400 ${o.drop ? 168 : 160}" class="frise${o.drop ? ' fdrop' : ''}" ${o.drop ? 'data-drop="frise"' : ''} role="img" aria-label="Frise de 15 h à 18 h"><g font-family="IM Fell English" font-size="12" fill="#2A1A0E">`;
+  if (o.drop) for (let t = 15; t <= 18; t += .25) g += `<line x1="${FX(t)}" y1="24" x2="${FX(t)}" y2="146" stroke="#C9B78F" stroke-width=".6"/>`;
+  [15, 16, 17, 18].forEach(t => { g += `<line x1="${FX(t)}" y1="20" x2="${FX(t)}" y2="146" stroke="#5A3A1C" stroke-dasharray="2 3"/><text x="${FX(t)}" y="14" text-anchor="middle">${t} h</text>`; });
+  if (o.drop) [15.25, 15.5, 15.75, 16.25, 16.5, 16.75, 17.25, 17.5, 17.75].forEach(t => { g += `<text x="${FX(t)}" y="15" text-anchor="middle" font-size="7" fill="#7A6444">${Math.round((t % 1) * 60)}</text>`; });
+  if (o.zone) g += `<rect x="${FX(15.5)}" y="22" width="${FX(18) - FX(15.5)}" height="124" fill="rgba(142,42,33,.12)"/><text x="${(FX(15.5) + FX(18)) / 2}" y="158" text-anchor="middle" font-size="10" fill="#8E2A21">la bannière disparaît entre 15 h 30 et 18 h</text>`;
+  LANES.forEach((l, i) => { const y = LY(i); g += `<line x1="${FX(15)}" y1="${y}" x2="${FX(18)}" y2="${y}" stroke="#A8916A" stroke-width="1"/><text x="2" y="${y + 4}" font-size="11.5">${l}</text>`; });
+  PV2.filter(c => ids.includes(c.id) && c.lane).forEach(c => { const y = LY(LANES.indexOf(c.lane)), hit = o.hits ? ` data-hit="${c.id}" class="hit"` : '';
+    g += c.t1 > c.t0 ? `<g${hit}><rect x="${FX(c.t0)}" y="${y - 8}" width="${FX(c.t1) - FX(c.t0)}" height="16" rx="4" fill="#22385A"/><text x="${(FX(c.t0) + FX(c.t1)) / 2}" y="${y + 4}" text-anchor="middle" fill="#EDE2C6" font-size="10">${c.lab}</text></g>`
+      : `<g${hit}><circle cx="${FX(c.t0)}" cy="${y}" r="${o.hits ? 9 : 7}" fill="${c.lane === 'Mme Lambert' ? '#8E2A21' : '#22385A'}"/><text x="${FX(c.t0)}" y="${y + 20}" text-anchor="${c.t0 >= 18 ? 'end' : 'middle'}" font-size="10">${c.lab}</text>${o.hits ? `<rect x="${FX(c.t0) - 22}" y="${y - 16}" width="44" height="40" fill="transparent"/>` : ''}</g>`; });
+  return g + '</g></svg>';
+}
+function friseSvg() { return drawFrise(PV2.map(c => c.id), { zone: true }); }
+function openTem() { Object.assign(E3, { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0 }); C.pv = []; renderTem(); $('#genBox').dataset.lock = 1; }
+function renderTem() {
+  const s = E3, c = PV2[s.i]; let h = '<h3>Les témoins</h3>';
+  if (s.phase === 1) {
+    h += `<p class="desc">Le maire : « Que chaque témoin vienne dire ce qu\u2019il a VU. Pas ce qu\u2019il croit ! » Fais glisser chaque déposition : <b>sur la frise</b>, à la bonne ligne et à la bonne heure, si c\u2019est un fait ; <b>dans la rumeur</b>, si c\u2019est une opinion.</p>`;
+    h += `<div class="e3top">${drawFrise(s.placed, { drop: true })}<div class="rumeur" data-drop="rumeur"><b>La rumeur</b>${s.rum.map(id => `<i>${PV2.find(z => z.id === id).who}</i>`).join('')}</div></div>`;
+    h += `<p class="lbl">Témoin ${s.i + 1} sur ${PV2.length}</p><div class="wit"><img src="img/${c.img}" alt=""><div id="dep" class="dep"><small>${c.who}</small>« ${c.text} »</div></div>`;
+    h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn" onclick="e3hint()">${s.hint < 2 ? 'Un indice' : 'Place-le pour moi'}</button></div>`;
+    h += arch(s.i === 0 ? 'Toute la ville accuse Baptiste. Un bon enquêteur, lui, trie : ce qu\u2019on a VU, et ce qu\u2019on PENSE.' : s.rum.length && s.rum[s.rum.length - 1] === PV2[s.i - 1].id ? 'Une rumeur de plus. Ça fait du bruit, mais ça ne prouve rien.' : 'Un fait de plus sur la frise. Elle se remplit.');
+  } else if (s.phase === 2) {
+    h += `<p class="desc">Tous les faits sont en place. La zone rouge : le moment où la bannière a pu disparaître. <b>Touche, sur la frise, le point ou la bande qui cloche.</b></p>${drawFrise(s.placed, { zone: true, hits: true })}`;
+    h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn" onclick="e3hint()">${s.hint < 2 ? 'Un indice' : 'Montre-moi'}</button></div>` + arch('Les faits, rien que les faits. Alors, Baptiste a-t-il pu faire le coup ?');
+  } else {
+    h += drawFrise(s.placed, { zone: true }) + fb(s.fb) + '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3end()">Au relais du coche \u2192</button></div>' + arch('Innocent jusqu\u2019à preuve du contraire. C\u2019est écrit dans la Déclaration, en plus.');
+  }
+  modal(h, 'wide');
+  if (s.phase === 1) grab($('#dep'), e3drop);
+  if (s.phase === 2) { const svg = $('.frise'); svg.style.cursor = 'pointer';
+    /* on touche près d'un point ou d'une bande : le plus proche sur la ligne touchée (les noms de ligne comptent aussi) */
+    svg.onpointerup = e => { const p = svgPt(svg, e.clientX, e.clientY), li = Math.round((p.y - 48) / 38);
+      if (li < 0 || li > 2 || Math.abs(p.y - LY(li)) > 22) { s.fb = { t: 'Touche un point ou une bande de la frise : sur la ligne du coffre, de Baptiste ou de Mme Lambert.' }; return keepScroll(renderTem); }
+      const tm = (p.x - 84) / 100 + 15, items = PV2.filter(c => c.lane === LANES[li]);
+      const d = c => p.x < 80 ? 0 : tm < c.t0 ? c.t0 - tm : tm > c.t1 ? tm - c.t1 : 0;
+      const best = items.sort((a, b) => d(a) - d(b))[0]; if (best && d(best) < .6) e3tap(best.id); else { s.fb = { t: 'Rien à cet endroit : touche un point ou une bande de la frise.' }; keepScroll(renderTem); } }; }
+}
+function e3ok(c, where) { const s = E3;
+  if (where === 'rum') s.rum.push(c.id); else s.placed.push(c.id);
+  if (!C.pv.includes(c.id)) C.pv.push(c.id);
+  s.i++; s.hint = 0; s.err = 0; fx(where === 'rum' ? 'scrape' : 'pick');
+  s.fb = { t: where === 'rum' ? `${c.who} dit ce qu\u2019il pense, pas ce qu\u2019il a vu : une opinion. À la rumeur !`.replace('ce qu\u2019il pense, pas ce qu\u2019il a vu', c.id === 'fo' ? 'ce que tout le monde dit' : 'ce qu\u2019il pense, pas ce qu\u2019il a vu') : `Un fait, à sa place : ${c.when}.`, ok: true };
+  if (s.i === PV2.length) { s.phase = 2; s.hint = 0; s.fb = null; fx('unlock'); }
+  keepScroll(renderTem); }
+function e3drop(t, x, y) { const s = E3, c = PV2[s.i]; if (s.phase !== 1) return;
+  if (t.dataset.drop === 'rumeur') { if (c.ans === 'opi') return e3ok(c, 'rum'); s.fb = { t: `La rumeur ? Mais ${c.whoL} l\u2019a VU, ${c.when}. On peut le vérifier : c\u2019est un fait. Sa place est sur la frise.` }; fx('deny'); return keepScroll(renderTem); }
+  if (c.ans === 'opi') { s.fb = { t: `${c.who} a-t-${'il'} VU Baptiste prendre la bannière ? Non : ${c.id === 'fo' ? 'il répète ce qu\u2019on dit' : 'il le pense'}. Une opinion n\u2019a pas sa place sur la frise.` }; fx('deny'); return keepScroll(renderTem); }
+  const svg = t.closest('svg'), p = svgPt(svg, x, y), li = Math.max(0, Math.min(2, Math.round((p.y - 48) / 38))), tm = Math.max(15, Math.min(18, Math.round((p.x - 84) / 25) / 4 + 15));
+  if (LANES[li] !== c.lane) { s.err++; s.fb = { t: s.err > 1 ? `${c.who} parle ${c.about} : sa place est sur la ligne « ${c.lane} ».` : `Pas sur cette ligne. De qui, ou de quoi, parle ${c.whoL} ?` }; fx('deny'); }
+  else if (tm < c.t0 - .25 || tm > c.t1 + .25) { s.fb = { t: `Bonne ligne, mais pas à la bonne heure : ${c.whoL} a dit « ${c.when} ».` }; fx('deny'); }
+  else return e3ok(c, 'frise');
+  keepScroll(renderTem); }
+function e3tap(id) { const s = E3;
+  if (id === 're') { s.phase = 3; s.fb = { t: 'Baptiste est innocent : de 15 h à 18 h, il n\u2019est jamais seul, et jamais à la mairie. Mme Lambert, elle, sort de la mairie avec un long paquet à 15 h 45, en pleine zone rouge.', ok: true }; fx('unlock'); }
+  else { s.fb = { t: { pa: 'Baptiste ? À l\u2019écurie, au bout de la ville, avec le palefrenier. Il n\u2019a pas pu être à la mairie.', ro: 'Baptiste, encore : avec Garnier, sous les yeux de Rose. Jamais seul.', gr: 'Ça, c\u2019est normal : la bannière est dans le coffre à 15 h 30. Mais qui l\u2019a emportée ensuite ?', ma: 'Le coffre vide à 18 h : on le savait. Qui a été vu, entre-temps, avec quelque chose de long ?' }[id] }; fx('deny'); }
+  keepScroll(renderTem); }
+function e3hint() { const s = E3, c = PV2[s.i];
+  if (s.phase === 2) { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Regarde la ligne de Baptiste : y a-t-il un trou, pendant la zone rouge ?', 'Une seule personne a été vue avec un long paquet, pendant la zone rouge.'][s.hint], ok: true }; s.hint++; return keepScroll(renderTem); } return e3tap('re'); }
+  if (s.hint < 2) { s.fb = { t: 'Indice : ' + (c.ans === 'opi' ? [`${c.who} a-t-${'il'} VU quelque chose ? Ou dit-${'il'} ce qu\u2019${'il'} pense ?`, 'C\u2019est une opinion : elle va dans la rumeur.'] : ['Ce que dit ' + c.whoL + ', on peut le vérifier : c\u2019est un fait. Cherche sa ligne, puis son heure.', `${c.who} parle ${c.about} : ligne « ${c.lane} », ${c.when}.`])[s.hint], ok: true }; s.hint++; return keepScroll(renderTem); }
+  e3ok(c, c.ans === 'opi' ? 'rum' : 'frise'); }
+function e3end() { S.e3 = true; C.frise = true; note('Baptiste est innocent. Mme Lambert avait le long paquet.', true); bump('La frise est dans ton carnet'); delete $('#genBox').dataset.lock; closeModal(); FLOW.RELAIS(); }
