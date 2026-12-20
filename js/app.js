@@ -34,9 +34,23 @@ const app = {
 window.__app = app; // utile pour les tests
 
 // Mise à l'échelle : la scène 1180 x 820 tient entière dans l'écran, centrée.
+// Exception : sur un téléphone tenu en hauteur, l'accueil et le menu passent en page verticale
+// (400 px de large, hauteur de l'écran), au lieu d'une bande minuscule.
+const PORTRAIT = new Set(['titre', 'menu']);
 function fit() {
-  const k = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
-  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+  const w = window.innerWidth, h = window.innerHeight;
+  const portrait = PORTRAIT.has(app.current) && w / h < 0.8 && w < 700;
+  stage.classList.toggle('portrait', portrait);
+  stage.dataset.ecran = portrait ? app.current : '';
+  if (portrait) {
+    const k = w / 400;
+    stage.style.width = '400px'; stage.style.height = Math.round(h / k) + 'px';
+    stage.style.transform = `scale(${k})`;
+    return;
+  }
+  stage.style.width = stage.style.height = '';
+  const k = Math.min(w / 1180, h / 820);
+  stage.style.transform = `translate(${(w - 1180 * k) / 2}px, ${(h - 820 * k) / 2}px) scale(${k})`;
 }
 window.addEventListener('resize', fit);
 fit();
@@ -73,6 +87,7 @@ async function render(id) {
   if (updateReady && def.kind !== 'puzzle') { applyUpdate(); return; }
   if (app.current !== id) app.from = app.current; // écran d'où l'on vient (le carnet y revient s'il a été ouvert depuis le menu)
   app.current = id;
+  fit();
   app.chapter = def.ch === 2 || def.ch === 3 ? def.ch : 1;
   // On mémorise où en est l'enfant (sauf la couverture, le menu et le carnet consulté en cours de route).
   if (id !== 'titre' && id !== 'menu' && id !== 'carnet' && id !== 'c2-carnet' && id !== 'c3-carnet') {
