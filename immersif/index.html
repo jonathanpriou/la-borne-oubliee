@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Carnet de Léonie — La borne oubliée, version immersive</title>
+<style>
+@font-face { font-family: 'IM Fell English'; font-style: normal; src: url(fonts/im-fell-english-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-style: italic; src: url(fonts/im-fell-english-latin-400-italic.woff2) format('woff2'); }
+@font-face { font-family: 'IM Fell English SC'; src: url(fonts/im-fell-english-sc-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Libre Baskerville'; font-style: normal; src: url(fonts/libre-baskerville-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Libre Baskerville'; font-style: italic; src: url(fonts/libre-baskerville-latin-400-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Patrick Hand SC'; src: url(fonts/patrick-hand-sc-latin-400-normal.woff2) format('woff2'); }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root { --ink: #E8DCC0; --gold: #B08A3E; --bg: #090D16; --red: #8E2A21; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #03050A; color: var(--ink); font-family: 'Libre Baskerville', serif; overflow: hidden; }
+button { font: inherit; color: inherit; }
+.parch { background: #E8D9B5 url(img/parchment.jpg) center/cover; }
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 10px 6px; border-bottom: 1px solid #6B5A33; }
+header .t { margin: 0; font-family: 'IM Fell English SC', serif; font-size: 18px; color: #EDE2C6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header .t small { display: block; font-family: 'Libre Baskerville', serif; font-size: 10px; letter-spacing: .2em; color: #C9B98F; }
+.hb { white-space: nowrap; position: relative; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--gold); background: transparent; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.hb .badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: #F3E9D2; font-size: 12px; display: none; align-items: center; justify-content: center; border: 1px solid #05080F; }
+.hb.pop { animation: pop .6s; }
+@keyframes pop { 30% { transform: scale(1.18); box-shadow: 0 0 18px #E9C878; } }
+main { flex: 1 1 auto; position: relative; overflow: hidden; }
+.screen { position: absolute; inset: 0; display: none; }
+.screen.on { display: block; }
+
+/* écran titre */
+#intro { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, #1A2236 0%, #090D16 70%); }
+#intro.on { display: flex; }
+#intro h1 { font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 34px; margin: 0 0 6px; color: #EDE2C6; }
+#intro p { font-family: 'IM Fell English', serif; font-style: italic; font-size: 18px; color: #C9B98F; max-width: 420px; line-height: 1.45; }
+.go { min-height: 52px; padding: 0 28px; background: var(--red); color: #F3E9D2; border: 2px solid #05080F; outline: 1px solid var(--gold); font-family: 'IM Fell English SC', serif; font-size: 22px; cursor: pointer; }
+.small { font-size: 12px; color: #8F8466; margin-top: 18px; font-family: 'Libre Baskerville', serif; font-style: normal; }
+
+/* lecture case par case */
+#reader { background: #05080F; }
+#stage { position: absolute; inset: 0 0 64px 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.pbox { position: relative; flex: 0 0 auto; }
+.frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #0A0F19; }
+.frame img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; animation: kb 14s ease-out forwards; }
+@keyframes kb { from { transform: scale(1.0) translate(0,0); } to { transform: scale(1.07) translate(var(--kx,0), var(--ky,0)); } }
+.it { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity .45s, transform .45s; z-index: 2; }
+.it.show { opacity: 1; transform: none; }
+.it.show.read { opacity: 0; }
+.frame.in { animation: fin .7s ease-out; }
+.frame.cam { transition: transform .9s ease-in-out; border: 0; outline: 0; animation: fade .6s; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fin { from { opacity: 0; transform: scale(var(--s)) translateX(18px); } to { opacity: 1; transform: scale(var(--s)); } }
+canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.glow { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(circle at 58% 48%, rgba(255,214,120,.55), rgba(255,200,90,0) 42%); mix-blend-mode: screen; animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 50% { opacity: .35; } }
+#rfoot { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px calc(env(safe-area-inset-bottom)); gap: 10px; }
+#dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; flex: 1; }
+#dots i { width: 8px; height: 8px; border-radius: 50%; background: #3A3526; }
+#dots i.on { background: var(--gold); }
+#tapHint { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-family: 'IM Fell English', serif; font-style: italic; color: #C9B98F; font-size: 15px; opacity: 0; transition: opacity .6s; pointer-events: none; }
+#tapHint.show { opacity: .85; }
+.card { max-width: 440px; margin: 0 18px; padding: 22px 22px; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -6px; font-family: 'IM Fell English', serif; font-size: 19px; line-height: 1.5; }
+.card b { font-family: 'IM Fell English SC', serif; font-weight: 400; }
+.card .note { display: block; margin-top: 12px; font-size: 14px; font-style: italic; color: #5A3A1C; }
+
+/* exploration */
+#explore { background: #05080F; }
+#roomWrap { position: absolute; inset: 0 0 112px 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#roomWrap::-webkit-scrollbar { display: none; }
+#scene { position: relative; height: 100%; margin: 0 auto; transition: opacity .5s; }
+#scene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.hs { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 2px solid rgba(255,226,150,.0); background: radial-gradient(circle, rgba(255,226,150,.0) 40%, rgba(255,226,150,0) 70%); cursor: pointer; z-index: 3; padding: 0; }
+.hs::after { content: ''; position: absolute; inset: 11px; border-radius: 50%; border: 3px solid #FFE08A; box-shadow: 0 0 0 2px rgba(10,8,4,.7), inset 0 0 0 2px rgba(10,8,4,.55), 0 0 16px 4px rgba(255,200,90,.95); background: rgba(255,224,138,.18); animation: hsp 2.2s ease-in-out infinite; }
+.hs.seen::after { opacity: .5; animation: none; box-shadow: 0 0 0 2px rgba(10,8,4,.6); background: none; }
+.hs.door::after { border-style: dashed; }
+@keyframes hsp { 0%,100% { transform: scale(.85); opacity: .8; } 50% { transform: scale(1.1); opacity: 1; } }
+.hs .lab { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: 'Patrick Hand SC', cursive; font-size: 15px; background: rgba(9,13,22,.82); color: #F3E9D2; padding: 2px 8px; border: 1px solid var(--gold); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.reveal .hs .lab { opacity: 1; }
+#narr { cursor: pointer; position: absolute; left: 10px; top: 10px; max-width: min(78%, 360px); padding: 10px 14px; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; font-family: 'IM Fell English', serif; font-size: 16px; line-height: 1.42; z-index: 5; opacity: 0; transform: translateY(-6px); transition: opacity .5s, transform .5s; pointer-events: none; }
+#narr.show { opacity: 1; transform: none; pointer-events: auto; }
+#archBar { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; display: flex; flex-direction: column; border-top: 1px solid #6B5A33; background: #0B111D; padding-bottom: env(safe-area-inset-bottom); }
+#archRow { flex: 1; display: flex; align-items: center; gap: 10px; padding: 6px 10px; min-height: 0; }
+#archRow img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold); flex: 0 0 auto; object-fit: cover; }
+#archTxt { margin: 0; font-family: 'Patrick Hand SC', cursive; font-size: 17px; line-height: 1.22; color: #F3E9D2; }
+#navRow { display: flex; gap: 8px; padding: 0 10px 8px; align-items: center; }
+#navRow .hb { min-height: 40px; font-size: 13px; }
+#navRow .sp { flex: 1; }
+
+/* carnet */
+#carnet { position: fixed; inset: 0; z-index: 20; display: none; align-items: flex-end; justify-content: center; background: rgba(3,5,10,.6); }
+#cbook { min-height: 55%; }
+@media (min-width: 700px) and (min-height: 560px) { #carnet { align-items: center; } #cbook { min-height: 60%; max-height: 82%; } }
+#carnet.on { display: flex; }
+#cbook { width: min(100%, 560px); max-height: 86%; display: flex; flex-direction: column; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -6px; animation: up .4s ease-out; padding-bottom: env(safe-area-inset-bottom); }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+#cbook h2 { margin: 14px 18px 4px; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 24px; display: flex; justify-content: space-between; align-items: center; }
+#cbook h2 button { min-width: 44px; min-height: 44px; border: 1px solid #5A3A1C; background: transparent; color: #2A1A0E; font-size: 18px; cursor: pointer; }
+.tabs { display: flex; gap: 6px; margin: 6px 18px; }
+.tabs button { flex: 1; min-height: 44px; border: 1px solid #5A3A1C; background: rgba(255,255,255,.15); color: #2A1A0E; font-family: 'IM Fell English SC', serif; font-size: 16px; cursor: pointer; }
+.tabs button[aria-pressed=true] { background: #2A1A0E; color: #EDE2C6; }
+#cbody { overflow-y: auto; padding: 8px 18px 18px; font-family: 'IM Fell English', serif; font-size: 16px; line-height: 1.45; }
+.frags { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.frag { text-align: center; font-size: 13px; }
+.frag svg { width: 100%; height: auto; }
+.frag.no svg { opacity: .2; }
+.notes p { margin: 0 0 10px; padding-left: 14px; border-left: 2px solid #8E6A3A; }
+.notes p.new { animation: ink 1.2s; }
+@keyframes ink { from { color: rgba(42,26,14,0); } }
+.beasts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.beasts div { text-align: center; font-size: 14px; }
+.beasts img { width: 100%; border: 1px solid #5A3A1C; }
+.empty { font-style: italic; color: #6B4E2E; }
+
+/* fenêtres : bêtes et cadenas */
+.modal { position: fixed; inset: 0; z-index: 25; display: none; align-items: center; justify-content: center; background: rgba(3,5,10,.72); padding: 12px; }
+.modal.on { display: flex; }
+.mbox { width: min(100%, 520px); max-height: 94%; overflow-y: auto; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -6px; padding: 16px 18px 18px; animation: up .35s ease-out; }
+.mbox.wide { width: min(100%, 860px); overflow-x: clip; }
+.b3q { margin: 6px 0; font-size: 16px; }
+.b3q label { display: block; font-family: 'IM Fell English', serif; }
+.b3q span { display: flex; gap: 8px; margin-top: 4px; }
+.b3q input { flex: 0 0 110px; width: 110px; min-width: 0; min-height: 44px; font-size: 20px; padding: 0 10px; border: 1px solid #5A3A1C; background: rgba(255,255,255,.5); color: #2A1A0E; }
+.b3q.ok b { font-family: 'Patrick Hand SC', cursive; font-size: 20px; color: #8E2A21; }
+.mbox.wide img.bz { width: auto; max-width: 70%; max-height: 24vh; }
+.b3map { position: relative; width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; border: 2px solid #2A1A0E; margin: 6px 0; }
+.b3in { position: absolute; left: 0; top: 0; width: 790px; height: 200px; transform-origin: 0 0; }
+.b3v { position: absolute; top: 74px; width: 84px; height: 50px; padding: 0; background: transparent; border: 1.5px dashed rgba(58,36,18,.6); border-radius: 6px; cursor: pointer; z-index: 2; }
+.b3msg { margin: 6px 0 0; padding: 6px 10px; font-family: 'IM Fell English', serif; font-size: 16px; border-left: 4px solid; animation: up .3s ease-out; }
+.b3msg.bad { color: #7A1F17; border-color: #8E2A21; background: rgba(142,42,33,.1); }
+.b3msg.good { color: #2C4A22; border-color: #4E7A3A; background: rgba(78,122,58,.12); }
+.b3lab { display: block; font-size: 14px; margin-top: 4px; }
+#b3r { width: 100%; min-height: 44px; accent-color: #22385A; }
+.mbox h3 { margin: 0 0 8px; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
+.mbox h3 button { min-width: 44px; min-height: 44px; border: 1px solid #5A3A1C; background: transparent; color: #2A1A0E; font-size: 18px; cursor: pointer; }
+.mbox img.bz { display: block; width: 62%; margin: 0 auto 10px; border: 2px solid #2A1A0E; }
+.mbox .desc { font-family: 'IM Fell English', serif; font-size: 17px; line-height: 1.4; margin: 0 0 10px; }
+.mbox .q { font-family: 'IM Fell English SC', serif; font-size: 19px; margin: 8px 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices button, .mbtn { min-height: 46px; padding: 0 16px; border: 1px solid #2A1A0E; background: rgba(255,255,255,.25); color: #2A1A0E; font-family: 'IM Fell English SC', serif; font-size: 18px; cursor: pointer; }
+.mbtn.main { background: var(--red); color: #F3E9D2; border-color: #05080F; }
+.trail { font-size: 13px; font-style: italic; color: #5A3A1C; margin: 10px 0 0; font-family: 'IM Fell English', serif; }
+.plaque { margin: 4px auto 14px; padding: 10px 12px; text-align: center; background: linear-gradient(160deg, #E9C878, #B98E3E 60%, #8C6526); border: 1px solid #5A3A1C; font-family: 'IM Fell English SC', serif; font-size: 17px; color: #3A2410; letter-spacing: .04em; }
+.wheels { display: flex; justify-content: center; gap: 10px; margin: 6px 0 12px; }
+.wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wheel button { width: 64px; min-height: 44px; border: 1px solid #5A3A1C; background: #C9A35A; color: #2A1A0E; font-size: 16px; cursor: pointer; }
+.wheel .l { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; background: linear-gradient(#7A5A28, #D9B86A 50%, #7A5A28); border: 2px solid #3A2410; font-family: 'IM Fell English SC', serif; font-size: 36px; color: #2A1A0E; }
+.arch { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-family: 'Patrick Hand SC', cursive; font-size: 16px; }
+.arch img { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #5A3A1C; }
+#toast { position: fixed; left: 50%; bottom: calc(124px + env(safe-area-inset-bottom)); transform: translate(-50%, 10px); z-index: 30; padding: 8px 14px; background: #2A1A0E; color: #F3E9D2; border: 1px solid var(--gold); font-family: 'IM Fell English', serif; font-size: 16px; opacity: 0; transition: opacity .4s, transform .4s; pointer-events: none; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.billet { font-family: 'Kalam', cursive; font-size: 16px; line-height: 1.4; color: #2A1A0E; background: #F3E7C8; padding: 10px 12px; border: 1px solid #5A3A1C; transform: rotate(-.6deg); }
+.billet.big { font-size: 19px; }
+.pv { position: relative; margin: 0 0 10px; padding: 10px 12px; background: rgba(255,255,255,.35); border: 1px solid #5A3A1C; font-family: 'IM Fell English', serif; font-size: 16px; line-height: 1.35; }
+.pv small { display: block; font-family: 'IM Fell English SC', serif; font-size: 14px; color: #5A3A1C; }
+.pv.bad { border: 2px solid #C7562A; background: rgba(224,151,58,.25); }
+.pv .choices { margin-top: 6px; }
+.st { min-height: 40px !important; font-size: 15px !important; }
+.st.f[aria-pressed=true] { background: #22385A !important; color: #EDE2C6 !important; }
+.st.o[aria-pressed=true] { background: #8E2A21 !important; color: #F3E9D2 !important; }
+.stamp { display: inline-block; margin-left: 8px; padding: 0 6px; border: 2px solid; font-family: 'IM Fell English SC', serif; font-size: 13px; transform: rotate(-4deg); }
+.stamp.f { color: #22385A; } .stamp.o { color: #8E2A21; }
+.wit { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.wit img { width: 96px; height: 96px; border-radius: 50%; border: 2px solid #2A1A0E; object-fit: cover; flex: 0 0 auto; }
+.bub { position: relative; margin: 0 0 8px; padding: 10px 14px; background: #F6F1E4; border: 1.5px solid #05080F; border-radius: 18px; font-family: 'Patrick Hand SC', cursive; font-size: 17px; line-height: 1.25; color: #1A1A1A; }
+.bub.ans { margin-left: 24px; animation: up .35s; }
+.q2 { margin: 8px 0 4px; font-family: 'IM Fell English', serif; font-style: italic; color: #5A3A1C; }
+.witbox .mbtn { display: block; width: 100%; margin: 6px 0; text-align: left; }
+.cu { position: relative; margin: 0 0 8px; }
+.cu img { display: block; width: 100%; border: 2px solid #2A1A0E; }
+.cu .hs { position: absolute; }
+.stonebox img + img { position: absolute; inset: 0; transition: opacity .2s; }
+.slide { width: 100%; height: 44px; accent-color: #8E2A21; }
+.leonie { font-family: 'IM Fell English', serif; font-style: italic; font-size: 19px; line-height: 1.6; color: #2A1A0E; padding: 12px 14px; background: #F3E7C8; border: 1px solid #5A3A1C; }
+.leonie .sig, .leonie .date { display: block; text-align: right; }
+.leonie .date { text-align: left; font-style: normal; }
+.w { font: inherit; color: #22385A; background: none; border: 0; border-bottom: 1.5px dotted #22385A; padding: 0 1px; margin: 0; min-height: 30px; cursor: pointer; }
+.w.on { background: #22385A; color: #EDE2C6; }
+#gloss { position: fixed; left: 50%; top: 18%; transform: translate(-50%, -8px); z-index: 40; padding: 10px 16px; background: #22385A; color: #EDE2C6; border: 1px solid #B08A3E; font-family: 'IM Fell English', serif; font-size: 20px; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
+#gloss.show { opacity: 1; transform: translate(-50%, 0); }
+.maplab { position: absolute; transform: translate(-50%, -50%); padding: 2px 6px; background: rgba(243,231,200,.92); border: 1px solid #3A2412; font-family: 'IM Fell English', serif; font-style: italic; font-size: 13px; color: #2A1A0E; white-space: nowrap; z-index: 2; pointer-events: none; }
+.hs.tree::after { border-style: dashed; border-color: #3A2412; box-shadow: none; animation: none; opacity: .8; inset: 6px; background: rgba(239,227,194,.85); }
+.hs.tree .tl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'IM Fell English SC', serif; font-size: 20px; color: #2A1A0E; z-index: 1; }
+.hs.tree.tried::after { background: #E0973A; }
+.hs.tree.ok::after { background: #8E2A21; } .hs.tree.ok .tl { color: #F3E9D2; }
+.smoke { position: absolute; width: 160px; height: 300px; margin: -150px 0 0 -80px; border-radius: 50%; background: radial-gradient(ellipse, rgba(20,20,26,.9), rgba(20,20,26,0) 70%); animation: smoke 2.2s ease-out forwards; pointer-events: none; z-index: 4; }
+@keyframes smoke { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.8) translateY(-40px); opacity: 0; } }
+#roomWrap.flash { animation: flash 1.7s forwards; }
+@keyframes flash { 20% { filter: brightness(1.6) saturate(.4); } 100% { filter: brightness(.05); } }
+.smoke.big { width: 260px; height: 420px; margin: -210px 0 0 -130px; background: radial-gradient(ellipse, rgba(12,12,18,.97), rgba(12,12,18,.6) 45%, rgba(12,12,18,0) 72%); animation: smoke2 1.7s ease-out forwards; }
+@keyframes smoke2 { 0% { transform: scale(.5); opacity: .2; } 40% { opacity: 1; } 100% { transform: scale(1.6) translateY(-30px); opacity: 1; } }
+.asm { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.quad { position: absolute; width: 50%; height: 50%; background-size: 200% 200%; animation: fly 1.3s cubic-bezier(.2,.8,.2,1) both; box-shadow: 0 6px 14px rgba(0,0,0,.55); }
+@keyframes fly { from { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } 70% { opacity: 1; } to { transform: none; opacity: 1; box-shadow: none; } }
+.cambox { overflow: hidden; border: 2px solid #E8DCC0; outline: 2px solid #05080F; background: #05080F; }
+.frame.cam { transition: transform .8s ease-in-out; }
+.edge { position: absolute; top: 0; bottom: 112px; width: 46px; z-index: 6; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #F3E9D2; pointer-events: none; opacity: 0; transition: opacity .6s; text-shadow: 0 0 8px #000; }
+.edge.l { left: 0; background: linear-gradient(90deg, rgba(3,5,10,.75), rgba(3,5,10,0)); } .edge.r { right: 0; background: linear-gradient(-90deg, rgba(3,5,10,.75), rgba(3,5,10,0)); }
+.edge.show { opacity: 1; animation: nudge 1.2s ease-in-out 3; }
+@keyframes nudge { 50% { transform: translateX(var(--n, 6px)); } }
+.ink { font-family: 'Kalam', cursive; font-size: 30px; color: #22385A; min-height: 44px; margin: 8px 0 4px; }
+.codein { width: 100%; min-height: 48px; padding: 0 12px; font-family: 'Kalam', cursive; font-size: 22px; border: 1px solid #5A3A1C; background: #FBF4E2; color: #22385A; }
+#navR.pop { animation: pop .8s; }
+canvas.fx.torch { z-index: 1; }
+.skip.back { display: inline-flex; align-items: center; text-decoration: none; }
+.credits { opacity: .7; }
+.skip { margin-top: 14px; min-height: 44px; padding: 0 10px; background: #0B111D; color: #C9B98F; border: 1px solid #6B5A33; font-family: 'Libre Baskerville', serif; font-size: 13px; }
+@font-face { font-family: 'Kalam'; src: url(fonts/kalam-latin-400-normal.woff2) format('woff2'); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <p class="t">Le Carnet de Léonie<small id="where">CHAPITRE 1 · IMMERSIF</small></p>
+    <div style="display:flex; gap:8px">
+      <button class="hb" id="bHome" aria-label="Revenir au début">⌂</button>
+      <button class="hb" id="bSon" aria-label="Couper le son" aria-pressed="true">🔊</button>
+      <button class="hb" id="bCarnet" aria-label="Mon carnet">Carnet<span class="badge" id="badge"></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="screen on" id="intro">
+      <h1>La borne oubliée</h1>
+      <p>Chapitre 1 en version immersive : la nuit au musée à la lampe torche, la vitrine à fouiller, les témoins à interroger, la fontaine, le plan, la villa romaine. Ton carnet se remplit tout seul.</p>
+      <button class="go" id="bGo">Commencer</button>
+      <a class="skip back" href="../#menu">← Revenir au menu du jeu</a>
+      <p class="small">Mets le son, avec un casque si tu peux : il y a de la musique, la foule, le vent, l'eau, les horloges. Aucune voix.<br>Rien n'est envoyé sur Internet.</p>
+      <p class="small credits">Lina, Djon, Claude &amp; Gemini · Sons et musiques : ElevenLabs</p>
+    </section>
+    <section class="screen" id="reader">
+      <div id="stage"></div>
+      <p id="tapHint">Touche l'image pour continuer</p>
+      <div id="rfoot">
+        <button class="hb" id="bPrev" aria-label="Case précédente">‹</button>
+        <div id="dots"></div>
+        <button class="hb" id="bNext" aria-label="Suite">›</button>
+      </div>
+    </section>
+    <section class="screen" id="explore">
+      <div id="roomWrap"><div id="scene"><img id="roomImg" alt=""></div></div>
+      <p id="narr" class="parch"></p><div class="edge l" id="edgeL" style="--n:-6px">‹</div><div class="edge r" id="edgeR">›</div>
+      <div id="archBar">
+        <div id="archRow"><img src="img/archi.jpg" alt="Archibald"><p id="archTxt"></p></div>
+        <div id="navRow"><button class="hb" id="navL"></button><span class="sp"></span><button class="hb" id="bLoupe" aria-label="Montrer les endroits à fouiller">🔍</button><span class="sp"></span><button class="hb" id="navR"></button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="carnet" role="dialog" aria-label="Mon carnet">
+  <div id="cbook" class="parch">
+    <h2><span id="ctitle">Mon carnet</span> <button id="cClose" aria-label="Fermer">✕</button></h2>
+    <div class="tabs"><button data-t="obj" aria-pressed="true">Objets</button><button data-t="temoins" aria-pressed="false">Témoins</button><button data-t="notes" aria-pressed="false">Notes</button><button data-t="betes" aria-pressed="false">Bêtes</button></div>
+    <div id="cbody"></div>
+  </div>
+</div>
+<div class="modal" id="mGen"><div class="mbox parch" id="genBox"></div></div>
+<div class="modal" id="mHome"><div class="mbox parch"><h3>Quitter l’enquête ?</h3><p class="desc">Tu peux revenir au menu du jeu, ou recommencer depuis la nuit au musée. Dans les deux cas, cette enquête immersive repart du début la prochaine fois.</p><div class="choices"><a class="mbtn main" href="../#menu" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Menu du jeu</a><button class="mbtn" id="homeYes">Recommencer</button><button class="mbtn" id="homeNo">Continuer</button></div></div></div>
+<div id="toast"></div>
+<div id="gloss" role="status"></div>
+<script src="panels.js"></script>
+<script src="audio.js"></script>
+<script src="sons-extra.js"></script>
+<script src="acoustique.js"></script>
+<script src="musique.js"></script>
+<script src="sons-reels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
