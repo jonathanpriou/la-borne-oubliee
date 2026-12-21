@@ -31,7 +31,7 @@
 <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <div>
 <h1 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #EDE2C6">Le calendrier de la pierre</h1>
-<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">La planche du père de Brann : huit levers de soleil, un toutes les lunes et demie. Reporte chacun sur l'horizon.</p>
+<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">La planche du père de Brann : huit levers de soleil, un toutes les lunes et demie, sur une année. Reporte chacun sur son repère.</p>
 </div>
 <section aria-label="L'horizon à l'est du village" style="position: relative; height: 430px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #C9D6DC">
 <img src="assets/bd/c4/E4-HORIZON.jpg" alt="" aria-hidden="true" width="786" height="426" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom">
@@ -39,15 +39,18 @@
 <sc-for list="{{tiles}}" as="t">
 <button type="button" onPointerdown="{{t.down}}" onClick="{{t.click}}" aria-label="{{t.label}}" aria-pressed="{{t.pressed}}" style="position: relative; flex: 1; height: 72px; padding: 0; background: {{t.bg}}; border: 2px solid {{t.border}}; touch-action: none; cursor: {{t.cursor}}">
 <span style="position: absolute; left: 5px; top: 2px; font-family: 'Kalam', cursive; font-size: 14px; color: #2A1A0E">{{t.n}}</span>
-<svg viewBox="0 0 80 60" width="100%" height="100%" aria-hidden="true" style="display: block"><path d="M0 46 Q40 28 80 46" fill="none" stroke="#2A1A0E" stroke-width="1.6"/><g transform="translate({{t.cx}} 0)"><circle cx="0" cy="34" r="5.5" fill="none" stroke="#2A1A0E" stroke-width="1.5"/><path d="M0 24 v4 M-7 27 l2.5 3 M7 27 l-2.5 3 M-10 33 h3.5 M10 33 h-3.5" stroke="#2A1A0E" stroke-width="1.4"/></g></svg>
+<sc-if value="{{t.cap}}"><span style="position: absolute; left: 50%; top: calc(100% + 12px); transform: translateX(-50%); padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 14px; white-space: nowrap; pointer-events: none">{{t.cap}}</span></sc-if>
+<svg viewBox="0 0 80 60" width="100%" height="100%" aria-hidden="true" style="display: block"><path d="M0 44 Q40 28 80 44" fill="none" stroke="#2A1A0E" stroke-width="1.6"/><path d="M12.0 37.4 v5" stroke="#2A1A0E" stroke-width="1.4"/><path d="M26.0 34.5 v5" stroke="#2A1A0E" stroke-width="1.4"/><path d="M40.0 33.5 v5" stroke="#2A1A0E" stroke-width="1.4"/><path d="M54.0 34.5 v5" stroke="#2A1A0E" stroke-width="1.4"/><path d="M68.0 37.4 v5" stroke="#2A1A0E" stroke-width="1.4"/><g transform="translate({{t.cx}} 0)"><circle cx="0" cy="{{t.cy}}" r="5.5" fill="none" stroke="#2A1A0E" stroke-width="1.5"/><path d="{{t.rays}}" stroke="#2A1A0E" stroke-width="1.4"/></g></svg>
 </button>
 </sc-for>
 </div>
 <div data-zone="horizon" onClick="{{lineClick}}" aria-label="La ligne d'horizon" style="position: absolute; left: 0; right: 0; top: 46%; height: 18%; cursor: {{lineCursor}}">
 <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 66%; border-top: 2px dashed #8E2A21; pointer-events: none"></div>
-<span style="position: absolute; left: 12px; top: 36%; font-family: 'Kalam', cursive; font-size: 15px; color: #3A2412; pointer-events: none">← vers le nord</span>
-<span style="position: absolute; right: 12px; top: 36%; font-family: 'Kalam', cursive; font-size: 15px; color: #3A2412; pointer-events: none">vers le sud →</span>
-<sc-if value="{{showEast}}"><span style="position: absolute; left: 50%; top: 76%; transform: translateX(-50%); font-family: 'Kalam', cursive; font-size: 15px; color: #3A2412; pointer-events: none">plein est</span></sc-if>
+<span style="position: absolute; left: 10px; top: 74%; font-family: 'Kalam', cursive; font-size: 15px; color: #3A2412; pointer-events: none">← nord</span>
+<span style="position: absolute; right: 10px; top: 74%; font-family: 'Kalam', cursive; font-size: 15px; color: #3A2412; pointer-events: none">sud →</span>
+<span aria-hidden="true" style="position: absolute; left: 15%; top: calc(66% - 9px); width: 3px; height: 18px; margin-left: -1.5px; background: #8E2A21; pointer-events: none"></span><span aria-hidden="true" style="position: absolute; left: 32.5%; top: calc(66% - 9px); width: 3px; height: 18px; margin-left: -1.5px; background: #8E2A21; pointer-events: none"></span><span aria-hidden="true" style="position: absolute; left: 50%; top: calc(66% - 9px); width: 3px; height: 18px; margin-left: -1.5px; background: #8E2A21; pointer-events: none"></span><span aria-hidden="true" style="position: absolute; left: 67.5%; top: calc(66% - 9px); width: 3px; height: 18px; margin-left: -1.5px; background: #8E2A21; pointer-events: none"></span><span aria-hidden="true" style="position: absolute; left: 85%; top: calc(66% - 9px); width: 3px; height: 18px; margin-left: -1.5px; background: #8E2A21; pointer-events: none"></span>
+<sc-if value="{{showTrail}}"><svg viewBox="0 0 1000 77" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; overflow: visible"><polyline points="{{trail}}" fill="none" stroke="#2A1A0E" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></sc-if>
+<sc-if value="{{showEast}}"><span style="position: absolute; left: 50%; top: 80%; transform: translateX(-50%); font-family: 'Kalam', cursive; font-size: 15px; color: #3A2412; pointer-events: none">plein est</span></sc-if>
 <sc-for list="{{suns}}" as="s">
 <button type="button" onPointerdown="{{s.down}}" onClick="{{s.click}}" aria-label="{{s.label}}" aria-pressed="{{s.pressed}}" style="position: absolute; left: {{s.x}}%; top: {{s.y}}px; transform: translate(-50%, -50%); width: 30px; height: 30px; padding: 0; border-radius: 50%; background: #F0B95A; border: 2px solid {{s.border}}; box-shadow: {{s.ring}}; font-family: 'Kalam', cursive; font-size: 15px; line-height: 1; color: #2A1A0E; touch-action: none; cursor: pointer">{{s.n}}</button>
 </sc-for>
@@ -63,7 +66,7 @@
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <style>@keyframes nudgeA { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } } @keyframes nudgeB { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }</style>
 <sc-if value="{{alertOn}}"><p role="alert" style="align-self: flex-start; margin: 0; padding: 5px 12px; background: {{alertBg}}; color: #F6EEDA; border: 1px solid #05080F; outline: 1px solid {{alertLine}}; font-family: 'Kalam', cursive; font-size: 17px; line-height: 1.2; animation: {{alertAnim}} 0.45s ease-out">{{alertTxt}}</p></sc-if>
-<p style="margin: 0; font-size: 15px; color: #D8CCAE">Glisse les huit soleils sur l'horizon. Ensuite : les deux demi-tours, puis le jour des semailles.</p>
+<p style="margin: 0; font-size: 15px; color: #D8CCAE">Suis les paliers : reporte les soleils, trouve les demi-tours, puis le jour des semailles.</p>
 </div>
 <button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
 </div>

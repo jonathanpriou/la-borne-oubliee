@@ -31,19 +31,19 @@
 <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <div>
 <h1 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #EDE2C6">Les bâtons de comptage</h1>
-<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">Personne n'écrit encore. Mais tout le monde compte. Touche les encoches pour les compter.</p>
+<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">Personne n'écrit encore. Mais tout le monde compte. Une grande entaille compte tout son groupe de cinq.</p>
 </div>
 <section aria-label="Les bâtons de comptage, posés sur une peau de chèvre" style="position: relative; height: 300px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #6A5232">
 <img src="assets/bd/c4/E2-BATONS.jpg" alt="" aria-hidden="true" width="786" height="296" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%">
-<p style="position: absolute; left: 64px; top: 46px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px">La réserve (un panier par encoche)</p>
-<div role="group" aria-label="Le bâton des réserves : touche chaque encoche pour la compter" style="position: absolute; left: 64px; top: 80px; display: flex; align-items: center; height: 48px; padding: 0 14px; background: linear-gradient(#C99A62, #A9773F); border: 2px solid #4A2E14; border-radius: 24px; box-shadow: 0 5px 10px rgba(0,0,0,0.45)">
+<p style="position: absolute; left: 22px; top: 46px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px">La réserve (un panier par encoche)</p>
+<div role="group" aria-label="Le bâton des réserves : touche chaque encoche pour la compter" style="position: absolute; left: 22px; top: 78px; display: flex; align-items: center; height: 58px; padding: 0 12px; background: linear-gradient(#C99A62, #A9773F); border: 2px solid #4A2E14; border-radius: 24px; box-shadow: 0 5px 10px rgba(0,0,0,0.45)">
 <sc-for list="{{notches}}" as="n">
-<button type="button" onClick="{{n.click}}" aria-label="{{n.label}}" aria-pressed="{{n.pressed}}" style="width: 16px; height: 46px; padding: 0; margin: 0; background: transparent; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="display: block; width: {{n.w}}px; height: {{n.h}}px; background: {{n.color}}; border-radius: 1px"></span></button>
+<button type="button" onClick="{{n.click}}" aria-label="{{n.label}}" aria-pressed="{{n.pressed}}" style="width: 19px; height: 56px; padding: 0; margin: 0; background: transparent; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="display: block; width: {{n.w}}px; height: {{n.h}}px; background: {{n.color}}; border-radius: 1px"></span></button>
 </sc-for>
 </div>
-<p aria-live="polite" style="position: absolute; left: 64px; top: 140px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px; color: #8E2A21">{{counted}}</p>
-<p style="position: absolute; left: 64px; top: 192px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px">Les maisons du village</p>
-<div aria-label="Le bâton des maisons : six encoches" role="img" style="position: absolute; left: 64px; top: 226px; display: flex; align-items: center; gap: 18px; height: 40px; padding: 0 22px; background: linear-gradient(#C99A62, #A9773F); border: 2px solid #4A2E14; border-radius: 20px; box-shadow: 0 5px 10px rgba(0,0,0,0.45)">
+<p aria-live="polite" style="position: absolute; left: 22px; top: 146px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px; color: #8E2A21">{{counted}}</p>
+<p style="position: absolute; left: 22px; top: 194px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px">Les maisons du village</p>
+<div aria-label="Le bâton des maisons : six encoches" role="img" style="position: absolute; left: 22px; top: 228px; display: flex; align-items: center; gap: 18px; height: 40px; padding: 0 22px; background: linear-gradient(#C99A62, #A9773F); border: 2px solid #4A2E14; border-radius: 20px; box-shadow: 0 5px 10px rgba(0,0,0,0.45)">
 <span style="width: 3px; height: 22px; background: #2A1A0E"></span><span style="width: 3px; height: 22px; background: #2A1A0E"></span><span style="width: 3px; height: 22px; background: #2A1A0E"></span><span style="width: 3px; height: 22px; background: #2A1A0E"></span><span style="width: 3px; height: 22px; background: #2A1A0E"></span><span style="width: 3px; height: 22px; background: #2A1A0E"></span>
 </div>
 </section>
@@ -59,7 +59,7 @@
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <style>@keyframes nudgeA { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } } @keyframes nudgeB { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }</style>
 <sc-if value="{{alertOn}}"><p role="alert" style="align-self: flex-start; margin: 0; padding: 5px 12px; background: {{alertBg}}; color: #F6EEDA; border: 1px solid #05080F; outline: 1px solid {{alertLine}}; font-family: 'Kalam', cursive; font-size: 17px; line-height: 1.2; animation: {{alertAnim}} 0.45s ease-out">{{alertTxt}}</p></sc-if>
-<p style="margin: 0; font-size: 15px; color: #D8CCAE">Touche les encoches pour les marquer, puis réponds aux deux questions.</p>
+<p style="margin: 0; font-size: 15px; color: #D8CCAE">Touche les grandes entailles pour compter cinq par cinq, puis les petites qui restent.</p>
 </div>
 <button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
 </div>
