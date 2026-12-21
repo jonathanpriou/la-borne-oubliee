@@ -143,7 +143,8 @@ function bulle(text, who, head, done) {
   const sc = $('#scene'), w = $('#roomWrap'), P = who && typeof PERS !== 'undefined' ? PERS[who] : null;
   const name = P ? P.n : who === 'toi' ? 'Toi' : who === 'archi' ? 'Archibald' : '';
   const d = document.createElement('div'); d.className = 'bulle'; d.setAttribute('role', 'status');
-  d.innerHTML = (name ? `<b>${name}</b>` : '') + text.replace(/ ([!?:;»])/g, '\u00A0$1').replace(/« /g, '«\u00A0'); sc.appendChild(d);
+  if (name) d.title = name; // pas de nom affiché dans les bulles : la queue suffit à dire qui parle
+  d.innerHTML = text.replace(/ ([!?:;»])/g, '\u00A0$1').replace(/« /g, '«\u00A0'); sc.appendChild(d);
   const W = sc.clientWidth, H = sc.clientHeight, hx = head[0] / 100 * W, hy = head[1] / 100 * H;
   const vis = Math.max(0, Math.min(W - w.clientWidth, (hx < w.scrollLeft + 70 || hx > w.scrollLeft + w.clientWidth - 70) ? hx - w.clientWidth / 2 : w.scrollLeft));
   if (vis !== w.scrollLeft) w.scrollTo({ left: vis, behavior: 'smooth' });
@@ -180,7 +181,7 @@ function goRoom(id, first) { if (typeof clearGhosts === 'function') clearGhosts(
 function edges() { const w = $('#roomWrap'), sc = $('#scene'); const wide = sc.clientWidth > w.clientWidth + 8;
   const upd = () => { $('#edgeL').classList.toggle('show', wide && w.scrollLeft > 8); $('#edgeR').classList.toggle('show', wide && w.scrollLeft < sc.clientWidth - w.clientWidth - 8); };
   upd(); clearTimeout(edges.k); edges.k = setTimeout(() => { $('#edgeL').classList.remove('show'); $('#edgeR').classList.remove('show'); }, 3800);
-  if (wide && !edges.told) { edges.told = true; setTimeout(() => { if (!document.querySelector('.bulle')) say('Fais glisser l\u2019image du doigt : il y a plus à voir sur les côtés.'); else edges.told = false; }, 2600); } }
+  if (wide && !edges.told) { edges.told = true; setTimeout(() => { if (!document.querySelector('.bulle') && !S.cine) say('Fais glisser l\u2019image du doigt : il y a plus à voir sur les côtés.'); else edges.told = false; }, 2600); } }
 $('#narr').onclick = () => $('#narr').classList.remove('show');
 function hot(h, b) {
   fx('tap'); S.seen[h.id] = true; b.classList.add('seen');
@@ -200,3 +201,8 @@ $('#mHome').onclick = e => { if (e.target.id === 'mHome') $('#mHome').classList.
 $('#homeYes').onclick = () => { try { location.reload(); } catch (e) {} };
 $('#bGo').onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); FLOW.START(); };
 $('#bLoupe').onclick = () => { fx('tap'); const sc = $('#scene'); sc.classList.add('reveal'); clearTimeout(sc.k); sc.k = setTimeout(() => sc.classList.remove('reveal'), 2600); };
+/* Mise à jour du jeu : si une nouvelle version arrive avant que l'enquête ait commencé, on recharge la page tout de suite.
+   Une fois l'enquête commencée, on ne recharge pas (on perdrait la progression) : la nouvelle version servira à la prochaine ouverture. */
+(() => { try { const sw = navigator.serviceWorker; if (!sw || !sw.controller || window.self !== window.top) return;
+  sw.addEventListener('controllerchange', () => { const r = $('#reader'); if (!S.room && !(r && r.classList.contains('on'))) location.reload(); });
+} catch (e) { /* navigateur sans ce mode */ } })();

@@ -65,10 +65,9 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 #scene { position: relative; height: 100%; margin: 0 auto; transition: opacity .5s; }
 #scene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .hs { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 2px solid rgba(255,226,150,.0); background: radial-gradient(circle, rgba(255,226,150,.0) 40%, rgba(255,226,150,0) 70%); cursor: pointer; z-index: 3; padding: 0; }
-.hs::after { content: ''; position: absolute; inset: 11px; border-radius: 50%; border: 3px solid #FFE08A; box-shadow: 0 0 0 2px rgba(10,8,4,.7), inset 0 0 0 2px rgba(10,8,4,.55), 0 0 16px 4px rgba(255,200,90,.95); background: rgba(255,224,138,.18); animation: hsp 2.2s ease-in-out infinite; }
-.hs.seen::after { opacity: .5; animation: none; box-shadow: 0 0 0 2px rgba(10,8,4,.6); background: none; }
-.hs.door::after { border-style: dashed; }
-@keyframes hsp { 0%,100% { transform: scale(.85); opacity: .8; } 50% { transform: scale(1.1); opacity: 1; } }
+.hs::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; border: 2px solid rgba(255,228,150,.8); box-shadow: 0 0 0 1px rgba(10,8,4,.45), 0 0 8px 1px rgba(255,200,90,.45); background: rgba(255,224,138,.07); animation: hsp 2.8s ease-in-out infinite; }
+.hs.seen::after { opacity: .4; animation: none; box-shadow: 0 0 0 1px rgba(10,8,4,.4); background: none; }
+@keyframes hsp { 0%,100% { transform: scale(.9); opacity: .55; } 50% { transform: scale(1.05); opacity: .9; } }
 .hs .lab { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: 'Patrick Hand SC', cursive; font-size: 15px; background: rgba(9,13,22,.82); color: #F3E9D2; padding: 2px 8px; border: 1px solid var(--gold); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .reveal .hs .lab { opacity: 1; }
 #narr { cursor: pointer; position: absolute; left: 10px; top: 10px; max-width: min(78%, 360px); padding: 10px 14px; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; font-family: 'IM Fell English', serif; font-size: 16px; line-height: 1.42; z-index: 5; opacity: 0; transform: translateY(-6px); transition: opacity .5s, transform .5s; pointer-events: none; }
@@ -123,7 +122,7 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 .mbox.wide img.bz { width: auto; max-width: 70%; max-height: 24vh; }
 .b3map { position: relative; width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; border: 2px solid #2A1A0E; margin: 6px 0; }
 .b3in { position: absolute; left: 0; top: 0; width: 790px; height: 200px; transform-origin: 0 0; }
-.b3v { position: absolute; top: 74px; width: 84px; height: 50px; padding: 0; background: transparent; border: 1.5px dashed rgba(58,36,18,.6); border-radius: 6px; cursor: pointer; z-index: 2; }
+.b3v { position: absolute; top: 74px; width: 84px; height: 50px; padding: 0; background: transparent; border: 1px solid rgba(58,36,18,.25); border-radius: 6px; cursor: pointer; z-index: 2; }
 .b3msg { margin: 6px 0 0; padding: 6px 10px; font-family: 'IM Fell English', serif; font-size: 16px; border-left: 4px solid; animation: up .3s ease-out; }
 .b3msg.bad { color: #7A1F17; border-color: #8E2A21; background: rgba(142,42,33,.1); }
 .b3msg.good { color: #2C4A22; border-color: #4E7A3A; background: rgba(78,122,58,.12); }
@@ -178,7 +177,7 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 #gloss { position: fixed; left: 50%; top: 18%; transform: translate(-50%, -8px); z-index: 40; padding: 10px 16px; background: #22385A; color: #EDE2C6; border: 1px solid #B08A3E; font-family: 'IM Fell English', serif; font-size: 20px; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
 #gloss.show { opacity: 1; transform: translate(-50%, 0); }
 .maplab { position: absolute; transform: translate(-50%, -50%); padding: 2px 6px; background: rgba(243,231,200,.92); border: 1px solid #3A2412; font-family: 'IM Fell English', serif; font-style: italic; font-size: 13px; color: #2A1A0E; white-space: nowrap; z-index: 2; pointer-events: none; }
-.hs.tree::after { border-style: dashed; border-color: #3A2412; box-shadow: none; animation: none; opacity: .8; inset: 6px; background: rgba(239,227,194,.85); }
+.hs.tree::after { border-color: #3A2412; box-shadow: none; animation: none; opacity: .8; inset: 6px; background: rgba(239,227,194,.85); }
 .hs.tree .tl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'IM Fell English SC', serif; font-size: 20px; color: #2A1A0E; z-index: 1; }
 .hs.tree.tried::after { background: #E0973A; }
 .hs.tree.ok::after { background: #8E2A21; } .hs.tree.ok .tl { color: #F3E9D2; }
@@ -265,3 +264,16 @@ canvas.fx.torch { z-index: 1; }
 .bulle.dessous::after { bottom: auto; top: -17px; clip-path: polygon(0 0, 0 100%, 100% 100%); transform: skewX(18deg); }
 @keyframes bulleIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (max-width: 520px) { .bulle { font-size: 15.5px; padding: 11px 16px; } }
+
+/* une scène qui se joue seule (L'Ombre au chapitre 1) : on ne peut rien toucher, la couleur s'en va, l'image s'approche */
+#cine { position: absolute; inset: 0 0 112px 0; z-index: 9; pointer-events: none; opacity: 0; transition: opacity 2.5s; background: radial-gradient(ellipse at 50% 55%, transparent 30%, rgba(0,0,0,.78) 100%); }
+#cine.on { pointer-events: auto; }
+#explore.cine #navRow, #explore.cine #navRow * { visibility: hidden !important; }
+#explore.frisson-lieu #cine { opacity: 1; }
+#explore.frisson-lieu #scene { transition: transform 7s ease-in-out, filter 3s; transform: scale(1.38); filter: saturate(.35) brightness(.86); }
+#explore #scene { transition: transform 1.2s ease-out, filter 1.5s, opacity .5s; }
+#explore.frisson-lieu.clair #scene { filter: none; transition: filter 1.2s; }
+#explore.clair #cine { opacity: 0; transition: opacity 1s; }
+@media (prefers-reduced-motion: reduce) { #explore.frisson-lieu #scene { transform: none; } }
+.b3grip { position: absolute; left: 60px; top: 100%; background: #8E2A21; color: #F3E9D2; font-size: 17px; line-height: 1; padding: 3px 12px 5px; border-radius: 0 0 8px 8px; pointer-events: none; }
+#rgl.drag { box-shadow: 0 0 0 2px #8E2A21, 0 4px 10px rgba(0,0,0,.4) !important; }
