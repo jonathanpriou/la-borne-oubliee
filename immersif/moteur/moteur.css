@@ -257,3 +257,11 @@ canvas.fx.torch { z-index: 1; }
 .frame.fx-bounce img.bg { animation: fxbounce .9s .2s ease-out both; }
 @keyframes fxbounce { 0%, 100% { transform: scale(1.03) translateY(0); } 25% { transform: scale(1.03) translateY(-1%); } 50% { transform: scale(1.03) translateY(.4%); } 75% { transform: scale(1.03) translateY(-.4%); } }
 @media (prefers-reduced-motion: reduce) { .frame[class*="fx-"] img.bg, .frame[class*="fx-"]::before { animation: none !important; } }
+
+/* les bulles posées sur l'image (un personnage parle) */
+.bulle { position: absolute; z-index: 6; width: max-content; max-width: min(300px, 72vw); background: #FBF7EC; color: #1A1A1A; border: 2px solid #05080F; border-radius: 46% / 40%; padding: 14px 22px; font-family: 'Patrick Hand SC', cursive; font-size: 17px; line-height: 1.22; text-align: center; box-shadow: 2px 3px 0 rgba(0,0,0,.25); animation: bulleIn .22s ease-out; pointer-events: auto; }
+.bulle b { display: block; font-family: 'IM Fell English SC', serif; font-weight: normal; font-size: 12.5px; letter-spacing: .06em; color: #6B4E2E; margin-bottom: 2px; }
+.bulle::after { content: ''; position: absolute; left: var(--tx); bottom: -17px; width: 22px; height: 20px; background: #FBF7EC; border-left: 2px solid #05080F; clip-path: polygon(0 0, 100% 0, 0 100%); transform: skewX(-18deg); }
+.bulle.dessous::after { bottom: auto; top: -17px; clip-path: polygon(0 0, 0 100%, 100% 100%); transform: skewX(18deg); }
+@keyframes bulleIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) { .bulle { font-size: 15.5px; padding: 11px 16px; } }

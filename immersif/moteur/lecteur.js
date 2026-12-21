@@ -16,14 +16,14 @@ $('#carnet').onclick = e => { if (e.target.id === 'carnet') $('#carnet').classLi
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { C.tab = b.dataset.t; renderCarnet(); });
 
 /* ---------------- Fenêtres génériques ---------------- */
-function modal(html, cls) { const m = $('#mGen'); $('#genBox').className = 'mbox parch ' + (cls || ''); $('#genBox').innerHTML = html; m.classList.add('on'); }
-function closeModal() { $('#mGen').classList.remove('on'); }
+function modal(html, cls) { if (typeof clearGhosts === 'function') clearGhosts(); const m = $('#mGen'); $('#genBox').className = 'mbox parch ' + (cls || ''); $('#genBox').innerHTML = html; m.classList.add('on'); }
+function closeModal() { if (typeof clearGhosts === 'function') clearGhosts(); $('#mGen').classList.remove('on'); }
 $('#mGen').onclick = e => { if (e.target.id === 'mGen' && !$('#genBox').dataset.lock) closeModal(); };
 
 /* ---------------- Lecture case par case ---------------- */
 const P = window.PANELS;
 const R = { seq: null, i: 0, r: 0, done: null, idle: null };
-function startSeq(seq, done, where) { R.seq = seq; R.i = 0; R.done = done; show('reader'); if (where) $('#where').textContent = where; $('#bNext').style.visibility = $('#bPrev').style.visibility = 'visible'; $('#stage').onclick = next; renderPanel(); }
+function startSeq(seq, done, where) { if (typeof clearGhosts === 'function') clearGhosts(); R.seq = seq; R.i = 0; R.done = done; show('reader'); if (where) $('#where').textContent = where; $('#bNext').style.visibility = $('#bPrev').style.visibility = 'visible'; $('#stage').onclick = next; renderPanel(); }
 function layout(p) { const st = $('#stage'); const aw = st.clientWidth - 16, ah = st.clientHeight - 16; const s0 = Math.min(aw / p.w, ah / p.h, 2.4);
   return { s: s0, s0, cam: s0 < 0.87, aw, ah, bw: s0 < 0.87 ? aw : p.w * s0, bh: s0 < 0.87 ? ah : p.h * s0 }; }
 /* cadre d'une étape : la bulle entière (pointe comprise) ou le récitatif */
@@ -135,12 +135,34 @@ function say(t, who) { const P = who && typeof PERS !== 'undefined' ? PERS[who] 
   if (!box.querySelector('#archT')) box.innerHTML = '<b id="archWho"></b><span id="archT"></span>';
   im.src = P && P.img ? P.img : 'img/archi.jpg'; im.style.display = P && !P.img ? 'none' : ''; im.alt = P ? P.n : 'Archibald'; row.classList.toggle('pers', !!P); $('#archWho').textContent = P ? P.n : '';
   if (!P && sayN++ % 3 === 0) setTimeout(() => fx('croak'), 80); const e = $('#archT'); clearInterval(typer); e.textContent = ''; let i = 0; typer = setInterval(() => { e.textContent = t.slice(0, ++i); if (i >= t.length) clearInterval(typer); }, 18); }
+/* Bulles : un personnage parle depuis l'image. head = [x, y] en % de l'image, le point vers lequel pointe la queue
+   (le haut de la tête). La bulle se place au-dessus, sans sortir de la partie visible ; sur téléphone, l'image
+   défile d'abord pour que la personne soit à l'écran. Un toucher n'importe où ferme la bulle, puis « done ». */
+function bulle(text, who, head, done) {
+  bulle.done = null; closeBulle();
+  const sc = $('#scene'), w = $('#roomWrap'), P = who && typeof PERS !== 'undefined' ? PERS[who] : null;
+  const name = P ? P.n : who === 'toi' ? 'Toi' : who === 'archi' ? 'Archibald' : '';
+  const d = document.createElement('div'); d.className = 'bulle'; d.setAttribute('role', 'status');
+  d.innerHTML = (name ? `<b>${name}</b>` : '') + text.replace(/ ([!?:;»])/g, '\u00A0$1').replace(/« /g, '«\u00A0'); sc.appendChild(d);
+  const W = sc.clientWidth, H = sc.clientHeight, hx = head[0] / 100 * W, hy = head[1] / 100 * H;
+  const vis = Math.max(0, Math.min(W - w.clientWidth, (hx < w.scrollLeft + 70 || hx > w.scrollLeft + w.clientWidth - 70) ? hx - w.clientWidth / 2 : w.scrollLeft));
+  if (vis !== w.scrollLeft) w.scrollTo({ left: vis, behavior: 'smooth' });
+  const bw = d.offsetWidth, bh = d.offsetHeight; let top = hy - 22 - bh, below = false;
+  if (top < 6) { top = hy + 34; below = true; }
+  const lo = Math.max(6, vis + 6), hi = Math.min(W - bw - 6, vis + w.clientWidth - bw - 6);
+  const left = Math.max(lo, Math.min(hi, hx - bw * .45));
+  d.style.left = left + 'px'; d.style.top = top + 'px'; d.style.setProperty('--tx', Math.max(14, Math.min(bw - 34, hx - left - 8)) + 'px');
+  d.classList.toggle('dessous', below);
+  $('#narr').classList.remove('show'); clearInterval(typer); const t = $('#archT'); if (t) t.textContent = ''; const wn = $('#archWho'); if (wn) wn.textContent = '';
+  bulle.done = done || null; bulle.t = setTimeout(() => document.addEventListener('pointerdown', closeBulle), 60);
+}
+function closeBulle() { clearTimeout(bulle.t); document.removeEventListener('pointerdown', closeBulle); const d = document.querySelector('.bulle'); if (!d) return; d.remove(); const f = bulle.done; bulle.done = null; if (f) f(); }
 function sizeRoom() { const r = ROOMS[S.room]; const h = $('#roomWrap').clientHeight; $('#scene').style.width = Math.round(h * r.ratio) + 'px'; }
 function setNav() { const r = ROOMS[S.room]; const [L, Rt] = r.nav(); const nl = $('#navL'), nr = $('#navR');
   nl.style.visibility = L ? 'visible' : 'hidden'; nr.style.visibility = Rt ? 'visible' : 'hidden';
   if (L) { nl.textContent = L[0]; nl.onclick = () => navTo(L[1]); } if (Rt) { nr.textContent = Rt[0]; nr.onclick = () => navTo(Rt[1]); nr.classList.remove('pop'); void nr.offsetWidth; nr.classList.add('pop'); } }
 function navTo(k) { if (FLOW[k]) { FLOW[k](); return; } goRoom(k); }
-function goRoom(id, first) {
+function goRoom(id, first) { if (typeof clearGhosts === 'function') clearGhosts(); bulle.done = null; closeBulle();
   const r = ROOMS[id]; S.room = id; show('explore'); if (!first) { fx('step'); if (r.creak) setTimeout(() => fx('creak'), 250); }
   const sc = $('#scene'); sc.style.opacity = 0;
   setTimeout(() => {
@@ -158,11 +180,12 @@ function goRoom(id, first) {
 function edges() { const w = $('#roomWrap'), sc = $('#scene'); const wide = sc.clientWidth > w.clientWidth + 8;
   const upd = () => { $('#edgeL').classList.toggle('show', wide && w.scrollLeft > 8); $('#edgeR').classList.toggle('show', wide && w.scrollLeft < sc.clientWidth - w.clientWidth - 8); };
   upd(); clearTimeout(edges.k); edges.k = setTimeout(() => { $('#edgeL').classList.remove('show'); $('#edgeR').classList.remove('show'); }, 3800);
-  if (wide && !edges.told) { edges.told = true; setTimeout(() => say('Fais glisser l\u2019image du doigt : il y a plus à voir sur les côtés.'), 2600); } }
+  if (wide && !edges.told) { edges.told = true; setTimeout(() => { if (!document.querySelector('.bulle')) say('Fais glisser l\u2019image du doigt : il y a plus à voir sur les côtés.'); else edges.told = false; }, 2600); } }
 $('#narr').onclick = () => $('#narr').classList.remove('show');
 function hot(h, b) {
   fx('tap'); S.seen[h.id] = true; b.classList.add('seen');
   if (h.door) { goRoom(h.door); return; }
+  if (h.say && h.head) { bulle(h.say, h.who, h.head); if (h.note) note(h.note); return; }
   if (h.say) { if (h.croak) fx('croak'); say(h.say, h.who); if (h.note) note(h.note); return; }
   if (h.beast !== undefined) { openBeast(h.beast); return; }
   if (h.wit) { openWitness(h.wit); return; }

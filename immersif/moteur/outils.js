@@ -10,6 +10,8 @@ function keepScroll(f) { const g = $('#genBox'), sc = g.scrollTop; f(); g.scroll
 
 /* ---------------- Glisser-déposer (ou toucher puis toucher) ---------------- */
 const DRG = { sel: null, just: false };
+/* toute copie de glisser encore présente part dès qu'on change d'écran */
+function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remove()); }
 function grab(el, onDrop) {
   if (!el) return;
   el.style.touchAction = 'none';
@@ -26,11 +28,17 @@ function grab(el, onDrop) {
       }
       if (ghost) { ghost.style.left = (ev.clientX - dx) + 'px'; ghost.style.top = (ev.clientY - dy) + 'px'; hover(ev.clientX, ev.clientY); }
     };
-    el.onpointerup = el.onpointercancel = ev => {
-      el.onpointermove = el.onpointerup = el.onpointercancel = null;
-      if (ghost) { ghost.remove(); el.classList.remove('lift'); hover(); const t = ev.type === 'pointerup' && dropAt(ev.clientX, ev.clientY); if (t) onDrop(t, ev.clientX, ev.clientY); }
-      else if (ev.type === 'pointerup') { unselect(); DRG.sel = { el, onDrop }; el.classList.add('sel'); DRG.just = true; setTimeout(() => { DRG.just = false; }, 0); fx('tap'); }
+    /* la fin du glisser est écoutée aussi sur la fenêtre : si l'écran se redessine pendant le geste,
+       l'élément d'origine disparaît et ne reçoit plus rien, mais la copie qui suit le doigt doit partir */
+    const end = ev => {
+      el.onpointermove = el.onpointerup = el.onpointercancel = el.onlostpointercapture = null;
+      window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+      if (ghost) { ghost.remove(); el.classList.remove('lift'); hover(); const t = ev.type === 'pointerup' && el.isConnected && dropAt(ev.clientX, ev.clientY); if (t) onDrop(t, ev.clientX, ev.clientY); ghost = null; return; }
+      if (ev.type === 'pointerup' && ev.currentTarget === el) { unselect(); DRG.sel = { el, onDrop }; el.classList.add('sel'); DRG.just = true; setTimeout(() => { DRG.just = false; }, 0); fx('tap'); }
     };
+    el.onpointerup = el.onpointercancel = end;
+    el.onlostpointercapture = ev => { if (ghost) end(ev); };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   };
 }
 function dropAt(x, y) { for (const e of document.elementsFromPoint(x, y)) { if (e.closest('.miroir, .balle')) continue; const d = e.closest('[data-drop]'); if (d) return d; if (e.closest('#genBox')) return null; } return null; }
