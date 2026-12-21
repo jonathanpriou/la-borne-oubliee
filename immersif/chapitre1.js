@@ -20,7 +20,7 @@ function renderCarnet() {
 }
 const GLOSS = { dear: 'cher', diary: 'journal intime', today: 'aujourd\u2019hui', i: 'je', found: 'ai trouvé', an: 'une', old: 'vieux, vieille', stone: 'pierre', with: 'avec', roman: 'romain(s)', numbers: 'chiffres, nombres', the: 'le, la', is: 'est', north: 'nord', of: 'de', river: 'rivière', next: 'à côté (next to)', to: '(next to : à côté de)', bridge: 'pont', under: 'sous', a: 'un, une', big: 'grand', tree: 'arbre' };
 /* ---------------- Lieux, témoins, bêtes ---------------- */
-function hideHot(h) { return (h.act === 'paper' && S.paper) || (h.act === 'ombre' && S.ombre) || (h.act === 'stone' && S.frag1); }
+function hideHot(h) { return (h.id === 'plume0' && C.objets.plume) || (h.id === 'eclats' && C.objets.billet) || (h.act === 'paper' && S.paper) || (h.act === 'ombre' && S.ombre) || (h.act === 'stone' && S.frag1); }
 const BEASTS = [
   { n: 1, desc: 'Petite et ronde, rouge à points noirs, six pattes.', ans: 'coccinelle' },
   { n: 2, desc: 'Corps mou, pas de pattes, des tentacules sur la tête, pas de coquille.', ans: 'limace' },
@@ -56,8 +56,8 @@ const ROOMS = {
     nav: () => [null, C.objets.billet ? ['Sortir sur la place \u2192', 'P3B'] : null],
     hs: [
       { id: 'vit', x: 57, y: 42, lab: 'La vitrine VII', say: 'Vide. Le carnet de Léonie Marchand dormait là depuis cent cinquante ans.', note: 'La vitrine VII du musée a été brisée cette nuit. Le carnet de Léonie a disparu.' },
-      { id: 'eclats', x: 47, y: 86, lab: 'Les éclats', act: 'closeup' },
-      { id: 'plume0', x: 72, y: 88, lab: 'Une plume', act: 'closeup' },
+      { id: 'eclats', x: 47, y: 86, lab: 'Sur le parquet', act: 'closeup' },
+      { id: 'plume0', x: 72, y: 88, lab: 'Une plume', act: 'plume' },
       { id: 'buste', x: 8, y: 44, lab: 'Un buste', say: 'Un buste. Il a tout vu, mais il ne dit rien. Les bustes sont très discrets.' },
       { id: 'vase', x: 73, y: 50, lab: 'Un vase grec', say: 'Un vase grec. Intact. Le voleur ne voulait que le carnet.' },
       { id: 'porte', x: 20, y: 48, lab: 'La porte', act: 'exitMusee' }
@@ -142,10 +142,13 @@ const ROOMS = {
 };
 const MAPLAB = [['le Musée', 27.5, 39.6], ['la Fontaine', 60.3, 49.4], ['l\u2019École', 70.6, 16.5], ['la Rivière', 63, 75.2], ['Pont Saint-Jean, bâti en 1612', 28.7, 85.1], ['Passerelle, 2009', 85, 58.8]];
 const ACTS = {
-  closeup() { fx('step'); modal(`<h3>Sur le parquet<button onclick="closeModal()" aria-label="Fermer">✕</button></h3><div class="cu"><img src="img/C-BILLET.jpg" alt="Un billet et une plume noire sur le parquet, parmi les éclats de verre">` +
-      (C.objets.billet ? '' : '<button class="hs" style="left:45%;top:62%" aria-label="Le billet" onclick="takeBillet()"><span class="lab">Le billet</span></button>') +
-      (C.objets.plume ? '' : '<button class="hs" style="left:66%;top:55%" aria-label="La plume" onclick="takePlume()"><span class="lab">La plume</span></button>') +
-      `</div><p class="desc">${C.objets.billet && C.objets.plume ? 'Plus rien d\u2019intéressant, à part des éclats de verre. Attention aux doigts.' : 'Parmi les éclats de verre, quelque chose a été oublié\u2026 ou laissé exprès.'}</p>`); },
+  /* deux gros plans distincts : le billet devant la vitrine, la plume au pied du poteau */
+  closeup() { fx('step'); modal(`<h3>Sur le parquet<button onclick="closeModal()" aria-label="Fermer">✕</button></h3><div class="cu"><img src="img/C-BILLET.jpg" alt="Une feuille de papier sur le parquet, parmi les éclats de verre, au pied de la vitrine">` +
+      (C.objets.billet ? '' : '<button class="hs" style="left:49%;top:60%" aria-label="Le billet" onclick="takeBillet()"><span class="lab">Le billet</span></button>') +
+      `</div><p class="desc">${C.objets.billet ? 'Plus rien d\u2019intéressant, à part des éclats de verre. Attention aux doigts.' : 'Parmi les éclats de verre, au pied de la vitrine, quelque chose a été oublié\u2026 ou laissé exprès.'}</p>`); },
+  plume() { fx('step'); modal(`<h3>Une plume<button onclick="closeModal()" aria-label="Fermer">✕</button></h3><div class="cu"><img src="img/C-PLUME.jpg" alt="Une plume noire sur le parquet, au pied d\u2019un poteau doré">` +
+      (C.objets.plume ? '' : '<button class="hs" style="left:52%;top:52%" aria-label="La plume" onclick="takePlume()"><span class="lab">La plume</span></button>') +
+      `</div><p class="desc">${C.objets.plume ? 'Il ne reste que des éclats de verre au pied du poteau.' : 'Au pied d\u2019un poteau doré, une longue plume noire.'}</p>`); },
   exitMusee() { if (!C.objets.billet) { say('Pas si vite ! On n\u2019a pas fini de fouiller autour de la vitrine.'); return; } FLOW.P3B(); },
   tri() { if (S.tri) { say('Les témoignages sont triés. La fontaine nous attend !'); return; } if (C.pv.length < 6) { say(`Interroge d\u2019abord les trois témoins. Tu as ${C.pv.length} déposition${C.pv.length > 1 ? 's' : ''} sur 6.`); return; } openTri(); },
   fontaineLock() { if (!S.tri) { say('Pas encore. Trions d\u2019abord ce que les témoins ont dit. Touche-moi quand tu as les six dépositions.'); return; } FLOW.FONTAINE(); },
@@ -161,8 +164,8 @@ const ACTS = {
   lock() { openLock(); },
   hint() { hint(); }
 };
-function takeBillet() { fx('pick'); gotObj('billet', 'Le billet de L\u2019Ombre'); modal(`<h3>Le billet<button onclick="ACTS.closeup()" aria-label="Fermer">✕</button></h3><p class="billet big">${BILLET}</p><div class="arch"><img src="img/archi.jpg" alt=""><span>Signé L\u2019Ombre. Charmant. « Là où la ville est née »\u2026 ça commence bien.</span></div><div style="margin-top:12px"><button class="mbtn" onclick="ACTS.closeup()">Continuer à fouiller</button></div>`); note('Sous la vitrine, un billet signé L\u2019Ombre : les pages sont « parties là où la ville est née ».', true); }
-function takePlume() { fx('pick'); gotObj('plume', 'La plume noire', true); fx('croak'); say('Croâ ! Cette plume n\u2019est PAS la mienne. Je le jure sur mes ancêtres corbeaux.'); note('Près de la vitrine, une plume noire. Archibald dit qu\u2019elle n\u2019est pas à lui.', true); ACTS.closeup(); }
+function takeBillet() { fx('pick'); gotObj('billet', 'Le billet de L\u2019Ombre'); modal(`<h3>Le billet<button onclick="closeModal(); const hb = document.querySelector('.hs[aria-label=&quot;Sur le parquet&quot;]'); if (hb) hb.remove();" aria-label="Fermer">✕</button></h3><p class="billet big">${BILLET}</p><div class="arch"><img src="img/archi.jpg" alt=""><span>Signé L\u2019Ombre. Charmant. « Là où la ville est née »\u2026 ça commence bien.</span></div><div style="margin-top:12px"><button class="mbtn" onclick="closeModal(); const hb = document.querySelector('.hs[aria-label=&quot;Sur le parquet&quot;]'); if (hb) hb.remove();">Continuer à fouiller</button></div>`); note('Sous la vitrine, un billet signé L\u2019Ombre : les pages sont « parties là où la ville est née ».', true); }
+function takePlume() { fx('pick'); gotObj('plume', 'La plume noire', true); fx('croak'); say('Croâ ! Cette plume n\u2019est PAS la mienne. Je le jure sur mes ancêtres corbeaux.'); note('Près de la vitrine, une plume noire. Archibald dit qu\u2019elle n\u2019est pas à lui.', true); closeModal(); const hb = document.querySelector('.hs[aria-label="Une plume"]'); if (hb) hb.remove(); }
 
 /* témoins */
 function openWitness(k) {
