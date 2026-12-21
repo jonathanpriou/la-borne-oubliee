@@ -270,10 +270,30 @@ canvas.fx.torch { z-index: 1; }
 #cine.on { pointer-events: auto; }
 #explore.cine #navRow, #explore.cine #navRow * { visibility: hidden !important; }
 #explore.frisson-lieu #cine { opacity: 1; }
-#explore.frisson-lieu #scene { transition: transform 7s ease-in-out, filter 3s; transform: scale(1.38); filter: saturate(.35) brightness(.86); }
+#explore.frisson-lieu #scene { transition: transform 5s ease-in-out, filter 1.2s; transform: scale(1.32); filter: grayscale(1) contrast(1.12) brightness(.9); }
 #explore #scene { transition: transform 1.2s ease-out, filter 1.5s, opacity .5s; }
-#explore.frisson-lieu.clair #scene { filter: none; transition: filter 1.2s; }
+#explore.frisson-lieu.clair #scene { filter: none; transition: filter 1.4s, transform 5s ease-in-out; }
 #explore.clair #cine { opacity: 0; transition: opacity 1s; }
 @media (prefers-reduced-motion: reduce) { #explore.frisson-lieu #scene { transform: none; } }
 .b3grip { position: absolute; left: 60px; top: 100%; background: #8E2A21; color: #F3E9D2; font-size: 17px; line-height: 1; padding: 3px 12px 5px; border-radius: 0 0 8px 8px; pointer-events: none; }
 #rgl.drag { box-shadow: 0 0 0 2px #8E2A21, 0 4px 10px rgba(0,0,0,.4) !important; }
+.bulle.archi { position: absolute; z-index: 12; }
+/* la silhouette se dissout des pieds à la tête : l'image de la ruelle vide monte par-dessus, en fondu */
+@property --dis { syntax: '<percentage>'; inherits: false; initial-value: -20%; }
+#scene img.vide { z-index: 2; -webkit-mask-image: linear-gradient(to top, #000 var(--dis), transparent calc(var(--dis) + 18%)); mask-image: linear-gradient(to top, #000 var(--dis), transparent calc(var(--dis) + 18%)); animation: dissout 1.9s ease-in forwards; }
+@keyframes dissout { from { --dis: -20%; } to { --dis: 100%; } }
+.fume { position: absolute; z-index: 3; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(30,30,36,.75), rgba(30,30,36,0) 68%); opacity: 0; animation: fume 1.6s ease-out forwards; }
+@keyframes fume { 0% { opacity: 0; transform: translateY(0) scale(.5); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-90px) scale(1.6); } }
+
+/* Pour changer de lieu : deux panneaux de bois posés sur l'image, en bas à gauche (retour) et en bas à droite (suite),
+   en forme de flèche. Ils remplacent les boutons de la barre du bas. */
+#archBar #navL, #archBar #navR { position: absolute; bottom: calc(100% + 12px); z-index: 8; min-height: 0; max-width: 46vw; overflow: hidden; text-overflow: ellipsis;
+  padding: 8px 14px; border: none; color: #F7EBCF; font-family: 'IM Fell English SC', serif; font-size: 16px; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(0,0,0,.6);
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 3px, transparent 3px 9px), linear-gradient(#8A5A2E, #6A4220 55%, #573417);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.55)); transform-origin: 50% 0; }
+#archBar #navR { right: 10px; padding-right: 30px; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); }
+#archBar #navL { left: 10px; padding-left: 30px; clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 50%); }
+#archBar #navL:hover, #archBar #navR:hover { background: repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 3px, transparent 3px 9px), linear-gradient(#9C6835, #7A4D26 55%, #5F391A); }
+#archBar #navR.pop { animation: panneau 1.1s ease-out; }
+@keyframes panneau { 0% { transform: translateX(30px); opacity: 0; } 55% { transform: translateX(-4px); opacity: 1; } 75% { transform: translateX(3px); } 100% { transform: none; } }
+@media (max-width: 520px) { #archBar #navL, #archBar #navR { font-size: 14px; padding-top: 7px; padding-bottom: 7px; } }

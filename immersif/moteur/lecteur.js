@@ -144,6 +144,7 @@ function bulle(text, who, head, done) {
   const name = P ? P.n : who === 'toi' ? 'Toi' : who === 'archi' ? 'Archibald' : '';
   const d = document.createElement('div'); d.className = 'bulle'; d.setAttribute('role', 'status');
   if (name) d.title = name; // pas de nom affiché dans les bulles : la queue suffit à dire qui parle
+  text = text.replace(/^«\s*([\s\S]*?)\s*»$/, '$1'); // dans une bulle, pas de guillemets autour de la réplique
   d.innerHTML = text.replace(/ ([!?:;»])/g, '\u00A0$1').replace(/« /g, '«\u00A0'); sc.appendChild(d);
   const W = sc.clientWidth, H = sc.clientHeight, hx = head[0] / 100 * W, hy = head[1] / 100 * H;
   const vis = Math.max(0, Math.min(W - w.clientWidth, (hx < w.scrollLeft + 70 || hx > w.scrollLeft + w.clientWidth - 70) ? hx - w.clientWidth / 2 : w.scrollLeft));
@@ -157,11 +158,19 @@ function bulle(text, who, head, done) {
   $('#narr').classList.remove('show'); clearInterval(typer); const t = $('#archT'); if (t) t.textContent = ''; const wn = $('#archWho'); if (wn) wn.textContent = '';
   bulle.done = done || null; bulle.t = setTimeout(() => document.addEventListener('pointerdown', closeBulle), 60);
 }
+/* Archibald n'est pas dans l'image : exceptionnellement, sa bulle part de son portrait, en bas à gauche */
+function bulleArchi(text) { closeBulle(); const ex = $('#explore'), bar = $('#archBar'), d = document.createElement('div');
+  d.className = 'bulle archi'; d.setAttribute('role', 'status'); d.innerHTML = text.replace(/ ([!?:;»])/g, '\u00A0$1');
+  d.style.left = '14px'; d.style.bottom = (bar.offsetHeight + 16) + 'px'; d.style.setProperty('--tx', '26px'); ex.appendChild(d); }
 function closeBulle() { clearTimeout(bulle.t); document.removeEventListener('pointerdown', closeBulle); const d = document.querySelector('.bulle'); if (!d) return; d.remove(); const f = bulle.done; bulle.done = null; if (f) f(); }
-function sizeRoom() { const r = ROOMS[S.room]; const h = $('#roomWrap').clientHeight; $('#scene').style.width = Math.round(h * r.ratio) + 'px'; }
+function sizeRoom() { const r = ROOMS[S.room]; const h = $('#roomWrap').clientHeight; $('#scene').style.width = Math.round(h * r.ratio) + 'px'; placeNav(); }
+/* les panneaux restent sur l'image, même quand elle ne remplit pas tout l'écran */
+function placeNav() { const w = $('#roomWrap'), sc = $('#scene'); if (!w || !sc) return; const m = Math.max(0, (w.clientWidth - sc.clientWidth) / 2) + 10;
+  const l = $('#navL'), r = $('#navR'); if (l) l.style.left = m + 'px'; if (r) r.style.right = m + 'px'; }
 function setNav() { const r = ROOMS[S.room]; const [L, Rt] = r.nav(); const nl = $('#navL'), nr = $('#navR');
   nl.style.visibility = L ? 'visible' : 'hidden'; nr.style.visibility = Rt ? 'visible' : 'hidden';
-  if (L) { nl.textContent = L[0]; nl.onclick = () => navTo(L[1]); } if (Rt) { nr.textContent = Rt[0]; nr.onclick = () => navTo(Rt[1]); nr.classList.remove('pop'); void nr.offsetWidth; nr.classList.add('pop'); } }
+  const sans = t => t.replace(/^\u2190\s*/, '').replace(/\s*\u2192$/, ''); // la forme du panneau donne déjà le sens
+  if (L) { nl.textContent = sans(L[0]); nl.onclick = () => navTo(L[1]); } if (Rt) { nr.textContent = sans(Rt[0]); nr.onclick = () => navTo(Rt[1]); nr.classList.remove('pop'); void nr.offsetWidth; nr.classList.add('pop'); } }
 function navTo(k) { if (FLOW[k]) { FLOW[k](); return; } goRoom(k); }
 function goRoom(id, first) { if (typeof clearGhosts === 'function') clearGhosts(); bulle.done = null; closeBulle();
   const r = ROOMS[id]; S.room = id; show('explore'); if (!first) { fx('step'); if (r.creak) setTimeout(() => fx('creak'), 250); }
@@ -174,8 +183,8 @@ function goRoom(id, first) { if (typeof clearGhosts === 'function') clearGhosts(
       const b = document.createElement('button'); b.className = 'hs' + (h.door ? ' door' : '') + (h.tree ? ' tree' : '') + (S.seen[h.id] ? ' seen' : '') + (h.tree && S.treeTry[h.tree] ? ' tried' : ''); b.style.left = h.x + '%'; b.style.top = h.y + '%'; b.setAttribute('aria-label', h.tree ? 'Arbre ' + h.tree : h.lab); b.innerHTML = h.tree ? `<span class="tl">${h.tree}</span>` : `<span class="lab">${h.lab}</span>`; b.onclick = e => { e.stopPropagation(); hot(h, b); }; sc.appendChild(b); });
     sizeRoom(); const w = $('#roomWrap'); w.scrollLeft = Math.max(0, sc.clientWidth * r.focus / 100 - w.clientWidth / 2);
     sc.style.opacity = 1; A.musicOverride = null; ambience(r.amb); if (A.ctx) music(MUSIC_OF[r.amb]); $('#where').textContent = r.where;
-    const n = $('#narr'); n.textContent = r.narr; n.classList.add('show'); clearTimeout(goRoom.k); goRoom.k = setTimeout(() => n.classList.remove('show'), 4500); edges();
-    say(id === 'coffre' && S.solved ? 'Déjà ouvert. Bravo encore.' : r.hello, r.helloWho); setNav();
+    const n = $('#narr'); n.textContent = r.narr || ''; if (r.narr) n.classList.add('show'); clearTimeout(goRoom.k); goRoom.k = setTimeout(() => n.classList.remove('show'), 4500); edges();
+    say(id === 'coffre' && S.solved ? 'Déjà ouvert. Bravo encore.' : r.hello, r.helloWho); setNav(); if (r.helloBulle) setTimeout(() => { if (S.room === id && !document.querySelector('.bulle')) bulle(...r.helloBulle); }, 700);
   }, first ? 0 : 320);
 }
 function edges() { const w = $('#roomWrap'), sc = $('#scene'); const wide = sc.clientWidth > w.clientWidth + 8;
