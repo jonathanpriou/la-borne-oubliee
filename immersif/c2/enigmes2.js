@@ -2,42 +2,6 @@
 /* Chapitre 2 immersif : les trois énigmes « à la main » (l'heure du serment, le billet de plomb, les témoins).
    Tout se joue en faisant glisser des objets ; un simple toucher sélectionne l'objet, un second toucher le pose. */
 
-/* ---------------- Glisser-déposer (ou toucher puis toucher) ---------------- */
-const DRG = { sel: null, just: false };
-function grab(el, onDrop) {
-  if (!el) return;
-  el.style.touchAction = 'none';
-  el.onpointerdown = e => {
-    if (e.button > 0) return;
-    const x0 = e.clientX, y0 = e.clientY; let ghost = null, dx = 0, dy = 0;
-    try { el.setPointerCapture(e.pointerId); } catch (_) {}
-    el.onpointermove = ev => {
-      if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) {
-        const r = el.getBoundingClientRect(); dx = x0 - r.left; dy = y0 - r.top;
-        ghost = el.cloneNode(true); ghost.removeAttribute('id'); ghost.classList.add('ghost');
-        ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
-        document.body.appendChild(ghost); el.classList.add('lift'); unselect();
-      }
-      if (ghost) { ghost.style.left = (ev.clientX - dx) + 'px'; ghost.style.top = (ev.clientY - dy) + 'px'; hover(ev.clientX, ev.clientY); }
-    };
-    el.onpointerup = el.onpointercancel = ev => {
-      el.onpointermove = el.onpointerup = el.onpointercancel = null;
-      if (ghost) { ghost.remove(); el.classList.remove('lift'); hover(); const t = ev.type === 'pointerup' && dropAt(ev.clientX, ev.clientY); if (t) onDrop(t, ev.clientX, ev.clientY); }
-      else if (ev.type === 'pointerup') { unselect(); DRG.sel = { el, onDrop }; el.classList.add('sel'); DRG.just = true; setTimeout(() => { DRG.just = false; }, 0); fx('tap'); }
-    };
-  };
-}
-function dropAt(x, y) { for (const e of document.elementsFromPoint(x, y)) { if (e.closest('.miroir, .balle')) continue; const d = e.closest('[data-drop]'); if (d) return d; if (e.closest('#genBox')) return null; } return null; }
-function hover(x, y) { document.querySelectorAll('[data-drop].hov').forEach(d => d.classList.remove('hov')); if (x !== undefined) { const t = dropAt(x, y); if (t) t.classList.add('hov'); } }
-function unselect() { if (DRG.sel) DRG.sel.el.classList.remove('sel'); DRG.sel = null; }
-document.addEventListener('click', e => {
-  if (!DRG.sel || DRG.just) return;
-  const t = e.target.closest('[data-drop]');
-  if (t && $('#genBox').contains(t)) { const s = DRG.sel; unselect(); s.onDrop(t, e.clientX, e.clientY); }
-});
-function svgPt(svg, x, y) { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse()); return p; }
-function hintBtn(n, max, last) { return `<button class="mbtn" onclick="${n.fn}()">${n.h < max ? 'Un indice' : last}</button>`; }
-
 /* =====================================================================
    Énigme 1 : l'heure du serment. On pose le début, puis les bandes de durée
    bout à bout sur la réglette ; on règle enfin l'horloge de la mairie.
@@ -76,7 +40,7 @@ const AFFICHE = `<div class="affiche"><p class="af-orn">\u2766</p><p class="af-t
   <p>Messe à l\u2019église : <b>une heure et dix minutes</b>.</p>
   <p><b>Un quart d\u2019heure</b> après la messe, départ du cortège jusqu\u2019à l\u2019autel de la patrie : <b>trente-cinq minutes</b> de marche.</p>
   <p>Discours de M. le Maire : <b>un quart d\u2019heure</b>.</p>
-  <p class="af-last">Aussitôt après, le serment civique sur l\u2019autel de la patrie, à</p><p class="af-imp">De l\u2019imprimerie de J. Garnier, place de la Fontaine</p></div>`;
+  <p>Aussitôt après, le serment civique</p><p class="af-last">sur l\u2019autel de la patrie, à</p><p class="af-imp">De l\u2019imprimerie de J. Garnier, place de la Fontaine</p></div>`;
 function renderHeure() {
   const s = E1;
   const desc = { pin: 'Le coin de l\u2019heure est arraché. Reconstitue la journée sur la réglette. D\u2019abord : <b>touche la réglette</b> à l\u2019heure du rassemblement.',
@@ -255,16 +219,18 @@ const PV2 = [
 const LANES = ['Le coffre', 'Baptiste', 'Mme Lambert'];
 const FX = t => 84 + (t - 15) * 100, LY = i => 48 + i * 38;
 const E3 = { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0 };
+const FZ = n => (window.innerWidth < 600 ? Math.round(n * 1.32 * 10) / 10 : n);
 function drawFrise(ids, o = {}) {
-  let g = `<svg viewBox="0 0 400 ${o.drop ? 168 : 160}" class="frise${o.drop ? ' fdrop' : ''}" ${o.drop ? 'data-drop="frise"' : ''} role="img" aria-label="Frise de 15 h à 18 h"><g font-family="IM Fell English" font-size="12" fill="#2A1A0E">`;
+  /* sur téléphone, la frise est petite : on grossit tous ses textes (même dessin, mêmes zones à toucher) */
+  let g = `<svg viewBox="0 0 400 ${o.drop ? 168 : 160}" class="frise${o.drop ? ' fdrop' : ''}" ${o.drop ? 'data-drop="frise"' : ''} role="img" aria-label="Frise de 15 h à 18 h"><g font-family="IM Fell English" font-size="${FZ(12)}" fill="#2A1A0E">`;
   if (o.drop) for (let t = 15; t <= 18; t += .25) g += `<line x1="${FX(t)}" y1="24" x2="${FX(t)}" y2="146" stroke="#C9B78F" stroke-width=".6"/>`;
   [15, 16, 17, 18].forEach(t => { g += `<line x1="${FX(t)}" y1="20" x2="${FX(t)}" y2="146" stroke="#5A3A1C" stroke-dasharray="2 3"/><text x="${FX(t)}" y="14" text-anchor="middle">${t} h</text>`; });
-  if (o.drop) [15.25, 15.5, 15.75, 16.25, 16.5, 16.75, 17.25, 17.5, 17.75].forEach(t => { g += `<text x="${FX(t)}" y="15" text-anchor="middle" font-size="7" fill="#7A6444">${Math.round((t % 1) * 60)}</text>`; });
-  if (o.zone) g += `<rect x="${FX(15.5)}" y="22" width="${FX(18) - FX(15.5)}" height="124" fill="rgba(142,42,33,.12)"/><text x="${(FX(15.5) + FX(18)) / 2}" y="158" text-anchor="middle" font-size="10" fill="#8E2A21">la bannière disparaît entre 15 h 30 et 18 h</text>`;
-  LANES.forEach((l, i) => { const y = LY(i); g += `<line x1="${FX(15)}" y1="${y}" x2="${FX(18)}" y2="${y}" stroke="#A8916A" stroke-width="1"/><text x="2" y="${y + 4}" font-size="11.5">${l}</text>`; });
+  if (o.drop) [15.25, 15.5, 15.75, 16.25, 16.5, 16.75, 17.25, 17.5, 17.75].forEach(t => { g += `<text x="${FX(t)}" y="15" text-anchor="middle" font-size="${FZ(8.5)}" fill="#7A6444">${Math.round((t % 1) * 60)}</text>`; });
+  if (o.zone) g += `<rect x="${FX(15.5)}" y="22" width="${FX(18) - FX(15.5)}" height="124" fill="rgba(142,42,33,.12)"/><text x="${(FX(15.5) + FX(18)) / 2}" y="158" text-anchor="middle" font-size="${FZ(10)}" fill="#8E2A21">la bannière disparaît entre 15 h 30 et 18 h</text>`;
+  LANES.forEach((l, i) => { const y = LY(i); g += `<line x1="${FX(15)}" y1="${y}" x2="${FX(18)}" y2="${y}" stroke="#A8916A" stroke-width="1"/><text x="2" y="${y + 4}" font-size="${FZ(11.5)}">${l}</text>`; });
   PV2.filter(c => ids.includes(c.id) && c.lane).forEach(c => { const y = LY(LANES.indexOf(c.lane)), hit = o.hits ? ` data-hit="${c.id}" class="hit"` : '';
-    g += c.t1 > c.t0 ? `<g${hit}><rect x="${FX(c.t0)}" y="${y - 8}" width="${FX(c.t1) - FX(c.t0)}" height="16" rx="4" fill="#22385A"/><text x="${(FX(c.t0) + FX(c.t1)) / 2}" y="${y + 4}" text-anchor="middle" fill="#EDE2C6" font-size="10">${c.lab}</text></g>`
-      : `<g${hit}><circle cx="${FX(c.t0)}" cy="${y}" r="${o.hits ? 9 : 7}" fill="${c.lane === 'Mme Lambert' ? '#8E2A21' : '#22385A'}"/><text x="${FX(c.t0)}" y="${y + 20}" text-anchor="${c.t0 >= 18 ? 'end' : 'middle'}" font-size="10">${c.lab}</text>${o.hits ? `<rect x="${FX(c.t0) - 22}" y="${y - 16}" width="44" height="40" fill="transparent"/>` : ''}</g>`; });
+    g += c.t1 > c.t0 ? `<g${hit}><rect x="${FX(c.t0)}" y="${y - 8}" width="${FX(c.t1) - FX(c.t0)}" height="16" rx="4" fill="#22385A"/><text x="${(FX(c.t0) + FX(c.t1)) / 2}" y="${y + 4}" text-anchor="middle" fill="#EDE2C6" font-size="${FZ(10)}">${c.lab}</text></g>`
+      : `<g${hit}><circle cx="${FX(c.t0)}" cy="${y}" r="${o.hits ? 9 : 7}" fill="${c.lane === 'Mme Lambert' ? '#8E2A21' : '#22385A'}"/><text x="${FX(c.t0)}" y="${y + 20}" text-anchor="${c.t0 >= 18 ? 'end' : 'middle'}" font-size="${FZ(10)}">${c.lab}</text>${o.hits ? `<rect x="${FX(c.t0) - 22}" y="${y - 16}" width="44" height="40" fill="transparent"/>` : ''}</g>`; });
   return g + '</g></svg>';
 }
 function friseSvg() { return drawFrise(PV2.map(c => c.id), { zone: true }); }

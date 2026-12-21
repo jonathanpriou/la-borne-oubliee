@@ -7,12 +7,6 @@ Object.assign(C, { frise: false, carton: false, plomb: false, page: false });
 Object.assign(S, { e1: false, e2: false, e3: false, e4: false, triHint: 0 });
 const BILLET2 = 'ce qui doit flotter demain dort déjà loin d\u2019ici';
 
-/* un son enregistré joué une fois (cloches, presse, coche) */
-function playSnd(n, v = .9) { if (!A.ctx || !SND[n]) return; const s = A.ctx.createBufferSource(); s.buffer = SND[n]; const g = A.ctx.createGain(); g.gain.value = v; s.connect(g); g.connect(A.master); s.start(); }
-function arch(msg, id) { return `<div class="arch"><img src="img/archi.jpg" alt=""><span${id ? ` id="${id}"` : ''}>${msg}</span></div>`; }
-function fb(o) { return o && o.t ? `<p class="b3msg ${o.ok ? 'good' : 'bad'}" role="status">${o.t}</p>` : ''; }
-function keepScroll(f) { const g = $('#genBox'), sc = g.scrollTop; f(); g.scrollTop = sc; const m = g.querySelector('.b3msg'); if (m) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-
 /* ---------------- Carnet ---------------- */
 function renderCarnet() {
   $('#ctitle').textContent = C.code ? 'Carnet de ' + C.code : 'Mon carnet';
@@ -29,6 +23,9 @@ function renderCarnet() {
   if (C.tab === 'notes') h = '<div class="notes">' + C.notes.map((t, i) => `<p class="${i === C.fresh ? 'new' : ''}">${t}</p>`).join('') + '</div>';
   $('#cbody').innerHTML = h; C.fresh = -1;
 }
+
+/* les personnages qui parlent dans la barre du bas (portrait + nom) */
+const PERS = { garnier: { n: 'Maître Garnier', img: 'img/P-GARNIER.jpg' }, maire: { n: 'M. Lambert', img: 'img/E-MAIRE.jpg' }, archiviste: { n: 'L\u2019archiviste', img: 'img/P-ARCHIVISTE.jpg' }, rose: { n: 'Rose', img: 'img/E-ROSE-P.jpg' } };
 
 /* ---------------- Lieux (cases du livre en attendant les scènes) ---------------- */
 function hideHot(h) { return (h.act === 'rose3' && C.objets.cocarde) || (h.act === 'carton3' && C.carton) || (h.act === 'marbre' && S.e2) || (h.act === 'temoins' && S.e3); }
@@ -47,14 +44,14 @@ const ROOMS = {
     ] },
   place1790: { img: 'img/C2-P3-C1.jpg', ratio: 1187 / 499, amb: 'place1790', where: 'LA PLACE · 13 JUILLET 1790', focus: 50,
     narr: 'Mirebourg, 13 juillet 1790. La veille de la fête.',
-    hello: 'Même place, autres chapeaux. Personne ne nous connaît ici\u2026 Enfin, presque personne.',
+    hello: 'Personne ne nous connaît ici\u2026 Enfin, presque personne. Regarde : quelqu\u2019un te fait signe.',
     nav: () => [null, C.objets.cocarde ? ['L\u2019imprimerie \u2192', 'IMPRIMERIE'] : null],
     hs: [
       { id: 'gardes', x: 10, y: 60, lab: 'Des gardes nationaux', say: 'Des gardes nationaux. Pas encore tous en uniforme : la cocarde au chapeau suffit.', note: 'En 1790, beaucoup de gardes nationaux portent leurs habits de tous les jours, avec une cocarde.' },
       { id: 'fontaine', x: 49, y: 58, lab: 'La fontaine', say: 'La même fontaine qu\u2019aujourd\u2019hui. Elle, au moins, n\u2019a pas changé de nom.' },
       { id: 'autel', x: 66, y: 74, lab: 'L\u2019autel de la patrie', say: 'On monte l\u2019autel de la patrie. Demain, tout Mirebourg y jurera.', note: 'Sur la place, les menuisiers montent l\u2019autel de la patrie pour le serment du 14 juillet.' },
       { id: 'guirl', x: 88, y: 30, lab: 'Les guirlandes', say: 'Bleu, blanc, rouge. Des couleurs toutes neuves, comme la fête.' },
-      { id: 'rose3', x: 83, y: 70, lab: 'Une fille te fait signe', act: 'rose3' },
+      { id: 'rose3', x: 77, y: 79, lab: 'Une fille te fait signe', act: 'rose3' },
       { id: 'enseigne', x: 16, y: 38, lab: 'L\u2019enseigne de Garnier', act: 'imprimerie' }
     ] },
   imprimerie: { img: 'img/C2-P4-C1.jpg', ratio: 888 / 499, amb: 'imprimerie', where: 'L\u2019IMPRIMERIE GARNIER', focus: 45,
@@ -62,22 +59,22 @@ const ROOMS = {
     hello: 'Ça sent l\u2019encre et le papier. Mon parfum préféré. Après les vers de terre.',
     nav: () => [['\u2190 La place', 'place1790'], S.e2 ? ['La soirée \u2192', 'SOIR'] : null],
     hs: [
-      { id: 'garnier', x: 36, y: 48, lab: 'Maître Garnier', say: 'Maître Garnier, sans lâcher sa presse : « Sans papier, pas de Révolution. »' },
+      { id: 'garnier', x: 36, y: 48, lab: 'Maître Garnier', say: '« Sans papier, pas de Révolution. »', who: 'garnier' },
       { id: 'presse', x: 53, y: 42, lab: 'La presse', say: 'Une presse à bras : on pose le papier sur les lettres encrées, et on serre. Clac !' },
       { id: 'casse', x: 22, y: 38, lab: 'La casse', say: 'La casse : un petit casier par lettre. Les majuscules sont en haut, les minuscules en bas.', note: 'Dans la casse de l\u2019imprimeur, les majuscules sont rangées en haut : on dit encore « haut de casse ».' },
       { id: 'feuilles', x: 46, y: 9, lab: 'Les feuilles', say: 'Le programme de la fête sèche sur des fils, comme du linge.' },
       { id: 'rose', x: 76, y: 60, lab: 'Rose', act: 'rose4' },
-      { id: 'marbre', x: 9, y: 80, lab: 'Le marbre', act: 'marbre' }
+      { id: 'marbre', x: 16, y: 57, lab: 'Le marbre', act: 'marbre' }
     ] },
   mairie: { img: 'img/C2-P5-C1.jpg', ratio: 888 / 499, amb: 'mairie', where: 'LA MAIRIE · LE SOIR', focus: 55,
     narr: 'La bannière a disparu. Le serment est demain midi.',
     hello: 'Le coffre est vide. Regardons bien la salle, avant que toute la ville ne s\u2019en mêle.',
     nav: () => [null, S.e3 ? ['Le relais du coche \u2192', 'RELAIS'] : ['Dehors, la rumeur \u2192', 'RUMEUR']],
     hs: [
-      { id: 'coffre', x: 74, y: 74, lab: 'Le coffre vide', say: 'Vide. Un long coffre pour une longue bannière.', note: 'Le coffre de la mairie est vide. La bannière y était à 15 h 30.' },
-      { id: 'maire', x: 30, y: 42, lab: 'Le maire', say: 'M. Lambert : « Elle était là à trois heures et demie ! »' },
+      { id: 'coffre', x: 47, y: 74, lab: 'Le coffre vide', say: 'Vide. Un long coffre pour une longue bannière.', note: 'Le coffre de la mairie est vide. La bannière y était à 15 h 30.' },
+      { id: 'maire', x: 30, y: 42, lab: 'Le maire', say: '« Le serment est demain midi, et je n\u2019ai plus de bannière ! »', who: 'maire' },
       { id: 'porte', x: 47, y: 45, lab: 'La porte', say: 'Dehors, la ville gronde déjà. Une bannière ne disparaît pas sans faire de bruit.' },
-      { id: 'table', x: 88, y: 55, lab: 'La table', say: 'Des papiers, une plume, de la cire. Ici, on écrit les lois de la ville.' }
+      { id: 'table', x: 78, y: 60, lab: 'La table', say: 'Des papiers, une plume, de la cire. Ici, on écrit les lois de la ville.' }
     ] },
   relais: { img: 'img/C2-P6-C2.jpg', ratio: 888 / 499, amb: 'relais', where: 'LE RELAIS DU COCHE · LA NUIT', focus: 40,
     narr: '13 juillet, la nuit. Le relais du coche.',
@@ -94,13 +91,13 @@ const ROOMS = {
 /* ---------------- Actions ---------------- */
 const ACTS = {
   carton3() { C.carton = true; fx('pick'); say('« 1790 », écrit à la plume sur le carton ! Montre-le à l\u2019archiviste.'); note('Aux archives, le carton de 1790 : le second exemplaire de l\u2019affiche de la fête.'); goRoom('archives'); },
-  archiviste() { if (!C.carton) { say('L\u2019archiviste : « Trouvez-moi d\u2019abord le carton de 1790. » Elle a l\u2019air sérieuse.'); return; } startSeq(SEQ.p1b, () => heure(), 'LES ARCHIVES'); },
+  archiviste() { if (!C.carton) { say('« Trouvez-moi d\u2019abord le carton de 1790. Sans lui, je ne peux rien pour vous. »', 'archiviste'); return; } startSeq(SEQ.p1b, () => heure(), 'LES ARCHIVES'); },
   imprimerie() { FLOW.IMPRIMERIE(); },
   marbre() { if (S.e2) return; startSeq(SEQ.p4b, () => plomb(), 'L\u2019IMPRIMERIE'); },
   temoins() { openTem(); },
   roseRelais() { modal(`<h3>Rose</h3><p class="bub">« Mme Lambert est sortie avec un long paquet, juste avant le départ du coche ! »</p><p class="q2">Toi</p><p class="bub ans">« La bannière ! Et si le billet de plomb dit vrai, la page de Léonie est avec elle. »</p><div style="margin-top:12px"><button class="mbtn main" onclick="closeModal(); startSeq(SEQ.p6b, () => chefLieu(), 'LE RELAIS DU COCHE')">Trouver Mme Lambert \u2192</button></div>`); },
   rose3() { startSeq(SEQ.p3, () => { gotObj('cocarde', 'La cocarde de Rose', true); note('Rose m\u2019a épinglé une cocarde : « Sans cocarde, on te prendrait pour un aristocrate. »'); goRoom('place1790'); }, 'LA PLACE · 1790'); },
-  rose4() { if (S.rose4) { say('Rose : « Demain, partout en France, on jure d\u2019être unis. Une seule nation ! »'); return; } S.rose4 = true; startSeq(SEQ.p4a, () => goRoom('imprimerie'), 'L\u2019IMPRIMERIE'); }
+  rose4() { if (S.rose4) { say('« Demain, partout en France, on jure d\u2019être unis. Une seule nation ! »', 'rose'); return; } S.rose4 = true; startSeq(SEQ.p4a, () => goRoom('imprimerie'), 'L\u2019IMPRIMERIE'); }
 };
 
 /* ---------------- Le dos de la page : la cocarde pâlit ---------------- */
@@ -186,7 +183,7 @@ const FLOW = {
   MONTCLAIR() { startSeq(SEQ.p7a, () => startSeq(SEQ.p7b, () => hampe(() => startSeq(SEQ.p8a, () => startSeq(SEQ.p8b, FLOW.FIN, 'AUJOURD\u2019HUI'), 'LE SERMENT · 14 JUILLET 1790')), 'CHEZ LA BRODEUSE'), '14 JUILLET 1790 · L\u2019AUBE'); },
   FIN() {
     show('reader'); $('#where').textContent = 'FIN DU CHAPITRE 2'; $('#dots').innerHTML = ''; ambience('night'); ouvrirChapitre3(); try { localStorage.removeItem(SAVE2); } catch (e) {}
-    $('#stage').innerHTML = `<div class="card parch"><b>Fin du chapitre 2 · Le Serment de la fontaine.</b> Deux pages de moins. Il en reste beaucoup. « La suivante dort sous la colline, chez ceux qui forgeaient avant Rome. »<span class="note">Le chapitre 3, Le Feu de l\u2019oppidum, est maintenant ouvert dans le jeu.</span><div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap"><a class="mbtn main" href="../../#c3-planche-1" style="text-decoration:none;display:inline-flex;align-items:center">Chapitre 3 \u2192</a><button class="mbtn" onclick="document.querySelector('#bCarnet').click()">Mon carnet</button><a class="mbtn" href="../../#menu" style="text-decoration:none;display:inline-flex;align-items:center">Menu du jeu</a></div></div>`;
+    $('#stage').innerHTML = `<div class="card parch"><b>Fin du chapitre 2 · Le Serment de la fontaine.</b> Deux pages de moins. Il en reste beaucoup. « La suivante dort sous la colline, chez ceux qui forgeaient avant Rome. »<span class="note">Le chapitre 3, Le Feu de l\u2019oppidum, est maintenant ouvert, en version immersive et dans le jeu.</span><div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap"><a class="mbtn main" href="../c3/index.html" style="text-decoration:none;display:inline-flex;align-items:center">Chapitre 3 immersif \u2192</a><button class="mbtn" onclick="document.querySelector('#bCarnet').click()">Mon carnet</button><a class="mbtn" href="../../#menu" style="text-decoration:none;display:inline-flex;align-items:center">Menu du jeu</a></div></div>`;
     $('#stage').onclick = null; $('#bNext').style.visibility = 'hidden'; $('#bPrev').style.visibility = 'hidden'; note('Fin du chapitre 2. Rose a comparé la page de Léonie et le billet de L\u2019Ombre : « On dirait la même main. »', true);
   }
 };

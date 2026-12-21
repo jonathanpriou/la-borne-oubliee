@@ -26,8 +26,8 @@
 .affiche .af-d { font-family: 'IM Fell English SC', serif; font-size: 17px; }
 .affiche hr { border: 0; border-top: 1px solid #6B4E2E; border-bottom: 1px solid #6B4E2E; height: 2px; width: 55%; margin: 8px auto 10px; }
 .affiche b { font-weight: normal; border-bottom: 1.5px dotted #8E2A21; }
-.affiche .af-last { white-space: nowrap; text-align: left; padding-left: 12%; }
-.affiche .af-imp { margin-top: 12px; font-size: 11px; font-style: italic; color: #5A4A30; text-align: left; }
+.affiche .af-last { white-space: nowrap; text-align: right; }
+.affiche .af-imp { margin-top: 12px; padding-right: 18%; font-size: 11px; font-style: italic; color: #5A4A30; text-align: left; }
 /* le billet de plomb */
 .plombw { margin: 6px 0 8px; padding: 12px 8px; background: #5E646B url(img/E-PLOMB.jpg) center/cover; border: 2px solid #2A1A0E; overflow: hidden; }
 .plomb { font-family: 'Libre Baskerville', serif; font-size: 24px; color: #DADDE0; text-shadow: 0 1px 0 #2B2E33, 0 -1px 0 #8C9097; white-space: nowrap; text-align: center; transform: scaleX(-1); }
@@ -37,13 +37,6 @@
 .lead { display: inline-flex; gap: 3px; transform: scaleX(-1); }
 .lead i { font-style: normal; display: inline-block; width: 30px; height: 40px; line-height: 40px; text-align: center; font-family: 'Libre Baskerville', serif; font-size: 26px; color: #E3E6E9; background: linear-gradient(#8A9097, #5B6168); border: 1px solid #2B2E33; border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
 .mirr { display: inline-block; padding: 4px 12px; font-family: 'Libre Baskerville', serif; font-size: 24px; color: #2A1A0E; background: linear-gradient(135deg, #FDFBF4, #E6E8EB); border: 3px solid #C9A24A; border-radius: 8px; animation: up .4s ease-out; }
-
-/* ===== glisser-déposer commun ===== */
-.ghost { position: fixed; z-index: 999; pointer-events: none; opacity: .92; transform: rotate(-3deg) scale(1.04); box-shadow: 0 10px 22px rgba(0,0,0,.45); margin: 0 !important; }
-.lift { opacity: .35; }
-.sel { outline: 3px solid #F0B95A !important; outline-offset: 2px; }
-[data-drop].hov { outline: 3px dashed #F0B95A; outline-offset: 2px; }
-.lbl { margin: 8px 0 4px; font-family: 'IM Fell English SC', serif; font-size: 15px; color: #5A3A1C; }
 
 /* ===== énigme 1 : réglette et bandes ===== */
 .regle { display: block; width: 100%; height: auto; margin: 4px 0 8px; border: 1.5px solid #5A3A1C; cursor: pointer; touch-action: manipulation; }
