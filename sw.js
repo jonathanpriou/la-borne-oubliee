@@ -730,7 +730,13 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;
-    if (req.mode === 'navigate') { const page = await cache.match('./'); if (page) return page; }
+    if (req.mode === 'navigate') {
+      // une adresse de dossier (…/immersif/c4/) : sa page index.html
+      const u = new URL(req.url);
+      if (u.pathname.endsWith('/')) { const idx = await cache.match(u.pathname + 'index.html'); if (idx) return idx; }
+      // une page pas encore en cache (nouvelle version) : le réseau d'abord, l'accueil seulement hors ligne
+      try { return await fetch(req); } catch (e) { const page = await cache.match('./'); if (page) return page; throw e; }
+    }
     return fetch(req);
   })());
 });
