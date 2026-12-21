@@ -72,6 +72,9 @@ function renderPanel() {
   R.items = mergeChained([...fr.querySelectorAll('.it')]);
   if (L.cam) camTo(null);
   const ev = p.ev || '';
+  // effet de case : p.fx = 'push' | 'pan' | 'swoop' | 'shake' | 'strike' | 'spark' | 'flicker' | 'glow' | 'flash' | 'sun' | 'bounce', centré sur p.at = [x %, y %]
+  if (p.fx) fr.classList.add('fx-' + p.fx); if (p.at) { fr.style.setProperty('--ox', p.at[0] + '%'); fr.style.setProperty('--oy', p.at[1] + '%'); }
+  if (typeof onPanel === 'function') onPanel(p, fr); // effet propre au chapitre (ex. le frisson du chapitre 3)
   if (ev === 'glow') { const g = document.createElement('div'); g.className = 'glow'; fr.appendChild(g); setTimeout(() => fx('shimmer'), 400); }
   if (ev === 'bascule' || ev === 'bascule2') { particles(fr); timeShift(p.era || (ev === 'bascule' ? 'roman' : 'today')); R.shifting = Date.now() + 3200; }
   if (p.snd && typeof playSnd === 'function') setTimeout(() => playSnd(p.snd), 250);
@@ -88,7 +91,7 @@ function renderPanel() {
 }
 function reveal() { if (R.r < R.items.length) { const it = R.items[R.r]; it.classList.add('show'); R.cur = it; R.r++; if (R.cam) camTo(itemBox(it)); } armIdle(); }
 function armIdle() { clearTimeout(R.idle); $('#tapHint').classList.remove('show'); R.idle = setTimeout(() => { $('#tapHint').textContent = R.torch && !R.torch.off ? 'Promène la lampe du doigt, puis touche pour continuer' : 'Touche l\u2019image pour continuer'; $('#tapHint').classList.add('show'); }, R.torch ? 2200 : 3500); }
-function next() { fx('tap'); if (R.asmDone) { const d = R.asmDone; R.asmDone = null; d(); if (R.r === 0) { reveal(); return; } } if (R.torch && !R.torch.off && R.torch.moved > 6) { R.torch.lift(); return; } if (R.items && R.r < R.items.length) { reveal(); return; } if (R.i < R.seq.length - 1) { R.i++; renderPanel(); } else { clearTimeout(R.idle); R.done && R.done(); } }
+function next() { if (R.hold && Date.now() < R.hold) return; fx('tap'); if (R.asmDone) { const d = R.asmDone; R.asmDone = null; d(); if (R.r === 0) { reveal(); return; } } if (R.torch && !R.torch.off && R.torch.moved > 6) { R.torch.lift(); return; } if (R.items && R.r < R.items.length) { reveal(); return; } if (R.i < R.seq.length - 1) { R.i++; renderPanel(); } else { clearTimeout(R.idle); R.done && R.done(); } }
 function prev() { if (R.i > 0) { R.i--; renderPanel(); } }
 $('#stage').onclick = next; $('#bNext').onclick = () => { if (R.torch) R.torch.moved = 99; next(); }; $('#bPrev').onclick = prev;
 function particles(fr, color) {
@@ -105,7 +108,7 @@ function torch(fr, p) {
   const draw = () => { g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.fillStyle = 'rgba(2,4,9,0.94)'; g.fillRect(0, 0, c.width, c.height);
     g.globalCompositeOperation = 'destination-out'; const RR = Math.max(260, Math.min(p.w, p.h) * .55); const rg = g.createRadialGradient(T.x * 2, T.y * 2, 10, T.x * 2, T.y * 2, RR); rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(.55, 'rgba(0,0,0,.9)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(T.x * 2, T.y * 2, RR, 0, 7); g.fill(); };
   draw();
-  const move = e => { if (T.off) return; const pt = e.touches ? e.touches[0] : e; const r = fr.getBoundingClientRect(); T.x = (pt.clientX - r.left) / r.width * p.w; T.y = (pt.clientY - r.top) / r.height * p.h; T.moved++; draw(); };
+  const move = e => { if (!c.isConnected) { st.removeEventListener('pointermove', move); st.removeEventListener('touchmove', move); return; } if (T.off) return; const pt = e.touches ? e.touches[0] : e; const r = fr.getBoundingClientRect(); T.x = (pt.clientX - r.left) / r.width * p.w; T.y = (pt.clientY - r.top) / r.height * p.h; T.moved++; draw(); };
   const st = $('#stage'); st.addEventListener('pointermove', move); st.addEventListener('touchmove', move, { passive: true });
   T.lift = () => { T.off = true; c.style.transition = 'opacity 1.2s'; c.style.opacity = 0; st.removeEventListener('pointermove', move); armIdle(); };
   R.torch = T; armIdle();
@@ -127,7 +130,11 @@ document.addEventListener('click', e => { const b = e.target.closest('.w'); if (
 /* ---------------- Exploration ---------------- */
 const S = { room: null, seen: {} };
 let typer = null, sayN = 0;
-function say(t) { if (sayN++ % 3 === 0) setTimeout(() => fx('croak'), 80); const e = $('#archTxt'); clearInterval(typer); e.textContent = ''; let i = 0; typer = setInterval(() => { e.textContent = t.slice(0, ++i); if (i >= t.length) clearInterval(typer); }, 18); }
+/* say(texte) : Archibald parle ; say(texte, 'cle') : c'est le personnage PERS[cle] du chapitre qui parle, avec son portrait et son nom */
+function say(t, who) { const P = who && typeof PERS !== 'undefined' ? PERS[who] : null, row = $('#archRow'), im = row.querySelector('img'), box = $('#archTxt');
+  if (!box.querySelector('#archT')) box.innerHTML = '<b id="archWho"></b><span id="archT"></span>';
+  im.src = P && P.img ? P.img : 'img/archi.jpg'; im.style.display = P && !P.img ? 'none' : ''; im.alt = P ? P.n : 'Archibald'; row.classList.toggle('pers', !!P); $('#archWho').textContent = P ? P.n : '';
+  if (!P && sayN++ % 3 === 0) setTimeout(() => fx('croak'), 80); const e = $('#archT'); clearInterval(typer); e.textContent = ''; let i = 0; typer = setInterval(() => { e.textContent = t.slice(0, ++i); if (i >= t.length) clearInterval(typer); }, 18); }
 function sizeRoom() { const r = ROOMS[S.room]; const h = $('#roomWrap').clientHeight; $('#scene').style.width = Math.round(h * r.ratio) + 'px'; }
 function setNav() { const r = ROOMS[S.room]; const [L, Rt] = r.nav(); const nl = $('#navL'), nr = $('#navR');
   nl.style.visibility = L ? 'visible' : 'hidden'; nr.style.visibility = Rt ? 'visible' : 'hidden';
@@ -145,7 +152,7 @@ function goRoom(id, first) {
     sizeRoom(); const w = $('#roomWrap'); w.scrollLeft = Math.max(0, sc.clientWidth * r.focus / 100 - w.clientWidth / 2);
     sc.style.opacity = 1; A.musicOverride = null; ambience(r.amb); if (A.ctx) music(MUSIC_OF[r.amb]); $('#where').textContent = r.where;
     const n = $('#narr'); n.textContent = r.narr; n.classList.add('show'); clearTimeout(goRoom.k); goRoom.k = setTimeout(() => n.classList.remove('show'), 4500); edges();
-    say(id === 'coffre' && S.solved ? 'Déjà ouvert. Bravo encore.' : r.hello); setNav();
+    say(id === 'coffre' && S.solved ? 'Déjà ouvert. Bravo encore.' : r.hello, r.helloWho); setNav();
   }, first ? 0 : 320);
 }
 function edges() { const w = $('#roomWrap'), sc = $('#scene'); const wide = sc.clientWidth > w.clientWidth + 8;
@@ -156,7 +163,7 @@ $('#narr').onclick = () => $('#narr').classList.remove('show');
 function hot(h, b) {
   fx('tap'); S.seen[h.id] = true; b.classList.add('seen');
   if (h.door) { goRoom(h.door); return; }
-  if (h.say) { if (h.croak) fx('croak'); say(h.say); if (h.note) note(h.note); return; }
+  if (h.say) { if (h.croak) fx('croak'); say(h.say, h.who); if (h.note) note(h.note); return; }
   if (h.beast !== undefined) { openBeast(h.beast); return; }
   if (h.wit) { openWitness(h.wit); return; }
   if (h.tree) { pickTree(h.tree, b); return; }

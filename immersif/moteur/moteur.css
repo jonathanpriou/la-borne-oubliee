@@ -77,6 +77,10 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 #archRow { flex: 1; display: flex; align-items: center; gap: 10px; padding: 6px 10px; min-height: 0; }
 #archRow img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold); flex: 0 0 auto; object-fit: cover; }
 #archTxt { margin: 0; font-family: 'Patrick Hand SC', cursive; font-size: 17px; line-height: 1.22; color: #F3E9D2; }
+#archWho { font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 15px; color: #F0C36A; margin-right: 6px; }
+#archWho:empty { display: none; }
+#archRow.pers img { border-color: #F3E9D2; }
+#archRow.pers #archT { font-family: 'IM Fell English', serif; font-size: 16px; }
 #navRow { display: flex; gap: 8px; padding: 0 10px 8px; align-items: center; }
 #navRow .hb { min-height: 40px; font-size: 13px; }
 #navRow .sp { flex: 1; }
@@ -201,3 +205,55 @@ canvas.fx.torch { z-index: 1; }
 .credits { opacity: .7; }
 .skip { margin-top: 14px; min-height: 44px; padding: 0 10px; background: #0B111D; color: #C9B98F; border: 1px solid #6B5A33; font-family: 'Libre Baskerville', serif; font-size: 13px; }
 @font-face { font-family: 'Kalam'; src: url(fonts/kalam-latin-400-normal.woff2) format('woff2'); }
+
+/* ===== glisser-déposer commun ===== */
+.ghost { position: fixed; z-index: 999; pointer-events: none; opacity: .92; transform: rotate(-3deg) scale(1.04); box-shadow: 0 10px 22px rgba(0,0,0,.45); margin: 0 !important; }
+.lift { opacity: .35; }
+.sel { outline: 3px solid #F0B95A !important; outline-offset: 2px; }
+[data-drop].hov { outline: 3px dashed #F0B95A; outline-offset: 2px; }
+.lbl { margin: 8px 0 4px; font-family: 'IM Fell English SC', serif; font-size: 15px; color: #5A3A1C; }
+
+/* iOS : un toucher ne déclenche « click » que sur un élément qui en a l'air */
+[data-drop], [data-drop] * { cursor: pointer; }
+
+/* ===== effets de case (p.fx), pour varier la mise en scène ===== */
+.frame[class*="fx-"]::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; }
+/* lent rapprochement vers un point */
+.frame.fx-push img.bg { transform-origin: var(--ox, 50%) var(--oy, 50%); animation: fxpush 7s ease-out forwards; }
+@keyframes fxpush { from { transform: scale(1); } to { transform: scale(1.28); } }
+/* lent panoramique de gauche à droite */
+.frame.fx-pan img.bg { animation: fxpan 10s ease-in-out forwards; }
+@keyframes fxpan { from { transform: scale(1.14) translateX(5%); } to { transform: scale(1.14) translateX(-5%); } }
+/* arrivée rapide, de près vers large */
+.frame.fx-swoop img.bg { animation: fxswoop 1.4s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes fxswoop { from { transform: scale(1.35) rotate(-1.5deg); } to { transform: scale(1.02); } }
+/* secousse */
+.frame.fx-shake img.bg { animation: fxshake .6s .25s ease-in-out both; }
+@keyframes fxshake { 0%, 100% { transform: scale(1.04) translate(0, 0); } 20% { transform: scale(1.04) translate(-1.2%, .6%); } 40% { transform: scale(1.04) translate(1.2%, -.6%); } 60% { transform: scale(1.04) translate(-.8%, .4%); } 80% { transform: scale(1.04) translate(.6%, 0); } }
+/* coups de marteau : trois secousses avec un éclair chaud */
+.frame.fx-strike img.bg { animation: fxstrike 1.5s .2s ease-out both; }
+@keyframes fxstrike { 0%, 33%, 66%, 100% { transform: scale(1.04) translateY(0); } 6%, 39%, 72% { transform: scale(1.05) translateY(.9%); } }
+.frame.fx-strike::before { background: radial-gradient(circle at var(--ox, 50%) var(--oy, 50%), rgba(255,200,90,.75), rgba(255,120,30,.25) 18%, transparent 34%); animation: fxflash3 1.5s .2s ease-out both; }
+@keyframes fxflash3 { 0%, 30%, 63%, 100% { opacity: 0; } 6%, 39%, 72% { opacity: 1; } }
+/* étincelles qui montent */
+.frame.fx-spark::before { opacity: 1; background-image: radial-gradient(circle, #FFD27A 0 1.5px, transparent 2.5px), radial-gradient(circle, #FF9A3C 0 1.2px, transparent 2px), radial-gradient(circle, #FFE9A8 0 1px, transparent 2px);
+  background-size: 37px 53px, 61px 47px, 29px 71px; background-position: var(--ox, 50%) 110%; -webkit-mask: radial-gradient(ellipse 30% 45% at var(--ox, 50%) var(--oy, 60%), #000 40%, transparent 75%); mask: radial-gradient(ellipse 30% 45% at var(--ox, 50%) var(--oy, 60%), #000 40%, transparent 75%); animation: fxspark 2.2s linear infinite; }
+@keyframes fxspark { from { background-position: 0 100%, 20px 100%, 10px 100%; } to { background-position: 6px -60%, 12px -80%, 2px -70%; } }
+/* lumière d'un feu qui vacille */
+.frame.fx-flicker img.bg { animation: fxflick 1.7s ease-in-out infinite alternate; }
+@keyframes fxflick { 0% { filter: brightness(1) saturate(1.05); } 30% { filter: brightness(1.12) saturate(1.15) sepia(.08); } 55% { filter: brightness(.95); } 80% { filter: brightness(1.1) sepia(.1); } 100% { filter: brightness(1.02); } }
+.frame.fx-flicker::before { opacity: 1; background: radial-gradient(ellipse at var(--ox, 50%) var(--oy, 70%), rgba(255,150,50,.22), transparent 55%); animation: fxglowp 1.3s ease-in-out infinite alternate; }
+/* lueur dorée qui pulse */
+.frame.fx-glow::before { background: radial-gradient(circle at var(--ox, 50%) var(--oy, 50%), rgba(255,215,120,.65), rgba(255,200,90,.2) 22%, transparent 42%); animation: fxglowp 1.6s .3s ease-in-out infinite alternate; }
+@keyframes fxglowp { from { opacity: .35; } to { opacity: 1; } }
+/* éclair de découverte */
+.frame.fx-flash::before { background: rgba(255,250,235,.9); animation: fxflash .9s .15s ease-out both; }
+@keyframes fxflash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+.frame.fx-flash img.bg { transform-origin: var(--ox, 50%) var(--oy, 50%); animation: fxpush 5s .2s ease-out forwards; }
+/* plein soleil de midi */
+.frame.fx-sun::before { background: radial-gradient(ellipse at var(--ox, 70%) var(--oy, 0%), rgba(255,250,220,.85), rgba(255,240,190,.25) 35%, transparent 60%); animation: fxsun 3s ease-out forwards; }
+@keyframes fxsun { from { opacity: 0; } to { opacity: 1; } }
+/* petit rebond (un rire) */
+.frame.fx-bounce img.bg { animation: fxbounce .9s .2s ease-out both; }
+@keyframes fxbounce { 0%, 100% { transform: scale(1.03) translateY(0); } 25% { transform: scale(1.03) translateY(-1%); } 50% { transform: scale(1.03) translateY(.4%); } 75% { transform: scale(1.03) translateY(-.4%); } }
+@media (prefers-reduced-motion: reduce) { .frame[class*="fx-"] img.bg, .frame[class*="fx-"]::before { animation: none !important; } }
