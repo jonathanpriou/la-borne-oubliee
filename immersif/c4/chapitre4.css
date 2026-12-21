@@ -108,3 +108,7 @@
 .gravure path { fill: none; stroke: rgba(250,246,236,.85); stroke-width: 2.4; stroke-linecap: round; }
 .gravure.brille path { stroke: #FFE08A; filter: drop-shadow(0 0 4px #F0B95A) drop-shadow(0 0 10px #F0B95A); animation: brille 1.8s ease-in-out infinite; }
 @keyframes brille { 50% { opacity: .55; } }
+
+/* aucune image d'énigme ne se « traîne » comme un fichier : sinon le doigt ou la souris perd le soleil */
+#genBox img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+.horizon img { pointer-events: none; }

@@ -108,7 +108,7 @@ const ACTS = {
 };
 /* la gravure du soleil, toute fraîche, sur la Pierre levée ; elle brille une fois la fouille remise en ordre */
 const goRoom0 = goRoom;
-goRoom = function (id, first) { goRoom0(id, first); if (id === 'fouille') setTimeout(() => { const sc = $('#scene'); if (S.room !== 'fouille' || sc.querySelector('.gravure')) return;
+goRoom = function (id, first) { goRoom0(id, first); document.querySelectorAll('#scene .gravure').forEach(g => g.remove()); if (id === 'fouille') setTimeout(() => { const sc = $('#scene'); if (S.room !== 'fouille' || sc.querySelector('.gravure')) return;
   const g = document.createElement('div'); g.className = 'gravure' + (S.e1 ? ' brille' : ''); g.style.left = '45.5%'; g.style.top = '29%';
   g.innerHTML = '<svg viewBox="0 0 60 36" aria-hidden="true"><path d="M8 30 H52 M14 30 A16 16 0 0 1 46 30 M30 12 V3 M19 15 L13 7 M41 15 L47 7 M12 23 L4 19 M48 23 L56 19"/></svg>'; sc.appendChild(g); }, first ? 40 : 380); };
 const hot0 = hot;
@@ -144,8 +144,8 @@ const SEQ = {
   p6b: mk(P.p6.slice(3), { amb: 'village', fx: 'bounce' }),
   p7: mk(P.p7, i => ({ amb: 'soir', fx: ['flicker', 'push', 'push', 'pan'][i], at: [[50, 60], [60, 40], [40, 55], null][i], give: i === 2 ? 'planche' : null })),
   p8: mk(P.p8, i => ({ amb: i === 0 ? 'nuit' : 'frisson', mus: i === 1 || i === 2 ? 'silence' : null, fx: [null, 'froid', 'froid', null][i], hold: [0, 3500, 4500, 0][i], coeur: [0, 4, 6, 0][i], sting: i === 1 })),
-  p9a: mk(P.p9.slice(0, 1), { amb: 'aube', fx: 'sun', at: [62, 20] }),
-  p9b: mk(P.p9.slice(1), i => ({ amb: 'aube', fx: ['shake', 'push', 'push'][i], at: [null, [35, 70], [50, 60]][i], give: [null, '4', 'grain'][i], snd: i === 0 ? 'corde' : null })),
+  p9a: mk(P.p9.slice(0, 2), i => ({ amb: 'aube', fx: ['sun', 'shake'][i], at: [[62, 20], null][i], snd: i === 1 ? 'corde' : null })),
+  p9b: mk(P.p9.slice(2), i => ({ amb: 'aube', fx: 'push', at: [[35, 70], [50, 60]][i], give: ['4', 'grain'][i] })),
   p10a: mk(P.p10.slice(0, 3), i => ({ amb: i < 2 ? 'auj' : 'museum', ev: i === 0 ? 'bascule2' : null, era: 'auj', fx: [null, 'push', 'push'][i], at: [null, [70, 40], [55, 50]][i] })),
   p10b: mk(P.p10.slice(4), { amb: 'museum', fx: 'push', at: [55, 75] })
 };

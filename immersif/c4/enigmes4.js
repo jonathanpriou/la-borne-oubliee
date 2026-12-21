@@ -195,7 +195,7 @@ function tileSvg(x) { const t = x / 100, cy = 44 - 32 * t * (1 - t) - 7, cx = x 
   return `<svg viewBox="0 0 80 52" aria-hidden="true"><path d="M0 44 Q40 28 80 44" fill="none" stroke="#2A1A0E" stroke-width="1.6"/>${REP.map(r => { const u = r / 100; return `<path d="M${(r * .8).toFixed(1)} ${(44 - 32 * u * (1 - u) - 2.5).toFixed(1)} v5" stroke="#2A1A0E" stroke-width="1.3"/>`; }).join('')}<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="none" stroke="#2A1A0E" stroke-width="1.5"/><path d="M${cx.toFixed(1)} ${(cy - 10).toFixed(1)} v4 M${(cx - 7).toFixed(1)} ${(cy - 7).toFixed(1)} l2.5 3 M${(cx + 7).toFixed(1)} ${(cy - 7).toFixed(1)} l-2.5 3" stroke="#2A1A0E" stroke-width="1.3"/></svg>`; }
 function renderCal() {
   const s = E4;
-  const desc = { placer: `Le lendemain, à l’aube. Ama a apporté la planche du père de Brann. <b>Dessin ${s.i + 1} sur 8</b> : fais glisser le soleil sur l’horizon jusqu’au repère où il se lève sur le dessin.`,
+  const desc = { placer: `Le lendemain, à l’aube. Ama a apporté la planche du père de Brann. <b>Dessin ${s.i + 1} sur 8</b> : regarde où se lève le soleil sur ce dessin, puis <b>touche le même repère rouge sur l’horizon</b> (ou fais-y glisser le soleil numéroté).`,
     tours: 'Suis le trait de 1 à 8. <b>Touche les deux soleils où le lever fait demi-tour.</b>', milieu: 'Le milieu entre les deux demi-tours, c’est plein est. <b>Touche sur la planche les deux dessins qui y tombent.</b>',
     jour: 'Entre le cœur de l’hiver et le cœur de l’été, les jours grandissent. <b>Lequel des deux dessins du milieu tombe à ce moment-là ?</b>' }[s.ph];
   const tiles = SX.map((x, i) => { const sel = (s.ph === 'milieu' && s.mids.includes(i)) || (s.ph === 'jour' && s.sow === i) || (s.solved && i === 4); const cap = s.ph === 'milieu' || s.ph === 'jour' || s.solved ? (i === 2 ? 'hiver' : i === 6 ? 'été' : '') : '';
@@ -216,7 +216,8 @@ function rouler() { const hz = $('#horizon'), sun = $('#curSun'); if (!hz || !su
   const px = e => { const r = hz.getBoundingClientRect(); return Math.max(5, Math.min(95, (e.clientX - r.left) / r.width * 100)); };
   hz.onpointerdown = e => { if (e.target.closest('.soleil:not(.cur)')) return; on = true; e.preventDefault(); try { hz.setPointerCapture(e.pointerId); } catch (_) {} E4.x = px(e); sun.style.left = E4.x + '%'; };
   hz.onpointermove = e => { if (!on) return; E4.x = px(e); sun.style.left = E4.x + '%'; };
-  hz.onpointerup = () => { if (!on) return; on = false; const x = REP.reduce((a, r) => Math.abs(r - E4.x) < Math.abs(a - E4.x) ? r : a, REP[0]); e4place(x); }; }
+  hz.ondragstart = e => e.preventDefault();
+  hz.onpointerup = hz.onpointercancel = hz.onlostpointercapture = () => { if (!on) return; on = false; const x = REP.reduce((a, r) => Math.abs(r - E4.x) < Math.abs(a - E4.x) ? r : a, REP[0]); e4place(x); }; }
 function e4place(x) { const s = E4, want = SX[s.i];
   if (x !== want) { s.x = x; s.fb = { t: 'Compare avec le dessin ' + (s.i + 1) + ' : le soleil s’y lève ' + (want > x ? 'plus à droite, vers le sud.' : 'plus à gauche, vers le nord.') }; fx('deny'); return keepScroll(renderCal); }
   s.pos.push(x); s.i++; s.x = 50; s.fb = null; fx('pick');
