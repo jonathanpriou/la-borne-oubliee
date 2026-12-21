@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = '435430f14c11';
+const VERSION = '3eeb579a5f6a';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -397,6 +397,7 @@ const FILES = [
  "immersif/img/C-BILLET.jpg",
  "immersif/img/C-FRAG.jpg",
  "immersif/img/C-PIERRE.jpg",
+ "immersif/img/C-PLUME.jpg",
  "immersif/img/E-BORNE.jpg",
  "immersif/img/P1-C1.jpg",
  "immersif/img/P1-C2.jpg",
