@@ -34,7 +34,7 @@ const KEY = {
   5: { q: 'A-t-elle des tentacules sur la tête ?', short: 'Tentacules ?', c: [['Oui', 'limace'], ['Non', 'ver de terre']] }
 };
 const PV = [
-  { id: 'b1', w: 'boul', who: 'Le boulanger', text: 'À 6 heures, j\u2019ai vu quelqu\u2019un sortir par la porte nord du musée.', ans: 'fait' },
+  { id: 'b1', w: 'boul', who: 'Le boulanger', text: 'À 3 heures et demie, j\u2019ai vu quelqu\u2019un sortir par la porte nord du musée.', ans: 'fait' },
   { id: 'b2', w: 'boul', who: 'Le boulanger', text: 'C\u2019était sûrement quelqu\u2019un qui n\u2019est pas d\u2019ici.', ans: 'opi' },
   { id: 'j1', w: 'jog', who: 'La joggeuse', text: 'La personne portait une écharpe rouge.', ans: 'fait' },
   { id: 'j2', w: 'jog', who: 'La joggeuse', text: 'Ce voleur est vraiment très malin.', ans: 'opi' },
@@ -42,7 +42,7 @@ const PV = [
   { id: 'g2', w: 'gar', who: 'Le petit garçon', text: 'De toute façon, ce vieux carnet ne valait rien.', ans: 'opi' }
 ];
 const WIT = {
-  boul: { name: 'Le boulanger', img: 'img/W-BOULANGER.jpg', hello: 'J\u2019ouvre à 6 heures, moi. Alors forcément, j\u2019ai tout vu !', qs: ['Qu\u2019avez-vous vu ?', 'Qui était-ce, d\u2019après vous ?'] },
+  boul: { name: 'Le boulanger', img: 'img/W-BOULANGER.jpg', hello: 'Je pétris mon pain dès 3 heures, moi. Alors forcément, j\u2019ai tout vu !', qs: ['Qu\u2019avez-vous vu ?', 'Qui était-ce, d\u2019après vous ?'] },
   jog: { name: 'La joggeuse', img: 'img/W-JOGGEUSE.jpg', hello: 'Je cours tous les matins. Mais ce matin\u2026 c\u2019était bizarre.', qs: ['Qu\u2019avez-vous remarqué ?', 'Que pensez-vous du voleur ?'] },
   gar: { name: 'Le petit garçon', img: 'img/W-GARCON.jpg', hello: 'Moi aussi j\u2019ai vu un truc ! Mais personne ne m\u2019écoute jamais.', qs: ['Qu\u2019est-ce que tu as vu ?', 'Et ce carnet, tu en penses quoi ?'] }
 };
@@ -51,7 +51,7 @@ const WRONG = { B: 'South, c\u2019est le sud. Elle a écrit north : le nord, en 
 Object.assign(S, { room: null, seen: {}, paper: false, plaque: false, hint: 0, solved: false, frag1: false, ombre: false, tri: false, triHint: 0, treeTry: {} });
 const ROOMS = {
   vitrine: { img: 'img/X-VITRINE.jpg', ratio: 1800 / 772, amb: 'museum', where: 'LE MUSÉE · LA VITRINE VII', focus: 55,
-    narr: 'La vitrine numéro VII était vide. Sur le parquet ne restaient que des éclats de verre\u2026',
+    narr: 'Devant la vitrine VII. À toi de fouiller.',
     hello: 'Regarde partout. Les voleurs laissent toujours quelque chose. Moi, je laisse des plumes. Pas ici, hein.',
     nav: () => [null, C.objets.billet ? ['Sortir sur la place \u2192', 'P3B'] : null],
     hs: [
@@ -84,7 +84,7 @@ const ROOMS = {
       { id: 'archi2', x: 55, y: 63, lab: 'Archibald', say: 'Là ! Sous la pierre qui bouge ! Au pied de la fontaine !', croak: true },
       { id: 'lampe', x: 62, y: 45, lab: 'Un réverbère', say: 'Un réverbère. Éteint. Comme mes espoirs de déjeuner.' }
     ] },
-  horlo: { img: 'img/X-HORLO.jpg', ratio: 1800 / 1012, amb: 'horlo', where: 'L\u2019HORLOGERIE', focus: 72,
+  horlo: { img: () => S.ombre ? 'img/X-HORLO-VIDE.jpg' : 'img/X-HORLO.jpg', ratio: 1800 / 1012, amb: 'horlo', where: 'L\u2019HORLOGERIE', focus: 72,
     narr: 'De l\u2019autre côté de la place, quelqu\u2019un ne perd rien de la scène.',
     hello: 'Psst\u2026 là-bas, au coin de la ruelle. Ne fais pas de bruit.',
     nav: () => [['\u2190 La fontaine', 'fontaine'], null],
@@ -103,13 +103,13 @@ const ROOMS = {
   seuil: { img: () => S.paper ? 'img/X-SEUIL-VIDE.jpg' : 'img/X-SEUIL.jpg', ratio: 1800 / 1012, amb: 'seuil', where: 'LA VILLA · LE SEUIL', focus: 50,
     narr: 'Le village des Sources. Une grande villa, porte ouverte. Personne.',
     hello: 'Pas un chat. Pas un Romain non plus. Fouille, je surveille.',
-    nav: () => [null, ['Entrer dans l\u2019atrium', 'atrium']],
+    nav: () => [null, S.paper ? ['Entrer dans l\u2019atrium', 'atrium'] : null],
     hs: [
       { id: 'salve', x: 48, y: 84, lab: 'Mosaïque', say: '« SALVE » : ça veut dire « bonjour », en latin. Polie, cette maison !', note: 'Sur le seuil de la villa, une mosaïque dit SALVE : « bonjour » en latin.' },
       { id: 'papier', x: 57, y: 92, lab: 'Un papier', act: 'paper' },
       { id: 'amphore', x: 20, y: 72, lab: 'Amphore', say: 'Une amphore. Vide. Les Romains y gardaient de l\u2019huile ou du vin. Pas de page dedans, j\u2019ai regardé.' },
       { id: 'corbeau', x: 85, y: 60, lab: 'Archibald', croak: true, say: 'Oui, c\u2019est moi. Je monte la garde. Toi, avance.' },
-      { id: 'porte2', x: 50, y: 52, lab: 'Entrer', door: 'atrium' }
+      { id: 'porte2', x: 50, y: 52, lab: 'Entrer', act: 'entrer' }
     ] },
   atrium: { creak: true, img: 'img/X-ATRIUM.jpg', ratio: 1800 / 1440, amb: 'atrium', where: 'LA VILLA · L\u2019ATRIUM', focus: 55,
     narr: 'Dans l\u2019atrium, l\u2019eau de pluie dort dans son bassin.',
@@ -119,7 +119,7 @@ const ROOMS = {
       { id: 'bassin', x: 57, y: 76, lab: 'Le bassin', say: 'C\u2019est l\u2019impluvium. La pluie tombe par le trou du toit et remplit le bassin. Astucieux, ces Romains.', note: 'Atrium : l\u2019impluvium, un bassin qui recueille l\u2019eau de pluie tombée par le toit ouvert.' },
       { id: 'toit', x: 50, y: 13, lab: 'Le toit ouvert', say: 'Le compluvium : un toit ouvert sur le ciel. Pratique pour la pluie. Moins pour les plumes.' },
       { id: 'siege', x: 37, y: 63, lab: 'Un siège', say: 'Un siège pliant. Pour s\u2019asseoir et réfléchir. Moi, je réfléchis debout.' },
-      { id: 'vers-jardin', x: 91, y: 56, lab: 'Vers le jardin', door: 'jardin' }
+      { id: 'vers-jardin', x: 97, y: 55, lab: 'Vers le jardin', door: 'jardin' }
     ] },
   jardin: { img: 'img/X-JARDIN.jpg', ratio: 1800 / 1440, amb: 'jardin', where: 'LA VILLA · LE JARDIN', focus: 58,
     narr: 'Le jardin, entouré de colonnes. Au sol, une mosaïque de trois bêtes.',
@@ -131,7 +131,7 @@ const ROOMS = {
       { id: 'coffre', x: 82, y: 47, lab: 'Un coffre', door: 'coffre' }
     ] },
   coffre: { creak: true, img: 'img/X-COFFRE.jpg', ratio: 1800 / 1440, amb: 'jardin', where: 'LA VILLA · LE COFFRE', focus: 45,
-    narr: 'Au fond du jardin, un coffre de bronze attend.',
+    narr: 'Au fond du jardin, un coffre cerclé de bronze attend.',
     hello: 'Un cadenas à lettres. Elle aime les devinettes, cette Ombre.',
     nav: () => [['\u2190 Le jardin', 'jardin'], null],
     hs: [
@@ -150,13 +150,14 @@ const ACTS = {
   tri() { if (S.tri) { say('Les témoignages sont triés. La fontaine nous attend !'); return; } if (C.pv.length < 6) { say(`Interroge d\u2019abord les trois témoins. Tu as ${C.pv.length} déposition${C.pv.length > 1 ? 's' : ''} sur 6.`); return; } openTri(); },
   fontaineLock() { if (!S.tri) { say('Pas encore. Trions d\u2019abord ce que les témoins ont dit. Touche-moi quand tu as les six dépositions.'); return; } FLOW.FONTAINE(); },
   stone() { openStone(); },
-  ombre(b) { S.ombre = true; fx('smoke'); stingOmbre(); const sc = $('#scene'); const fxd = document.createElement('div'); fxd.className = 'smoke big'; fxd.style.left = '73%'; fxd.style.top = '62%'; sc.appendChild(fxd); b.remove(); setTimeout(() => fx('chime'), 900);
+  ombre(b) { S.ombre = true; fx('smoke'); stingOmbre(); const sc = $('#scene'); const fxd = document.createElement('div'); fxd.className = 'smoke big'; fxd.style.left = '73%'; fxd.style.top = '62%'; sc.appendChild(fxd); b.remove(); setTimeout(() => { $('#roomImg').src = 'img/X-HORLO-VIDE.jpg'; }, 450); setTimeout(() => fx('chime'), 900);
     $('#roomWrap').classList.add('flash'); say('Elle… elle a disparu ! Une écharpe rouge. Comme a dit la joggeuse.'); note('Près de l’horlogerie, une silhouette en écharpe rouge nous observait. Elle a disparu dans la ruelle.');
     ROOMS.fontaine.nav = () => [['← La place', 'place'], ['Lire le fragment →', 'LIRE']];
     ROOMS.fontaine.hello = 'Envolée. Comme une plume. Bon… lisons ce fragment.';
     setTimeout(() => { $('#roomWrap').classList.remove('flash'); goRoom('fontaine'); }, 1700); },
-  paper(b) { S.paper = true; fx('pick'); b.remove(); $('#roomImg').src = 'img/X-SEUIL-VIDE.jpg'; gotFrag(3); note('Sur le seuil de la villa : le troisième fragment de la page.', true); say('Un morceau de page ! Le troisième. Plus qu\u2019un, et la page sera complète.'); },
+  paper(b) { S.paper = true; fx('pick'); b.remove(); $('#roomImg').src = 'img/X-SEUIL-VIDE.jpg'; gotFrag(3); note('Sur le seuil de la villa : le troisième fragment de la page.', true); say('Un morceau de page ! Le troisième. Plus qu\u2019un, et la page sera complète.'); setNav(); },
   plaque() { S.plaque = true; C.plaque = true; say('Gravé sur la plaque : « Nomme les gardiens du jardin. Leurs premières lettres ouvrent tout. »'); note('Sur le coffre : « Nomme les gardiens du jardin. Leurs premières lettres ouvrent tout. »'); },
+  entrer() { if (!S.paper) { say('Attends ! Là, sur la mosaïque, un papier. Un enquêteur ne laisse rien derrière lui.'); return; } goRoom('atrium'); },
   lock() { openLock(); },
   hint() { hint(); }
 };
@@ -180,7 +181,7 @@ function openTri() {
 }
 function stamp(id, v) { C.tri[id] = v; S.triChecked = false; fx('wheel'); const sc = $('#genBox').scrollTop; $('#genBox').innerHTML = openTri.html(); $('#genBox').scrollTop = sc; }
 function checkTri() { S.triChecked = true; const miss = PV.filter(c => !C.tri[c.id]).length, wrong = PV.filter(c => C.tri[c.id] && C.tri[c.id] !== c.ans).length;
-  if (!miss && !wrong) { S.tri = true; C.triDone = true; fx('unlock'); closeModal(); say('Une heure, une couleur, un lieu : la fontaine ! J\u2019allais le dire. Si, si.'); note('Les faits : 6 heures, porte nord ; une écharpe rouge ; une feuille tombée près de la fontaine.'); setNav(); return; }
+  if (!miss && !wrong) { S.tri = true; C.triDone = true; fx('unlock'); closeModal(); say('Une heure, une couleur, un lieu : la fontaine ! J\u2019allais le dire. Si, si.'); note('Les faits : 3 heures et demie, porte nord ; une écharpe rouge ; une feuille tombée près de la fontaine.'); setNav(); return; }
   fx('deny'); openTri.msg = miss ? `Il reste ${miss} procès-verbal${miss > 1 ? 'aux' : ''} à tamponner.` : `Hmm\u2026 ${wrong} tampon${wrong > 1 ? 's sont mal placés' : ' est mal placé'}. Regarde les papiers entourés.`; const sc = $('#genBox').scrollTop; $('#genBox').innerHTML = openTri.html(); $('#genBox').scrollTop = sc; }
 const TRIH = ['Un fait, on peut le vérifier : on l\u2019a vu, on peut le mesurer ou le montrer.', 'Cherche les mots qui donnent un avis : « sûrement », « vraiment très malin », « ne valait rien ».', 'Les trois faits contiennent chacun une précision : une heure, une couleur, un lieu.'];
 function triHint() { openTri.msg = TRIH[Math.min(S.triHint++, 2)]; const sc = $('#genBox').scrollTop; $('#genBox').innerHTML = openTri.html(); $('#genBox').scrollTop = sc; }
@@ -200,7 +201,7 @@ function readFragment() {
 function pickTree(k, b) {
   if (S.treeOk) return; S.treeTry[k] = true;
   if (k === TREES_OK) { S.treeOk = true; b.classList.add('ok'); fx('unlock'); say('Tree, c\u2019est arbre ? J\u2019avais compris three, trois. Ce qui explique pourquoi je comptais les arbres.'); note('L\u2019arbre de Léonie : au nord de la rivière, à côté du vieux pont Saint-Jean.');
-    setTimeout(() => { modal(`<h3>Sous le grand arbre</h3><p class="desc">Sous le grand arbre, à moitié dans l\u2019herbe, une vieille pierre gravée : une borne romaine. Glissé à son pied, un deuxième fragment.</p><div style="margin-top:10px"><button class="mbtn main" onclick="closeModal(); gotFrag(2); FLOW.BASCULE()">Aller à la borne</button></div>`); }, 2600); return; }
+    setTimeout(() => { modal(`<h3>Sous le grand arbre</h3><p class="desc">Tu y cours. À moitié cachée dans l\u2019herbe, une vieille pierre gravée : une borne romaine. Glissé à son pied, un deuxième fragment.</p><div style="margin-top:10px"><button class="mbtn main" onclick="closeModal(); gotFrag(2); FLOW.BASCULE()">Aller à la borne</button></div>`); }, 2600); return; }
   b.classList.add('tried'); fx('deny'); say(WRONG[k]);
 }
 
@@ -311,3 +312,4 @@ function b3end() { delete $('#genBox').dataset.lock; closeModal(); note('La born
 function jeuCode() { try { const s = JSON.parse(localStorage.getItem('borne-oubliee.chapitre1.v1') || '{}'); return String(s.codeName || '').replace(/[<>"&]/g, '').slice(0, 12); } catch (e) { return ''; } }
 function ouvrirChapitre2() { try { const k = 'borne-oubliee.chapitre2.v1'; const s = JSON.parse(localStorage.getItem(k) || 'null') || { v: 1, unlocked: false, solved: 0, screen: 'c2-planche-1', startedAt: null };
   if (!s.unlocked) { s.unlocked = true; localStorage.setItem(k, JSON.stringify(s)); } } catch (e) { /* stockage indisponible */ } }
+new Image().src = 'img/X-HORLO-VIDE.jpg';
