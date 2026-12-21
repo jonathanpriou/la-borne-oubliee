@@ -91,7 +91,7 @@ const ROOMS = {
 /* ---------------- Actions ---------------- */
 const ACTS = {
   carton3() { C.carton = true; fx('pick'); say('« 1790 », écrit à la plume sur le carton ! Montre-le à l\u2019archiviste.'); note('Aux archives, le carton de 1790 : le second exemplaire de l\u2019affiche de la fête.'); goRoom('archives'); },
-  archiviste() { if (!C.carton) { say('« Trouvez-moi d\u2019abord le carton de 1790. Sans lui, je ne peux rien pour vous. »', 'archiviste'); return; } startSeq(SEQ.p1b, () => heure(), 'LES ARCHIVES'); },
+  archiviste() { if (!C.carton) { bulle('Trouvez-moi d\u2019abord le carton de 1790. Sans lui, je ne peux rien pour vous.', 'archiviste', [57, 24]); return; } startSeq(SEQ.p1b, () => heure(), 'LES ARCHIVES'); },
   imprimerie() { FLOW.IMPRIMERIE(); },
   marbre() { if (S.e2) return; startSeq(SEQ.p4b, () => plomb(), 'L\u2019IMPRIMERIE'); },
   temoins() { openTem(); },
