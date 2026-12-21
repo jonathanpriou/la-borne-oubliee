@@ -149,7 +149,11 @@ function bulle(text, who, head, done) {
   const W = sc.clientWidth, H = sc.clientHeight, hx = head[0] / 100 * W, hy = head[1] / 100 * H;
   const vis = Math.max(0, Math.min(W - w.clientWidth, (hx < w.scrollLeft + 70 || hx > w.scrollLeft + w.clientWidth - 70) ? hx - w.clientWidth / 2 : w.scrollLeft));
   if (vis !== w.scrollLeft) w.scrollTo({ left: vis, behavior: 'smooth' });
+  /* pas la place au-dessus de la tête : on élargit la bulle (moins de lignes, donc moins haute) avant de la mettre en dessous */
+  if (hy - 22 - d.offsetHeight < 6) d.style.maxWidth = Math.min(560, w.clientWidth - 16) + 'px';
+  if (hy - 22 - d.offsetHeight < 6) d.style.fontSize = '14px';
   const bw = d.offsetWidth, bh = d.offsetHeight; let top = hy - 22 - bh, below = false;
+  if (top < 6 && hy - 12 - bh >= 2) top = hy - 12 - bh;
   if (top < 6) { top = hy + 34; below = true; }
   const lo = Math.max(6, vis + 6), hi = Math.min(W - bw - 6, vis + w.clientWidth - bw - 6);
   const left = Math.max(lo, Math.min(hi, hx - bw * .45));
