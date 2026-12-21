@@ -145,18 +145,7 @@ function onPanel(p, fr) {
   if (p.fx === 'strike') [250, 750, 1250].forEach(t => setTimeout(() => playSnd('lingot', .9), t));
   if (p.give) setTimeout(() => { if (p.give === 'fibule') gotObj('fibule', 'La fibule de bronze', true); else frag(+p.give); }, 900);
 }
-/* battement de cœur : un coup sourd qui descend (140 → 55 Hz), assez riche pour s'entendre sur un haut-parleur de téléphone */
-function coeur(n) { if (!A.ctx) return; let t = A.ctx.currentTime + .9;
-  for (let i = 0; i < n; i++) { [0, .24].forEach((d, k) => { const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = 'triangle';
-      o.frequency.setValueAtTime(140, t + d); o.frequency.exponentialRampToValueAtTime(55, t + d + .14);
-      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(k ? .45 : .7, t + d + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d + .22);
-      o.connect(g); g.connect(A.master); o.start(t + d); o.stop(t + d + .25); }); t += 1.0 - i * .04; } }
-/* une note grave tenue, à peine audible, pendant le frisson */
-function bourdon(on) { if (!A.ctx) return; const B = bourdon.n;
-  if (on && !B) { const g = A.ctx.createGain(), now = A.ctx.currentTime; g.gain.setValueAtTime(.0001, now); g.gain.exponentialRampToValueAtTime(.05, now + 2.5); g.connect(A.master);
-    const os = [110, 110.7, 164.8].map(f => { const o = A.ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const lp = A.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; o.connect(lp); lp.connect(g); o.start(); return o; });
-    bourdon.n = { g, os }; }
-  if (!on && B) { const now = A.ctx.currentTime; B.g.gain.cancelScheduledValues(now); B.g.gain.setValueAtTime(B.g.gain.value, now); B.g.gain.exponentialRampToValueAtTime(.0001, now + 1.5); B.os.forEach(o => o.stop(now + 1.6)); bourdon.n = null; } }
+/* coeur() et bourdon() sont dans le moteur (outils.js) */
 
 /* ---------------- Sauvegarde de midi ---------------- */
 function sauver() { try { localStorage.setItem(SAVE3, JSON.stringify({ v: 1, stage: 'midi', C: { code: C.code, objets: C.objets, notes: C.notes } })); } catch (e) { /* stockage indisponible */ } }
