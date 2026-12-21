@@ -2,7 +2,7 @@
 import { DCLogic } from '../dc-lite.js';
 
 const CARDS = [
-  { id: 'b1', w: 'boul', who: 'Le boulanger', text: "À 6 heures, j'ai vu quelqu'un sortir par la porte nord du musée.", ans: 'fait', rot: -0.6 },
+  { id: 'b1', w: 'boul', who: 'Le boulanger', text: "À 3 heures et demie, j'ai vu quelqu'un sortir par la porte nord du musée.", ans: 'fait', rot: -0.6 },
   { id: 'j1', w: 'jog', who: 'La joggeuse', text: 'La personne portait une écharpe rouge.', ans: 'fait', rot: 0.5 },
   { id: 'b2', w: 'boul', who: 'Le boulanger', text: "C'était sûrement quelqu'un qui n'est pas d'ici.", ans: 'opi', rot: 0.4 },
   { id: 'g1', w: 'gar', who: 'Le petit garçon', text: 'Une feuille lui a glissé des mains, près de la fontaine.', ans: 'fait', rot: -0.5 },
