@@ -41,11 +41,11 @@ function addHs(id) { const h = ROOMS[S.room].hs.find(x => x.id === id), sc = $('
 const ROOMS = {
   colline: { img: 'img/R-P2-C3.jpg', ratio: 1800 / 1011, amb: 'colline', where: 'LE CHÂTELARD · AUJOURD’HUI', focus: 30,
     narr: 'En haut, le panneau pâlit à vue d’œil.',
-    hello: '« Hier encore, on lisait tout. » Le panneau pâlit, et le vieux mur gaulois se tait. Regarde bien autour de toi.', helloWho: 'ferrand',
+    hello: 'Le panneau pâlit, et le vieux mur gaulois se tait. Regarde bien autour de toi.', helloBulle: ['Hier encore, on lisait tout.', 'ferrand', [22, 50]],
     nav: () => [null, null],
     hs: [
       { id: 'panneau', x: 11, y: 70, lab: 'Le panneau', say: 'Des mots disparaissent pendant qu’on les lit. Comme de l’encre au soleil. C’est le signe : une page du carnet est tombée ici.', note: 'Sur la colline du Châtelard, le panneau pâlit : une page du carnet est tombée là-haut.' },
-      { id: 'ferrand', x: 22, y: 58, lab: 'Mme Ferrand', say: '« Le vieux mur, derrière nous, c’est tout ce qui reste du rempart gaulois. Personne n’y touche depuis des siècles. »', who: 'ferrand' },
+      { id: 'ferrand', x: 22, y: 58, lab: 'Mme Ferrand', say: '« Le vieux mur, derrière nous, c’est tout ce qui reste du rempart gaulois. Personne n’y touche depuis des siècles. »', who: 'ferrand', head: [22, 50] },
       { id: 'chene', x: 36, y: 33, lab: 'Le vieux chêne', say: 'Un vieux chêne. Il en a vu passer, des siècles. Moi, trois printemps.' },
       { id: 'ville', x: 76, y: 72, lab: 'Mirebourg', say: 'Mirebourg, tout en bas. Vingt minutes de montée. Moi, vingt secondes. Avantage des ailes.' },
       { id: 'riviere', x: 89, y: 60, lab: 'La rivière', say: 'La rivière. Elle coulait déjà là bien avant la ville.' },
@@ -60,7 +60,7 @@ const ROOMS = {
       { id: 'grenier', x: 75, y: 54, lab: 'Le grenier', say: 'Un grenier sur pilotis : le grain reste au sec, et les souris restent en bas. Enfin, en théorie.' },
       { id: 'enclos', x: 88, y: 74, lab: 'Les clôtures', say: 'Des clôtures de branches tressées. Les Gaulois tressent tout : les murs, les paniers, les barrières.' },
       { id: 'gens', x: 77, y: 80, lab: 'Des habitants', say: 'Une femme porte un panier, un homme mène une bête. Personne ne fait attention à nous. Tant mieux.' },
-      { id: 'cinto', x: 42, y: 45, lab: 'Cinto', say: '« Moi, c’est Cinto. Mon père est forgeron, le meilleur de la colline ! La forge, c’est là-bas, où monte la fumée. »', who: 'cinto' },
+      { id: 'cinto', x: 42, y: 45, lab: 'Cinto', say: '« Moi, c’est Cinto. Mon père est forgeron, le meilleur de la colline ! La forge, c’est là-bas, où monte la fumée. »', who: 'cinto', head: [41.5, 22] },
       { id: 'fumee', x: 93, y: 40, lab: 'La forge de Goban', door: 'forge' }
     ] },
   forge: { img: 'img/R-P5-C2.jpg', ratio: 1800 / 1011, amb: 'forge', where: 'LA FORGE DE GOBAN', focus: 38, creak: true,
@@ -78,7 +78,7 @@ const ROOMS = {
     ] },
   place: { img: 'img/R-P6-C1.jpg', ratio: 1800 / 1011, amb: 'fete', where: 'LA PLACE DE L’OPPIDUM', focus: 50,
     narr: 'La place de l’oppidum, la veille du départ.',
-    hello: '« Ce soir, grand festin avant le départ ! Le chef a acheté une amphore de vin d’Italie, le vin le plus cher de la colline. »', helloWho: 'cinto',
+    hello: '', helloBulle: ['Ce soir, grand festin avant le départ ! Le chef a acheté une amphore de vin d’Italie, le vin le plus cher de la colline.', 'cinto', [62.9, 63]],
     nav: () => [null, null],
     hs: [
       { id: 'chariot', x: 15, y: 77, lab: 'Le chariot', say: 'Un chariot gaulois, aux roues cerclées de fer. Les Gaulois sont des champions de la roue.', note: 'Les Gaulois cerclaient de fer les roues de leurs chariots.' },
@@ -86,7 +86,7 @@ const ROOMS = {
       { id: 'chaudron', x: 55, y: 64, lab: 'Le chaudron', say: 'Le chaudron du festin. Il ne manque plus que le vin.' },
       { id: 'tonneaux', x: 67, y: 81, lab: 'Les tonneaux', say: 'Des tonneaux de bois : une invention des Gaulois ! Plus solides qu’une amphore.' },
       { id: 'pain', x: 23, y: 61, lab: 'Le pain', say: 'Des galettes et des paniers. Le festin sera grand… s’il y a du vin.' },
-      { id: 'chef', x: 73, y: 60, lab: 'Le chef', say: '« Ce soir, nos guerriers boiront le vin d’Italie ! Il attend au cellier, là-bas. »', who: 'chef', after: cris },
+      { id: 'chef', x: 73, y: 60, lab: 'Le chef', say: '« Ce soir, nos guerriers boiront le vin d’Italie ! Il attend au cellier, là-bas. »', who: 'chef', head: [71.7, 47], after: cris },
       { id: 'cellier', x: 67.5, y: 45, lab: 'Des cris, au cellier', act: 'amphore' }
     ] },
   tonnellerie: { img: 'img/R-P8-C1.jpg', ratio: 1800 / 1011, amb: 'tonnellerie', where: 'CHEZ MATU, LA TONNELIÈRE', focus: 62,
@@ -94,7 +94,7 @@ const ROOMS = {
     hello: '« Le tonneau, sous le chêne, derrière les ruches. » Tout est là. Cherche bien.',
     nav: () => [null, null],
     hs: [
-      { id: 'matu', x: 71, y: 50, lab: 'Matu', say: '« Je cercle ce tonneau depuis l’aube. Mon feu ? Je l’allume à l’aube, jamais avant. »', who: 'matu', clue: 'matu' },
+      { id: 'matu', x: 71, y: 50, lab: 'Matu', say: '« Je cercle ce tonneau depuis l’aube. Mon feu ? Je l’allume à l’aube, jamais avant. »', who: 'matu', head: [68.4, 36], clue: 'matu' },
       { id: 'feuM', x: 82, y: 76, lab: 'Le petit feu', say: 'Le feu sert à chauffer les planches, pour les courber. Ses braises sont jeunes : allumé ce matin.', clue: 'matu' },
       { id: 'douelles', x: 42, y: 72, lab: 'Les planches', say: 'Des douelles : les planches courbes du tonneau. Chauffées, elles plient sans casser.' },
       { id: 'chene', x: 82, y: 30, lab: 'Le grand chêne', say: 'Le grand chêne. Cassanos, en gaulois ! On est au bon endroit.' },
@@ -107,7 +107,7 @@ const ROOMS = {
     hello: 'Qui était où, la nuit dernière ? Le gardien de la porte doit savoir. Et les chemins gardent des traces.',
     nav: () => [null, ['gardien', 'traces', 'matu', 'nom'].every(k => C.indices.includes(k)) ? ['Démêler l’affaire →', 'AMPHORE'] : null],
     hs: [
-      { id: 'gardien', x: 34, y: 56, lab: 'Le gardien', say: '« Lucius ? Sorti avec son mulet au coucher du soleil. Et les portes ferment à la nuit : personne n’entre, personne ne sort. »', who: 'gardien', clue: 'gardien' },
+      { id: 'gardien', x: 34, y: 56, lab: 'Le gardien', say: '« Lucius ? Sorti avec son mulet au coucher du soleil. Et les portes ferment à la nuit : personne n’entre, personne ne sort. »', who: 'gardien', head: [33.6, 48], clue: 'gardien' },
       { id: 'chemin', x: 37, y: 88, lab: 'Le chemin', say: 'Des traces de sabots de mulet, qui descendent vers la rivière…', clue: 'traces' },
       { id: 'gue', x: 83, y: 90, lab: 'Le gué', say: 'Le gué : là où la rivière est assez basse pour passer à pied. Les traces y finissent. Elles ne remontent pas.', clue: 'traces' },
       { id: 'rempart', x: 22, y: 50, lab: 'Le rempart', say: 'Des pierres et des poutres mêlées : un rempart gaulois. César l’appelait murus gallicus.', note: 'Le rempart gaulois mêle pierres et poutres de bois : César l’appelle murus gallicus.' },
@@ -119,8 +119,11 @@ const ROOMS = {
 /* ---------------- Actions ---------------- */
 const ACTS = {
   rempart() { startSeq(SEQ.p2b, () => motif(), 'LE VIEUX REMPART'); },
-  goban() { if (ACTS.goban.k) return; say('« Demain, les guerriers partent rejoindre l’armée de Vercingétorix. Mon fils aîné part avec eux. »', 'goban'); [200, 700, 1200].forEach(t => setTimeout(() => playSnd('lingot', .8), t));
-    ACTS.goban.k = setTimeout(() => startSeq(SEQ.p5, () => { S.goban = true; note('Goban, le forgeron, se souvient d’une étrangère au petit livre, venue il y a bien des lunes.', true); goRoom('place', true); }, 'LA FORGE DE GOBAN'), 5200); },
+  goban() { if (ACTS.goban.k) return; [200, 700, 1200].forEach(t => setTimeout(() => playSnd('lingot', .8), t));
+    const go = () => { if (ACTS.goban.k === 1) return; clearTimeout(ACTS.goban.k); ACTS.goban.k = 1; closeBulle(); suite(); };
+    bulle('Demain, les guerriers partent rejoindre l’armée de Vercingétorix. Mon fils aîné part avec eux.', 'goban', [37.5, 20], go);
+    const suite = () => startSeq(SEQ.p5, () => { S.goban = true; note('Goban, le forgeron, se souvient d’une étrangère au petit livre, venue il y a bien des lunes.', true); goRoom('place', true); }, 'LA FORGE DE GOBAN');
+    ACTS.goban.k = setTimeout(go, 6500); },
   amphore() { startSeq(SEQ.p6, () => balance(), 'L’AMPHORE DISPARUE'); },
   ruches() { fx('scrape'); frag(3); note('Cloué sous une ruche, chez Matu : le troisième fragment de la page.', true);
     say('Sous la ruche, un papier cloué ! Le troisième fragment.');
@@ -164,7 +167,7 @@ const SEQ = {
   p5: mk(P.p5.slice(2), i => ({ amb: 'forge', fx: ['pan', 'push', 'flicker'][i], at: [null, [27, 40], [50, 75]][i] })),
   p6: mk(P.p6.slice(1), i => ({ amb: 'place', fx: ['swoop', 'shake', 'push', null][i], at: i === 2 ? [45, 42] : null, snd: i === 1 ? 'foule_colere' : null })),
   p7: mk(P.p7, i => ({ amb: i === 1 || i === 2 ? 'frisson' : 'rempart', fx: ['sun', 'frisson', 'froid', 'push', null][i], at: [[75, 0], null, null, [55, 55], null][i], mus: i === 1 || i === 2 ? 'silence' : null })),
-  p8: mk(P.p8.slice(1), i => ({ amb: 'tonnellerie', fx: ['flash', null, 'push', null][i], at: [[72, 80], null, [30, 85], null][i] })),
+  p8: mk(P.p8.slice(1), i => ({ amb: 'tonnellerie', fx: ['flash', null, 'push', null][i], at: [[72, 80], null, [40, 55], null][i] })),
   p9: mk(P.p9, i => ({ amb: 'feu', give: i === 3 ? '4' : i === 4 ? 'fibule' : null, fx: ['flicker', 'flicker', 'push', 'spark', 'glow'][i], at: [[45, 60], [45, 60], [50, 50], [85, 75], [56, 44]][i] })),
   p10: mk(P.p10.slice(0, 2), i => ({ amb: 'auj', ev: i === 0 ? 'bascule2' : null, era: 'auj', fx: i === 1 ? 'push' : null, at: [68, 55] })),
   p11: mk(P.p11, { amb: 'museum' })

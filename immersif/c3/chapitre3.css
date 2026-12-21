@@ -3,14 +3,14 @@
 .mot i { color: #6B2A1E; }
 
 /* ===== le frisson de midi : la couleur s'en va, le cadre se resserre ===== */
-.frame.frisson .bg { animation: none; transition: filter 3s; filter: saturate(.4); }
+.frame.frisson .bg { animation: none; transition: filter 2s; filter: grayscale(1) contrast(1.1); }
 /* gros plan net sur la silhouette (image tirée du dessin original), qui apparaît en fondu puis s'approche lentement */
 .frame .pres { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transform-origin: 49% 56%; animation: pres 5.5s 1.1s ease-in-out forwards; }
-@keyframes pres { 0% { opacity: 0; transform: scale(1); filter: none; } 30% { opacity: 1; } 100% { opacity: 1; transform: scale(1.18); filter: saturate(.1) contrast(1.15) brightness(.9); } }
+@keyframes pres { 0% { opacity: 0; transform: scale(1); filter: grayscale(1) contrast(1.1); } 30% { opacity: 1; } 100% { opacity: 1; transform: scale(1.18); filter: grayscale(1) contrast(1.15) brightness(.9); } }
 .frame.frisson::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at 49% 56%, transparent 28%, rgba(0,0,0,.8) 100%); opacity: 0; animation: vign 3s 2.4s ease-in forwards; }
 @keyframes vign { to { opacity: 1; } }
 /* la case suivante reste glacée : pas de couleur, bords sombres ; la couleur revient à la case d'après */
-.frame.froid .bg { filter: saturate(.12) contrast(1.1) brightness(.9); animation: none; }
+.frame.froid .bg { filter: grayscale(1) contrast(1.1) brightness(.9); animation: none; }
 .frame.froid::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,.7) 100%); }
 
 /* ===== énigme 1 : la pierre ===== */

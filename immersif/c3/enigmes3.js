@@ -117,9 +117,10 @@ function nuit() {
   clearTimeout(R.idle); $('#tapHint').classList.remove('show');
   const L = ['Cinto ferme les yeux et se souvient de la nuit dernière.', '« Je ne dormais pas. Tout était noir. »', '« Des pas, près du cellier… »', '« Quelqu’un chuchotait tout seul, pour ne pas oublier : »', '« … porte-la à la <i>tunna</i>… »', '« … sous le <i>cassanos</i>… »', '« … derrière les <i>ruscas</i>… »', '« Puis plus rien. Je n’ai pas vu son visage. »'];
   $('#stage').innerHTML = NUIT_IMG ? `<div class="nuitw"><div class="nuitimg" id="nuitimg"><img src="${NUIT_IMG}" alt="La nuit, une silhouette emporte l’amphore"></div><div class="card nuitc" id="nuitc"></div></div>` : `<div class="card nuitc" id="nuitc"></div>`;
-  let i = 0; const step = () => { clearTimeout(R.idle); $('#tapHint').classList.remove('show'); if (i < L.length) { const p = document.createElement('p'); p.innerHTML = L[i]; $('#nuitc').appendChild(p); if (i === 2) { if ($('#nuitimg')) $('#nuitimg').classList.add('vu'); [0, 450, 900, 1350].forEach(d => setTimeout(() => fx('step'), d)); } i++; nuit.k = setTimeout(step, i < 3 ? 1900 : 1500); }
+  let i = 0; const step = () => { clearTimeout(R.idle); $('#tapHint').classList.remove('show'); if (i < L.length) { const p = document.createElement('p'); p.innerHTML = L[i]; $('#nuitc').appendChild(p); if (i === 2) { if ($('#nuitimg')) $('#nuitimg').classList.add('vu'); [0, 450, 900, 1350].forEach(d => setTimeout(() => fx('step'), d)); } i++; nuit.k = setTimeout(step, i < 3 ? 1100 : 850); }
     else { const b = document.createElement('div'); b.style.marginTop = '14px'; b.innerHTML = '<button class="mbtn main" onclick="dico()">Ouvrir le dictionnaire →</button>' + arch('Trois mots gaulois. Moi, je ne parle pas gaulois… mais ton dictionnaire, si, sans le savoir.'); $('#nuitc').appendChild(b); } };
   clearTimeout(nuit.k); step();
+  $('#stage').onclick = () => { if (i >= L.length) return; clearTimeout(nuit.k); while (i < L.length) { const p = document.createElement('p'); p.innerHTML = L[i]; $('#nuitc').appendChild(p); if (i === 2 && $('#nuitimg')) $('#nuitimg').classList.add('vu'); i++; } step(); $('#stage').onclick = null; };
 }
 const ART = [
   { mot: 'alouette', tab: 'A–B', nat: 'n. f.', def: 'Petit oiseau des champs, qui chante en montant droit vers le ciel.', ety: 'du latin <i>alauda</i>, un mot venu du gaulois.', src: 'alauda' },
