@@ -160,24 +160,24 @@ const ACTS = {
 };
 /* L'Ombre apparaît, sans un clic (environ 9 s) : Archibald chuchote dans une bulle, on passe à l'horlogerie en noir et blanc,
    l'image s'approche de la ruelle, le cœur bat, puis la silhouette se dissout en fumée, des pieds à la tête. La couleur revient. */
-function ombreScene() {
+function ombreScene() { if (S.cine || S.ombre) return;
   const ex = $('#explore'); let v = $('#cine'); if (!v) { v = document.createElement('div'); v.id = 'cine'; ex.appendChild(v); }
   S.cine = true; v.className = 'on'; ex.classList.add('cine'); say('');
   bulleArchi('Psst\u2026 Ne te retourne pas tout de suite. Là-bas, près de l\u2019horlogerie\u2026');
-  if (A.ctx) { ambience('ombreSil'); music('silence'); }
-  const T = (ms, f) => setTimeout(f, ms), H = ROOMS.horlo, h0 = [H.hello, H.narr];
-  T(2400, () => { closeBulle(); H.hello = ''; H.narr = ''; goRoom('horlo');
+  if (A.ctx) { ambience('ombreSil'); music('silence'); bourdon(true); }
+  const T = (ms, f) => setTimeout(f, ms), H = ROOMS.horlo, h0 = [H.hello, H.narr, H.amb];
+  T(2400, () => { closeBulle(); H.hello = ''; H.narr = ''; H.amb = 'ombre'; goRoom('horlo');
     const sc = $('#scene'), w = $('#roomWrap'); $('#narr').classList.remove('show');
     w.scrollLeft = Math.max(0, sc.clientWidth * .73 - w.clientWidth / 2);
     sc.style.transformOrigin = '73% 58%'; void sc.offsetWidth; ex.classList.add('frisson-lieu');
-    if (A.ctx) { ambience('ombre'); music('silence'); bourdon(true); coeur(5); } });
+    if (A.ctx) coeur(5); });
   T(5000, () => { const sc = $('#scene'); stingOmbre(); fx('smoke');
     const vide = document.createElement('img'); vide.className = 'vide'; vide.alt = ''; vide.src = 'img/X-HORLO-VIDE.jpg'; sc.appendChild(vide);
     for (let k = 0; k < 7; k++) { const f = document.createElement('div'); f.className = 'fume'; f.style.left = (70.5 + (k % 3) * 2.2) + '%'; f.style.top = (88 - k * 8) + '%'; f.style.animationDelay = (k * .2) + 's'; sc.appendChild(f); } });
   T(7000, () => { S.ombre = true; $('#roomImg').src = 'img/X-HORLO-VIDE.jpg'; ex.classList.add('clair'); if (A.ctx) { ambience('horlo'); bourdon(false); } fx('chime');
     T(600, () => document.querySelectorAll('#scene .vide, #scene .fume').forEach(e => e.remove()));
     bulleArchi('Elle\u2026 elle a disparu ! Une écharpe rouge. Comme a dit la joggeuse.'); });
-  T(10200, () => { closeBulle(); [H.hello, H.narr] = h0; v.className = ''; ex.classList.remove('frisson-lieu', 'clair'); $('#scene').style.transformOrigin = ''; S.cine = false; ex.classList.remove('cine');
+  T(10200, () => { closeBulle(); [H.hello, H.narr, H.amb] = h0; v.className = ''; ex.classList.remove('frisson-lieu', 'clair'); $('#scene').style.transformOrigin = ''; S.cine = false; ex.classList.remove('cine');
     ROOMS.fontaine.hello = 'Envolée. Comme une plume. Bon\u2026 lisons ce fragment.'; goRoom('fontaine');
     note('Près de l\u2019horlogerie, une silhouette en écharpe rouge nous observait. Elle a disparu dans la ruelle.'); });
 }

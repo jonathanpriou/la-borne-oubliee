@@ -16,8 +16,9 @@ Object.assign(SCENES, {
     [['pendule', 9000, 3000], ['cuckoo', 26000, 11000], ['tinker', 12000, 5000]],
     [['fountain_', 0], ['pigeon', 12000, 4000], ['passerby', 15000, 6000]]),
   // L'Ombre apparaît : la place se tait, le vent se lève, les horloges ; puis presque plus rien
-  ombre: SC('street', 'paving', [['wind', .2], ['clocks', 1]], [['gust', 5000, 1500]]),
-  ombreSil: SC('street', 'paving', [['wind', .03]], []),
+  // (sons synthétisés seulement : aucune nappe enregistrée, donc plus aucun bruit de la place)
+  ombre: SC('open', 'paving', [['wind', .12], ['clocks', 1]], [['gust', 4500, 1500]]),
+  ombreSil: SC('open', 'paving', [['wind', .035]], []),
   // cabinet du plan : petite pièce, papier, horloge
   plan: SC('study', 'wood', [['room', .1], ['clock', 1]],
     [['rustle', 7000, 1500], ['parquet', 15000, 6000]],
@@ -50,8 +51,6 @@ var REAL = {
   museum: { bed: ['amb_musee', .22], keep: ['parquet'], outside: true },
   place:  { bed: ['amb_place', .4], crowd: ['foule_ville', .32], keep: ['pigeon', 'flap', 'shopbell', 'bell', 'car'] },
   horlo:  { bed: ['amb_horlo', .45], keep: ['pendule', 'cuckoo'], outside: true },
-  ombre:  { bed: ['amb_horlo', .3], keep: ['gust'] },
-  ombreSil: { bed: ['amb_horlo', .02], keep: [] },
   plan:   { bed: ['amb_musee', .16], keep: ['rustle', 'parquet'], outside: true },
   today:  { bed: ['amb_campagne', .45], keep: ['car', 'tractor', 'bell'] },
   roman:  { bed: ['amb_route', .45], crowd: ['foule_romaine', .14], keep: ['ox', 'dog', 'hooves'] },
