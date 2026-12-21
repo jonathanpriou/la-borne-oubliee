@@ -78,6 +78,7 @@ export function init(root, app) {
     const s = st4(), l = resumeLabel4(s);
     if (!s.unlocked) return;
     $('#ch4-locked').hidden = true; ch4Btn.hidden = false;
+    const imm4 = $('#btn-ch4-imm'); if (imm4) { imm4.hidden = false; imm4.style.display = 'flex'; }
     $('#ch4-row').style.color = '#2A1A0E';
     $('#ch4-status').style.color = '#8E2A21';
     $('#ch4-status').textContent = !l ? 'à commencer' : l.startsWith('Chapitre terminé') ? 'résolu ✓' : 'en cours · ' + l.split(' · ')[0];
@@ -191,7 +192,7 @@ export function init(root, app) {
     $('#ch2-row').style.color = '#7A6444'; $('#ch2-status').style.color = ''; $('#ch2-status').textContent = 'avec un code';
     ch3Btn.hidden = true; $('#ch3-locked').hidden = false; restart3Row.hidden = true;
     $('#ch3-row').style.color = '#7A6444'; $('#ch3-status').style.color = ''; $('#ch3-status').textContent = 'avec un code';
-    ch4Btn.hidden = true; $('#ch4-locked').hidden = false; restart4Row.hidden = true;
+    ch4Btn.hidden = true; $('#ch4-locked').hidden = false; restart4Row.hidden = true; { const i4 = $('#btn-ch4-imm'); if (i4) { i4.hidden = true; i4.style.display = 'none'; } }
     $('#ch4-row').style.color = '#7A6444'; $('#ch4-status').style.color = ''; $('#ch4-status').textContent = 'avec un code';
   });
 }

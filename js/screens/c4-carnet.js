@@ -17,7 +17,7 @@ const PLACES = [
   [4, 'La pierre dressée, au jour des semailles']
 ];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
-const PAGE = ['14 septembre 1868. The old man showed me his wooden', 'board. Every morning, he draws the sun. He says the', 'stone listens to the sun. Son fils l\'écoutait à peine.', 'J\'ai seulement noté où le soleil se levait,', 'au cas où quelqu\'un l\'oublierait.'];
+const PAGE = ['14 septembre 1868. The old man showed me his wooden', 'board. Every morning, he watches where the sun rises,', 'and sometimes he draws it on his board. He says the', 'stone listens to the sun. Son fils l\'écoutait à peine.', 'J\'ai seulement noté où le soleil se levait,', 'au cas où quelqu\'un l\'oublierait.'];
 
 function el(tag, style, text) {
   const e = document.createElement(tag);
