@@ -147,13 +147,13 @@ export const STEP_TITLES2 = {
 export function screenDef(id) {
   const d = FLOW.find(s => s.id === id);
   if (d) return Object.assign({ ch: 1 }, d);
-  return FLOW2.find(s => s.id === id) || FLOW3.find(s => s.id === id) || null;
+  return FLOW2.find(s => s.id === id) || FLOW3.find(s => s.id === id) || FLOW4.find(s => s.id === id) || null;
 }
 export function nextScreenAny(id) {
   const d = screenDef(id);
   if (!d) return null;
-  if (d.ch !== 2 && d.ch !== 3) return nextScreen(id);
-  const F = d.ch === 3 ? FLOW3 : FLOW2;
+  if (d.ch !== 2 && d.ch !== 3 && d.ch !== 4) return nextScreen(id);
+  const F = d.ch === 4 ? FLOW4 : d.ch === 3 ? FLOW3 : FLOW2;
   const i = F.findIndex(s => s.id === id);
   return i >= 0 && i < F.length - 1 ? F[i + 1].id : null;
 }
@@ -212,7 +212,7 @@ export function reset2(storage) {
 // Dernier chapitre joué, pour « Reprendre l'enquête ».
 export const LAST_KEY = 'borne-oubliee.dernier-chapitre';
 export function lastChapter(storage) {
-  try { const v = storage && storage.getItem(LAST_KEY); return v === '3' ? 3 : v === '2' ? 2 : 1; } catch (e) { return 1; }
+  try { const v = storage && storage.getItem(LAST_KEY); return v === '4' ? 4 : v === '3' ? 3 : v === '2' ? 2 : 1; } catch (e) { return 1; }
 }
 export function setLastChapter(storage, ch) {
   try { storage && storage.setItem(LAST_KEY, String(ch)); } catch (e) { /* rien */ }
@@ -223,7 +223,9 @@ export function orderOf(id) {
   const i = FLOW.findIndex(s => s.id === id);
   if (i >= 0) return i;
   const j = FLOW2.findIndex(s => s.id === id);
-  return j >= 0 ? j : FLOW3.findIndex(s => s.id === id);
+  if (j >= 0) return j;
+  const k = FLOW3.findIndex(s => s.id === id);
+  return k >= 0 ? k : FLOW4.findIndex(s => s.id === id);
 }
 export function furthestOf(a, b) { return orderOf(b) > orderOf(a) ? b : a; }
 
@@ -315,5 +317,88 @@ export function save3(storage, state) {
 export function reset3(storage) {
   const s = Object.assign(freshState3(), { unlocked: true });
   save3(storage, s);
+  return s;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Chapitre 4 — La Pierre levée. Même principe : sauvegarde à part, ouverture à la fin du chapitre 3 ou avec son code.
+
+export const STORAGE_KEY4 = 'borne-oubliee.chapitre4.v1';
+export const UNLOCK_CODE4 = 'MENHIR';
+
+export const FLOW4 = [
+  { id: 'c4-planche-1',  title: 'Chapitre 4 · Planche I — au musée',                kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-planche-2',  title: 'Chapitre 4 · Planche II — la Pierre levée',         kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-etape-1',    title: 'Chapitre 4 · Étape 1 — la fouille',                 kind: 'puzzle', step: 1, ch: 4, ported: true },
+  { id: 'c4-planche-3',  title: 'Chapitre 4 · Planche III — la bascule',             kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-planche-4',  title: 'Chapitre 4 · Planche IV — le village',              kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-etape-2',    title: 'Chapitre 4 · Étape 2 — les bâtons de comptage',     kind: 'puzzle', step: 2, ch: 4, ported: true },
+  { id: 'c4-sauvegarde', title: 'Chapitre 4 · Fin de la matinée et sauvegarde',      kind: 'save', step: 2, ch: 4, ported: true },
+  { id: 'c4-planche-5',  title: 'Chapitre 4 · Planche V — la fosse',                 kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-planche-6',  title: 'Chapitre 4 · Planche VI — les coupelles',           kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-etape-3',    title: 'Chapitre 4 · Étape 3 — l\'expérience des graines',  kind: 'puzzle', step: 3, ch: 4, ported: true },
+  { id: 'c4-planche-7',  title: 'Chapitre 4 · Planche VII — le conseil',             kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-planche-8',  title: 'Chapitre 4 · Planche VIII — la nuit de la pierre',  kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-etape-4',    title: 'Chapitre 4 · Étape 4 — le calendrier de la pierre', kind: 'puzzle', step: 4, ch: 4, ported: true },
+  { id: 'c4-planche-9',  title: 'Chapitre 4 · Planche IX — le jour des semailles',   kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-planche-10', title: 'Chapitre 4 · Planche X — retour à Mirebourg',       kind: 'comic', ch: 4, ported: true },
+  { id: 'c4-carnet',     title: 'Chapitre 4 · Carnet d\'enquête',                     kind: 'notebook', ch: 4, ported: true }
+];
+
+export const PASSWORDS4 = {
+  'HACHE-1': { solved: 1, resume: 'c4-planche-3' },
+  'ENCOCHE-2': { solved: 2, resume: 'c4-sauvegarde' },
+  'GRAINE-3': { solved: 3, resume: 'c4-planche-7' },
+  'SOLEIL-4': { solved: 4, resume: 'c4-planche-9' }
+};
+
+export const STEP_TITLES4 = {
+  1: 'La fouille',
+  2: 'Les bâtons de comptage',
+  3: 'L\'expérience des graines',
+  4: 'Le calendrier de la pierre'
+};
+
+export function freshState4() {
+  return { v: 1, unlocked: false, solved: 0, screen: 'c4-planche-1', startedAt: null };
+}
+
+export function applyPassword4(state, raw) {
+  const key = normalizePassword(raw);
+  if (key === UNLOCK_CODE4) return { ok: true, key, unlock: true, state: Object.assign({}, state, { unlocked: true }) };
+  const p = PASSWORDS4[key];
+  if (!p) return { ok: false, state };
+  return { ok: true, key, state: Object.assign({}, state, { unlocked: true, solved: Math.max(state.solved || 0, p.solved), screen: p.resume, startedAt: state.startedAt || Date.now() }) };
+}
+
+export function resumeLabel4(state) {
+  if (!state || !state.unlocked || !state.startedAt) return null;
+  const i = FLOW4.findIndex(s => s.id === state.screen);
+  if (i < 0) return null;
+  const step = Math.min(4, (state.solved || 0) + 1);
+  if (state.screen === 'c4-carnet' || state.screen === 'c4-planche-10') return 'Chapitre terminé · Épilogue';
+  if (i === 0) return 'Prologue';
+  return 'Étape ' + step + ' · ' + STEP_TITLES4[step];
+}
+
+export function load4(storage) {
+  try {
+    const raw = storage && storage.getItem(STORAGE_KEY4);
+    if (!raw) return freshState4();
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1 || !FLOW4.some(d => d.id === s.screen)) return freshState4();
+    return Object.assign(freshState4(), s);
+  } catch (e) { return freshState4(); }
+}
+
+export function save4(storage, state) {
+  if (!storage) return false;
+  try { storage.setItem(STORAGE_KEY4, JSON.stringify(state)); return true; }
+  catch (e) { return false; }
+}
+
+export function reset4(storage) {
+  const s = Object.assign(freshState4(), { unlocked: true });
+  save4(storage, s);
   return s;
 }

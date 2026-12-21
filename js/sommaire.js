@@ -1,12 +1,12 @@
 // Sommaire du chapitre, ouvert depuis le carnet : relire une planche ou une énigme déjà atteinte.
 // Les écrans à venir restent grisés et sans titre. Relire ne fait pas reculer le point de reprise (voir app.js).
-import { FLOW, FLOW2, FLOW3, orderOf } from './state.js';
+import { FLOW, FLOW2, FLOW3, FLOW4, orderOf } from './state.js';
 
 const ENTRY = { comic: 1, puzzle: 1, save: 1 };
 
 function label(def) {
-  const t = def.title.replace(/^Chapitre [23] · /, '');
-  if (def.kind === 'save') return [ 'Sauvegarde', def.ch === 2 ? 'Fin de la journée' : def.ch === 3 ? 'Fin de la matinée' : 'Fin de l\'étape' ];
+  const t = def.title.replace(/^Chapitre [234] · /, '');
+  if (def.kind === 'save') return [ 'Sauvegarde', def.ch === 2 ? 'Fin de la journée' : def.ch === 3 || def.ch === 4 ? 'Fin de la matinée' : 'Fin de l\'étape' ];
   const [a, b = ''] = t.split(' — ');
   const name = a.replace(/^Étape/, 'Énigme');
   return [ name, b.charAt(0).toUpperCase() + b.slice(1) ];
@@ -21,10 +21,10 @@ function el(tag, style, text) {
 
 export function openSommaire(app, ch, opener) {
   const st = app.states[ch];
-  const flow = (ch === 3 ? FLOW3 : ch === 2 ? FLOW2 : FLOW).filter(d => ENTRY[d.kind]);
+  const flow = (ch === 4 ? FLOW4 : ch === 3 ? FLOW3 : ch === 2 ? FLOW2 : FLOW).filter(d => ENTRY[d.kind]);
   const far = st.startedAt ? orderOf(st.screen) : -1;
   const last = flow[flow.length - 1];
-  const finished = far > orderOf(last.id) || (far === orderOf(last.id) && (st.screen === 'carnet' || st.screen === 'c2-carnet' || st.screen === 'c3-carnet'));
+  const finished = far > orderOf(last.id) || (far === orderOf(last.id) && (st.screen === 'carnet' || st.screen === 'c2-carnet' || st.screen === 'c3-carnet' || st.screen === 'c4-carnet'));
 
   const veil = el('div', 'position: absolute; inset: 0; z-index: 50; background: rgba(10,6,2,0.6); display: flex; align-items: center; justify-content: center');
   const box = el('div', 'width: 640px; box-sizing: border-box; padding: 22px 28px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); color: #2A1A0E');
