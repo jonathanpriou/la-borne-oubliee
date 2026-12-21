@@ -20,7 +20,7 @@ function renderCarnet() {
 }
 const GLOSS = { dear: 'cher', diary: 'journal intime', today: 'aujourd\u2019hui', i: 'je', found: 'ai trouvé', an: 'une', old: 'vieux, vieille', stone: 'pierre', with: 'avec', roman: 'romain(s)', numbers: 'chiffres, nombres', the: 'le, la', is: 'est', north: 'nord', of: 'de', river: 'rivière', next: 'à côté (next to)', to: '(next to : à côté de)', bridge: 'pont', under: 'sous', a: 'un, une', big: 'grand', tree: 'arbre' };
 /* ---------------- Lieux, témoins, bêtes ---------------- */
-function hideHot(h) { return (h.id === 'plume0' && C.objets.plume) || (h.id === 'eclats' && C.objets.billet) || (h.act === 'paper' && S.paper) || (h.act === 'ombre' && S.ombre) || (h.act === 'stone' && S.frag1); }
+function hideHot(h) { return S.cine || (h.id === 'plume0' && C.objets.plume) || (h.id === 'eclats' && C.objets.billet) || (h.act === 'paper' && S.paper) || (h.act === 'stone' && S.frag1); }
 const BEASTS = [
   { n: 1, desc: 'Petite et ronde, rouge à points noirs, six pattes.', ans: 'coccinelle' },
   { n: 2, desc: 'Corps mou, pas de pattes, des tentacules sur la tête, pas de coquille.', ans: 'limace' },
@@ -77,7 +77,7 @@ const ROOMS = {
   fontaine: { img: 'img/X-FONTAINE.jpg', ratio: 1800 / 1012, amb: 'place', where: 'LA FONTAINE', focus: 40,
     narr: 'La place de la Fontaine, un peu avant midi.',
     hello: 'Une feuille a glissé près de la fontaine, d\u2019après le garçon. Cherchons.',
-    nav: () => [['\u2190 La place', 'place'], S.frag1 && !S.ombre ? ['L\u2019horlogerie \u2192', 'horlo'] : (S.frag1 ? ['Lire le fragment \u2192', 'LIRE'] : null)],
+    nav: () => [S.frag1 && !S.ombre ? null : ['\u2190 La place', 'place'], S.frag1 && S.ombre ? ['Lire le fragment \u2192', 'LIRE'] : null],
     hs: [
       { id: 'pierre', x: 26, y: 84, lab: 'Une pierre', act: 'stone' },
       { id: 'eau', x: 37, y: 38, lab: 'Le jet d\u2019eau', say: 'De l\u2019eau. Je ne me baigne pas en public.' },
@@ -89,7 +89,6 @@ const ROOMS = {
     hello: 'Psst\u2026 là-bas, au coin de la ruelle. Ne fais pas de bruit.',
     nav: () => [['\u2190 La fontaine', 'fontaine'], null],
     hs: [
-      { id: 'ombre', x: 73, y: 64, lab: '???', act: 'ombre' },
       { id: 'horloge', x: 43, y: 62, lab: 'La grande horloge', say: 'Midi moins dix. L\u2019heure de déjeuner approche. Je dis ça, je ne dis rien.' }
     ] },
   plan: { img: 'img/X-PLAN.jpg', ratio: 1056 / 858, amb: 'plan', where: 'LE PLAN DE MIREBOURG', focus: 50, mapLabels: true,
@@ -153,17 +152,36 @@ const ACTS = {
   tri() { if (S.tri) { say('Les témoignages sont triés. La fontaine nous attend !'); return; } if (C.pv.length < 6) { say(`Interroge d\u2019abord les trois témoins. Tu as ${C.pv.length} déposition${C.pv.length > 1 ? 's' : ''} sur 6.`); return; } openTri(); },
   fontaineLock() { if (!S.tri) { say('Pas encore. Trions d\u2019abord ce que les témoins ont dit. Touche-moi quand tu as les six dépositions.'); return; } FLOW.FONTAINE(); },
   stone() { openStone(); },
-  ombre(b) { S.ombre = true; fx('smoke'); stingOmbre(); const sc = $('#scene'); const fxd = document.createElement('div'); fxd.className = 'smoke big'; fxd.style.left = '73%'; fxd.style.top = '62%'; sc.appendChild(fxd); b.remove(); setTimeout(() => { $('#roomImg').src = 'img/X-HORLO-VIDE.jpg'; }, 450); setTimeout(() => fx('chime'), 900);
-    $('#roomWrap').classList.add('flash'); say('Elle… elle a disparu ! Une écharpe rouge. Comme a dit la joggeuse.'); note('Près de l’horlogerie, une silhouette en écharpe rouge nous observait. Elle a disparu dans la ruelle.');
-    ROOMS.fontaine.nav = () => [['← La place', 'place'], ['Lire le fragment →', 'LIRE']];
-    ROOMS.fontaine.hello = 'Envolée. Comme une plume. Bon… lisons ce fragment.';
-    setTimeout(() => { $('#roomWrap').classList.remove('flash'); goRoom('fontaine'); }, 1700); },
   paper(b) { S.paper = true; fx('pick'); b.remove(); $('#roomImg').src = 'img/X-SEUIL-VIDE.jpg'; gotFrag(3); note('Sur le seuil de la villa : le troisième fragment de la page.', true); say('Un morceau de page ! Le troisième. Plus qu\u2019un, et la page sera complète.'); setNav(); },
   plaque() { S.plaque = true; C.plaque = true; say('Gravé sur la plaque : « Nomme les gardiens du jardin. Leurs premières lettres ouvrent tout. »'); note('Sur le coffre : « Nomme les gardiens du jardin. Leurs premières lettres ouvrent tout. »'); },
   entrer() { if (!S.paper) { say('Attends ! Là, sur la mosaïque, un papier. Un enquêteur ne laisse rien derrière lui.'); return; } goRoom('atrium'); },
   lock() { openLock(); },
   hint() { hint(); }
 };
+/* L'Ombre apparaît, sans un clic : la place se tait, l'image glisse vers l'horlogerie et s'approche de la ruelle,
+   le tic-tac monte, tout se tait deux secondes, puis un coup de vent et la ruelle est vide. Retour à la fontaine. */
+function ombreScene() {
+  const ex = $('#explore'); let v = $('#cine'); if (!v) { v = document.createElement('div'); v.id = 'cine'; ex.appendChild(v); }
+  S.cine = true; v.className = 'on'; ex.classList.add('cine');
+  say('Psst\u2026 ne te retourne pas tout de suite. De l\u2019autre côté de la place, près de l\u2019horlogerie\u2026');
+  if (A.ctx) { ambience('ombreSil'); music('silence'); }
+  const T = (ms, f) => setTimeout(f, ms);
+  T(2600, () => { goRoom('horlo');
+    T(420, () => { const sc = $('#scene'), w = $('#roomWrap'); $('#narr').classList.remove('show');
+      w.scrollTo({ left: Math.max(0, sc.clientWidth * .73 - w.clientWidth / 2), behavior: 'smooth' });
+      if (A.ctx) { ambience('ombre'); music('silence'); bourdon(true); coeur(7); }
+      ex.classList.add('frisson-lieu'); sc.style.transformOrigin = '73% 56%'; }); });
+  T(5200, () => stingOmbre());
+  T(9200, () => { if (A.ctx) { ambience('ombreSil'); bourdon(false); } });
+  T(11400, () => { const sc = $('#scene'); S.ombre = true; fx('smoke');
+    const f = document.createElement('div'); f.className = 'smoke big'; f.style.left = '73%'; f.style.top = '60%'; sc.appendChild(f);
+    T(380, () => { $('#roomImg').src = 'img/X-HORLO-VIDE.jpg'; }); T(900, () => fx('chime'));
+    ex.classList.add('clair'); if (A.ctx) ambience('horlo');
+    say('Elle\u2026 elle a disparu ! Une écharpe rouge. Comme a dit la joggeuse.');
+    note('Près de l\u2019horlogerie, une silhouette en écharpe rouge nous observait. Elle a disparu dans la ruelle.'); });
+  T(15200, () => { v.className = ''; ex.classList.remove('frisson-lieu', 'clair'); $('#scene').style.transformOrigin = ''; S.cine = false; ex.classList.remove('cine');
+    ROOMS.fontaine.hello = 'Envolée. Comme une plume. Bon\u2026 lisons ce fragment.'; goRoom('fontaine'); });
+}
 function takeBillet() { fx('pick'); gotObj('billet', 'Le billet de L\u2019Ombre'); modal(`<h3>Le billet<button onclick="closeModal(); const hb = document.querySelector('.hs[aria-label=&quot;Sur le parquet&quot;]'); if (hb) hb.remove();" aria-label="Fermer">✕</button></h3><p class="billet big">${BILLET}</p><div class="arch"><img src="img/archi.jpg" alt=""><span>Signé L\u2019Ombre. Charmant. « Là où la ville est née »\u2026 ça commence bien.</span></div><div style="margin-top:12px"><button class="mbtn" onclick="closeModal(); const hb = document.querySelector('.hs[aria-label=&quot;Sur le parquet&quot;]'); if (hb) hb.remove();">Continuer à fouiller</button></div>`); note('Sous la vitrine, un billet signé L\u2019Ombre : les pages sont « parties là où la ville est née ».', true); }
 function takePlume() { fx('pick'); gotObj('plume', 'La plume noire', true); fx('croak'); say('Croâ ! Cette plume n\u2019est PAS la mienne. Je le jure sur mes ancêtres corbeaux.'); note('Près de la vitrine, une plume noire. Archibald dit qu\u2019elle n\u2019est pas à lui.', true); closeModal(); const hb = document.querySelector('.hs[aria-label="Une plume"]'); if (hb) hb.remove(); }
 
@@ -194,7 +212,7 @@ function openStone() {
   modal(`<h3>La pierre qui bouge<button onclick="closeModal()" aria-label="Fermer">✕</button></h3><div class="cu stonebox"><img id="stA" src="img/C-PIERRE.jpg" alt="Une pierre descellée au pied de la fontaine"><img id="stB" src="img/C-FRAG.jpg" alt="Un papier glissé sous la pierre" style="opacity:0"></div><p class="desc">Fais glisser la pierre pour regarder dessous.</p><input id="stSlide" type="range" min="0" max="100" value="0" aria-label="Faire glisser la pierre" class="slide">`);
   const sl = $('#stSlide'); let played = false;
   sl.oninput = () => { const v = +sl.value; $('#stB').style.opacity = Math.max(0, (v - 35) / 55); if (!played && v > 15) { played = true; fx('stoneSlide'); } if (v >= 92 && !S.frag1) { S.frag1 = true; sl.disabled = true; fx('pick'); gotFrag(1); note('Sous une pierre descellée de la fontaine : le premier fragment, écrit en anglais.', true);
-      setTimeout(() => { closeModal(); say('« Yraid raed »\u2026 c\u2019est du latin ? Ah non. De l\u2019anglais, lu à l\u2019envers. Hmm.'); setNav(); setTimeout(() => { if (!S.ombre && S.room === 'fontaine') say('Psst\u2026 ne te retourne pas tout de suite. De l\u2019autre côté de la place, près de l\u2019horlogerie\u2026'); }, 4200); }, 900); } };
+      setTimeout(() => { closeModal(); say('« Yraid raed »\u2026 c\u2019est du latin ? Ah non. De l\u2019anglais, lu à l\u2019envers. Hmm.'); setNav(); setTimeout(() => { if (!S.ombre) ombreScene(); }, 3800); }, 900); } };
 }
 
 /* le fragment en anglais puis le plan */
@@ -305,10 +323,18 @@ function b3hint() { const q = Math.min(B3.step, 3); if (!B3.hint[q]) { B3.hint[q
   if (q === 1) { B3.step = 2; B3.msg = 'XII = 10 + 1 + 1 = 12.'; } else if (q === 2) { B3.step = 3; B3.msg = '12 × 1,5 = 12 + 6 = 18 km.'; } else { B3.ruler = 58; B3.picked = 'Les Sources'; B3.solved = true; B3.msg = 'Voilà : XII = 12 ; 12 × 1,5 = 18 km ; 18 ÷ 3 = 6 cm. Le village des Sources.'; } renderBorne(); }
 function b3fb(n, t, ok) { B3.fbStep = n; B3.fb = t; B3.fbOk = !!ok; }
 // la règle se tire directement sur la carte
-function b3drag() { const r = $('#rgl'), w = $('.b3map'); if (!r || B3.solved) return; r.style.pointerEvents = 'auto'; r.style.cursor = 'grab'; r.style.touchAction = 'none';
-  r.onpointerdown = e => { const k = w.clientWidth ? parseFloat(($('.b3in').style.transform.match(/scale\(([\d.]+)/) || [0, 1])[1]) : 1, x0 = e.clientX, r0 = B3.ruler; r.setPointerCapture(e.pointerId); r.style.cursor = 'grabbing';
-    r.onpointermove = ev => { B3.ruler = Math.max(0, Math.min(150, Math.round(r0 + (ev.clientX - x0) / k))); b3rul(); const sl = $('#b3r'); if (sl) sl.value = B3.ruler; };
-    r.onpointerup = r.onpointercancel = () => { r.onpointermove = null; r.style.cursor = 'grab'; }; e.preventDefault(); }; }
+function b3drag() { const r = $('#rgl'); if (!r || B3.solved) return; r.style.pointerEvents = 'auto'; r.style.cursor = 'grab'; r.style.touchAction = 'none';
+  if (!r.querySelector('.b3grip')) { const g = document.createElement('span'); g.className = 'b3grip'; g.textContent = '\u21C6'; r.appendChild(g); }
+  /* on suit le doigt sur toute la fenêtre (pas seulement sur la règle) : sur certains téléphones, la capture se perd */
+  let x0 = null, r0 = 0, k = 1;
+  const start = x => { k = parseFloat(($('.b3in').style.transform.match(/scale\(([\d.]+)/) || [0, 1])[1]) || 1; x0 = x; r0 = B3.ruler; r.style.cursor = 'grabbing'; r.classList.add('drag'); };
+  const move = x => { if (x0 === null) return; B3.ruler = Math.max(0, Math.min(150, Math.round(r0 + (x - x0) / k))); b3rul(); const sl = $('#b3r'); if (sl) sl.value = B3.ruler; };
+  const end = () => { x0 = null; r.style.cursor = 'grab'; r.classList.remove('drag'); };
+  r.onpointerdown = e => { if (e.pointerType === 'touch') return; e.preventDefault(); start(e.clientX); };
+  window.onpointermove = e => { if (e.pointerType !== 'touch') move(e.clientX); }; window.onpointerup = window.onpointercancel = e => { if (e.pointerType !== 'touch') end(); };
+  r.ontouchstart = e => { e.preventDefault(); start(e.touches[0].clientX); };
+  r.addEventListener('touchmove', e => { e.preventDefault(); move(e.touches[0].clientX); }, { passive: false });
+  r.ontouchend = r.ontouchcancel = end; }
 function b3end() { delete $('#genBox').dataset.lock; closeModal(); note('La borne : MIREBVRGVM · M · P · XII. 12 milles, soit 18 km, jusqu\u2019au village des Sources.', true); const d = B3.done; B3.done = null; if (d) d(); }
 
 /* ---------------- Lien avec le jeu : même appareil, même stockage local, rien n'est envoyé ---------------- */

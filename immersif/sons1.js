@@ -15,6 +15,9 @@ Object.assign(SCENES, {
   horlo: SC('shop', 'wood', [['clocks', 1], ['room', .07]],
     [['pendule', 9000, 3000], ['cuckoo', 26000, 11000], ['tinker', 12000, 5000]],
     [['fountain_', 0], ['pigeon', 12000, 4000], ['passerby', 15000, 6000]]),
+  // L'Ombre apparaît : la place se tait, le vent se lève, les horloges ; puis presque plus rien
+  ombre: SC('street', 'paving', [['wind', .2], ['clocks', 1]], [['gust', 5000, 1500]]),
+  ombreSil: SC('street', 'paving', [['wind', .03]], []),
   // cabinet du plan : petite pièce, papier, horloge
   plan: SC('study', 'wood', [['room', .1], ['clock', 1]],
     [['rustle', 7000, 1500], ['parquet', 15000, 6000]],
@@ -37,7 +40,7 @@ Object.assign(SCENES, {
     [['bee', 6000, 1500], ['blackbird', 9000, 4000], ['sparrow', 5000], ['dove', 16000], ['lyre', 60000, 25000]])
 });
 
-const MUSIC_OF = { night: 'mystere', museum: 'jour', place: 'enquete', horlo: 'enquete', plan: 'enquete', today: 'enquete', roman: 'romain', seuil: 'romain', atrium: 'romain', jardin: 'romain' };
+const MUSIC_OF = { night: 'mystere', museum: 'jour', place: 'enquete', horlo: 'enquete', ombre: 'silence', ombreSil: 'silence', plan: 'enquete', today: 'enquete', roman: 'romain', seuil: 'romain', atrium: 'romain', jardin: 'romain' };
 
 var SND_LIST = ['amb_place', 'amb_route', 'amb_villa', 'amb_nuit', 'amb_musee', 'amb_horlo', 'amb_campagne', 'amb_atrium', 'amb_jardin',
   'foule_ville', 'foule_romaine', 'mus_mystere', 'mus_jour', 'mus_enquete', 'mus_romain', 'mus_final', 'sting_ombre'];
@@ -47,6 +50,8 @@ var REAL = {
   museum: { bed: ['amb_musee', .22], keep: ['parquet'], outside: true },
   place:  { bed: ['amb_place', .4], crowd: ['foule_ville', .32], keep: ['pigeon', 'flap', 'shopbell', 'bell', 'car'] },
   horlo:  { bed: ['amb_horlo', .45], keep: ['pendule', 'cuckoo'], outside: true },
+  ombre:  { bed: ['amb_horlo', .3], keep: ['gust'] },
+  ombreSil: { bed: ['amb_horlo', .02], keep: [] },
   plan:   { bed: ['amb_musee', .16], keep: ['rustle', 'parquet'], outside: true },
   today:  { bed: ['amb_campagne', .45], keep: ['car', 'tractor', 'bell'] },
   roman:  { bed: ['amb_route', .45], crowd: ['foule_romaine', .14], keep: ['ox', 'dog', 'hooves'] },
