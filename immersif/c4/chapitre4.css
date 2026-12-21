@@ -1,0 +1,110 @@
+/* Chapitre 4 immersif : styles des énigmes, de la nuit et de la semaine qui passe. */
+
+/* ===== la nuit de la pierre : le froid, le silence ===== */
+.frame.froid .bg { filter: grayscale(.85) contrast(1.15) brightness(.85); animation: none; transition: filter 2s; }
+.frame.froid::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at 50% 55%, transparent 30%, rgba(0,0,0,.75) 100%); opacity: 0; animation: vign4 2.4s .6s ease-in forwards; }
+@keyframes vign4 { to { opacity: 1; } }
+
+/* ===== une semaine passe ===== */
+.jours { text-align: center; }
+.jours .defile { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 4px; font-size: 26px; color: #8E5A1E; }
+.jours .defile i { font-style: normal; opacity: 0; animation: jour .5s ease-out forwards; }
+.jours .defile i:nth-child(even) { color: #22385A; }
+@keyframes jour { from { opacity: 0; transform: translateY(8px) scale(.6); } to { opacity: 1; transform: none; } }
+
+/* ===== énigme 1 : la paroi de la fouille ===== */
+.paroi { position: relative; margin: 4px 0 8px; border: 2px solid #2A1A0E; background: #3A2A1A; line-height: 0; }
+.paroi > img { display: block; width: 100%; height: auto; }
+.paroi canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; z-index: 3; }
+.couche { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 6px; padding: 0 2%; box-sizing: border-box; }
+.couche.hov { background: rgba(240,185,90,.22); box-shadow: inset 0 0 0 2px #F0B95A; }
+.obj { width: clamp(38px, 9vw, 64px); aspect-ratio: 4 / 3; flex-shrink: 0; background: #F3EAD4 center / cover no-repeat; border: 2px solid #05080F; box-shadow: 0 3px 6px rgba(0,0,0,.5); cursor: grab; touch-action: none; }
+.obj.sel { border-color: #F0B95A; box-shadow: 0 0 0 3px #F0B95A; }
+.obj.terrier { position: absolute; left: 64%; }
+.tagter { position: absolute; left: calc(64% + clamp(44px, 10vw, 72px)); top: 91%; transform: translateY(-50%); z-index: 2; padding: 2px 8px; background: rgba(246,238,218,.93); border: 1px solid #5A3A1C; color: #2A1A0E; font-family: 'Kalam', 'IM Fell English', cursive; font-size: 13px; line-height: 1.3; white-space: nowrap; pointer-events: none; }
+.paroi.done > img { animation: chaud4 2.4s ease-out; }
+@keyframes chaud4 { 0% { filter: brightness(1.4) sepia(.5); } 100% { filter: none; } }
+.bache { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 58px; padding: 6px 10px; background: #2F5C8C; border: 2px solid #12304E; border-radius: 4px; }
+.bache > span { font-family: 'IM Fell English', serif; font-style: italic; color: #E8EEF6; margin-right: 4px; }
+.bache em { font-family: 'IM Fell English', serif; color: #C9D6E6; font-size: 14px; }
+.bache.hov { box-shadow: 0 0 0 3px #F0B95A; }
+
+/* ===== énigme 2 : le bâton, les mains, la réserve et les six maisons ===== */
+.baton { display: flex; align-items: center; height: 64px; margin: 10px 0 4px; padding: 0 10px; background: linear-gradient(#C99A62, #A9773F); border: 2px solid #4A2E14; border-radius: 32px; touch-action: none; cursor: pointer; overflow: hidden; }
+.baton i { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+.baton i::after { content: ''; width: 3px; height: 34%; background: #2A1A0E; border-radius: 1px; }
+.baton i.g::after { width: 5px; height: 72%; }
+.baton i.on::after { background: #B02A1E; box-shadow: 0 0 4px rgba(176,42,30,.6); }
+.mains { min-height: 34px; margin: 2px 4px 8px; font-size: 26px; letter-spacing: 2px; }
+.mains span { font-family: 'IM Fell English', serif; color: #B02A1E; font-weight: 700; letter-spacing: 3px; }
+.mains em { font-family: 'IM Fell English', serif; font-size: 15px; color: #6A5A40; letter-spacing: 0; }
+.nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: 'IM Fell English', serif; font-size: 17px; }
+.nombre b { min-width: 56px; padding: 4px 8px; text-align: center; font-family: 'Special Elite', monospace; font-size: 26px; background: #FBF4E2; border: 1px solid #5A3A1C; }
+.nombre .mbtn { min-width: 48px; padding: 0 10px; }
+.reserve { display: flex; flex-wrap: wrap; gap: 4px; min-height: 30px; padding: 8px; background: #3B2A1C; border: 2px solid #2A1A0E; }
+.reserve i, .pile i { display: block; width: 18px; height: 14px; border-radius: 3px 3px 8px 8px; background: repeating-linear-gradient(90deg, #C9A45A 0 3px, #9C7A3E 3px 5px); border: 1px solid #2A1A0E; }
+.maisons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 4px; }
+.mais { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mais svg { width: 100%; max-width: 64px; height: auto; }
+.mais span { font-family: 'IM Fell English', serif; font-size: 12px; color: #5A4428; }
+.pile { display: flex; flex-direction: column-reverse; gap: 2px; min-height: 96px; justify-content: flex-start; }
+.pile i { animation: tombe .45s ease-out; }
+@keyframes tombe { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.lunes { margin: 6px 4px; font-family: 'IM Fell English', serif; font-size: 18px; color: #22385A; }
+.lunes em { font-size: 15px; color: #6A5A40; }
+
+/* ===== énigme 3 : deux coupelles côte à côte ===== */
+.duel { display: flex; justify-content: center; gap: 18px; margin: 6px 0 10px; padding: 10px; background: linear-gradient(#D9C29A, #B8996A); border: 2px solid #2A1A0E; }
+.tasse { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 42%; max-width: 220px; }
+.tasse b { font-family: 'Libre Baskerville', serif; font-size: 20px; padding: 0 8px; background: #F6EEDA; border: 1px solid #2A1A0E; }
+.tasse svg { width: 100%; height: auto; overflow: visible; }
+.tasse span { font-family: 'Kalam', 'IM Fell English', cursive; font-size: 16px; color: #8E2A21; text-align: center; }
+.tasse .pot { width: 100%; padding: 0; background: none; border: 0; cursor: pointer; animation: pulse4 1.6s ease-in-out infinite; }
+@keyframes pulse4 { 50% { transform: translateY(-4px); } }
+.lignes { display: flex; flex-direction: column; gap: 6px; }
+.ligne { display: grid; grid-template-columns: 74px 1fr 1fr; gap: 6px; align-items: center; min-height: 44px; padding: 4px 6px; background: #FBF4E2; color: #2A1A0E; border: 1.5px solid #5A3A1C; font-family: 'Kalam', 'IM Fell English', cursive; font-size: 16px; line-height: 1.15; text-align: center; cursor: pointer; }
+.ligne i { font-style: normal; text-align: right; color: #5A4428; }
+.ligne.faux { background: #F1D3C8; border-color: #8E2A21; }
+.appris { margin-top: 10px; padding: 8px 12px; background: #F6EEDA; border: 1px solid #5A3A1C; font-family: 'Kalam', 'IM Fell English', cursive; font-size: 15px; line-height: 1.3; }
+.appris b { font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 18px; }
+.appris ul { margin: 4px 0 0; padding-left: 18px; }
+.appris p { margin: 4px 0 0; color: #6A5A40; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ===== énigme 4 : la planche et l'horizon ===== */
+.planche { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 6px; background: linear-gradient(#8C5E34, #6E4524); border: 2px solid #3A2410; border-radius: 5px; }
+.tuile { position: relative; padding: 14px 2px 2px; min-height: 52px; background: #D9B886; border: 2px solid #3A2410; cursor: pointer; }
+.tuile i { position: absolute; left: 4px; top: 1px; font-style: normal; font-family: 'Kalam', cursive; font-size: 13px; color: #2A1A0E; }
+.tuile svg { display: block; width: 100%; height: auto; }
+.tuile.cur { border-color: #F0B95A; box-shadow: 0 0 0 2px #F0B95A; }
+.tuile.cache { background: #9C7A50; }
+.tuile.sel { background: #F3D9A0; border-color: #F0B95A; }
+.tuile em { position: absolute; left: 50%; bottom: -20px; transform: translateX(-50%); z-index: 2; padding: 0 5px; background: rgba(246,238,218,.95); border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-style: normal; font-size: 12px; color: #2A1A0E; white-space: nowrap; }
+.horizon { position: relative; margin: 26px 0 6px; border: 2px solid #2A1A0E; line-height: 0; touch-action: none; overflow: hidden; }
+.horizon > img { display: block; width: 100%; height: auto; }
+.horizon .hligne { position: absolute; left: 0; right: 0; top: 48.6%; border-top: 2px dashed #8E2A21; pointer-events: none; }
+.horizon .rep { position: absolute; top: 48.6%; width: 3px; height: 18px; margin: -9px 0 0 -1.5px; background: #8E2A21; pointer-events: none; }
+.horizon .nord, .horizon .sud, .horizon .est { position: absolute; top: 56%; font-family: 'Kalam', cursive; font-size: 14px; line-height: 1.2; color: #3A2412; pointer-events: none; }
+.horizon .nord { left: 8px; } .horizon .sud { right: 8px; } .horizon .est { left: 50%; transform: translateX(-50%); top: 59%; }
+.horizon .trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.soleil { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border-radius: 50%; background: #F0B95A; border: 2px solid #2A1A0E; box-shadow: 0 2px 4px rgba(0,0,0,.45); font-family: 'Kalam', cursive; font-size: 15px; line-height: 26px; color: #2A1A0E; text-align: center; cursor: pointer; z-index: 2; }
+.soleil.tour { border-color: #8E2A21; box-shadow: 0 0 0 3px #8E2A21; }
+.soleil.cur { width: 40px; height: 40px; margin: -20px 0 0 -20px; line-height: 36px; font-size: 18px; background: radial-gradient(#FFE08A, #F0B95A); box-shadow: 0 0 14px #F0B95A; cursor: grab; z-index: 3; }
+.regle { margin: 4px 0; padding: 6px 10px; background: #EFE2C2; border: 1px solid #5A3A1C; font-family: 'Kalam', 'IM Fell English', cursive; font-size: 15px; line-height: 1.3; color: #2A1A0E; }
+
+/* ===== la corde ===== */
+.dresse { position: relative; border: 2px solid #2A1A0E; line-height: 0; }
+.dresse svg { display: block; width: 100%; height: auto; }
+.poignee { position: absolute; right: 4%; bottom: 8%; width: 54px; height: 54px; border-radius: 50%; background: #7A5A2E; border: 2px solid #2A1A0E; color: #F6EEDA; font-size: 26px; line-height: 50px; text-align: center; cursor: grab; touch-action: none; box-shadow: 0 0 0 4px rgba(240,185,90,.6); animation: pulse4 1.4s ease-in-out infinite; }
+
+/* ===== la page recollée ===== */
+.recolle { display: flex; justify-content: center; gap: 0; margin: 4px 0 10px; }
+.recolle i { width: 64px; opacity: 0; animation: recol .7s ease-out forwards; }
+.recolle i:nth-child(1) { --dx: -60px; } .recolle i:nth-child(2) { --dx: -20px; } .recolle i:nth-child(3) { --dx: 20px; } .recolle i:nth-child(4) { --dx: 60px; }
+@keyframes recol { from { opacity: 0; transform: translateX(var(--dx)) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+/* ===== la gravure fraîche sur la Pierre levée (dessinée par le jeu) ===== */
+.gravure { position: absolute; width: 6.5%; transform: translate(-50%, -50%); pointer-events: none; z-index: 1; }
+.gravure path { fill: none; stroke: rgba(250,246,236,.85); stroke-width: 2.4; stroke-linecap: round; }
+.gravure.brille path { stroke: #FFE08A; filter: drop-shadow(0 0 4px #F0B95A) drop-shadow(0 0 10px #F0B95A); animation: brille 1.8s ease-in-out infinite; }
+@keyframes brille { 50% { opacity: .55; } }
