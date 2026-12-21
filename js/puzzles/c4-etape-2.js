@@ -29,9 +29,11 @@ class Component extends DCLogic {
     });
     const groups = [0, 1, 2, 3, 4, 5, 6].filter(g => s.marks.slice(g * 5, g * 5 + 5).every(Boolean)).length;
     const extra = count - groups * 5;
-    const counted = !count ? 'Aucune encoche comptée'
-      : groups ? groups + (groups > 1 ? ' groupes' : ' groupe') + ' de 5' + (extra ? ' + ' + extra : '') + ' = ' + count + ' comptées'
-      : count + (count > 1 ? ' comptées' : ' comptée');
+    const g = n => n + (n > 1 ? ' groupes de 5' : ' groupe de 5');
+    const e = n => n + (n > 1 ? ' encoches seules' : ' encoche seule');
+    const counted = !count ? 'Rien de marqué pour l\'instant'
+      : groups && extra ? 'Marqué : ' + g(groups) + ' et ' + e(extra)
+      : groups ? 'Marqué : ' + g(groups) : 'Marqué : ' + e(extra);
     let archi = s.q1Done
       ? 'Six maisons, un panier chacune à chaque lune. Combien de lunes la réserve tient-elle ?'
       : 'Les entailles longues, c\'est pour compter plus vite. Cinq par cinq, comme les doigts de la main !';
