@@ -6,7 +6,7 @@ const PW = Object.fromEntries(Object.entries(PASSWORDS).map(([k, v]) => [v.solve
 
 // Indices : [étape qui les révèle, texte]. Les trois premiers viennent des dépositions de l'étape 1.
 const CLUES = [
-  [1, 'À 6 h, quelqu\'un sort par la porte nord du musée.'],
+  [1, 'À 3 h 30, quelqu\'un sort par la porte nord du musée.'],
   [1, 'Il ou elle porte une écharpe rouge.'],
   [1, 'Une feuille lui glisse des mains, près de la fontaine.', '→ trouvée !'],
   [2, 'Sous le grand arbre, au nord de la rivière, près du vieux pont : une borne romaine.'],

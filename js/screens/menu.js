@@ -47,6 +47,7 @@ export function init(root, app) {
     const s = st3(), l = resumeLabel3(s);
     if (!s.unlocked) return;
     $('#ch3-locked').hidden = true; ch3Btn.hidden = false;
+    const imm3 = $('#btn-ch3-imm'); if (imm3) { imm3.hidden = false; imm3.style.display = 'flex'; }
     $('#ch3-row').style.color = '#2A1A0E';
     $('#ch3-status').style.color = '#8E2A21';
     $('#ch3-status').textContent = !l ? 'à commencer' : l.startsWith('Chapitre terminé') ? 'résolu ✓' : 'en cours · ' + l.split(' · ')[0];
