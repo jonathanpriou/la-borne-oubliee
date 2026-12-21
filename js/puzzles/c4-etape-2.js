@@ -3,7 +3,7 @@ import { DCLogic } from '../dc-lite.js';
 
 const N = 38;
 const HINTS = [
-  'Les entailles longues regroupent les encoches cinq par cinq.',
+  'Les entailles longues regroupent les encoches cinq par cinq : touche-les, chacune compte cinq paniers.',
   'Chaque lune, il faut un panier par maison : six paniers.',
   'Cherche combien de fois 6 tient dans 38.'
 ];
@@ -20,13 +20,18 @@ class Component extends DCLogic {
     const notches = s.marks.map((m, i) => {
       const long = i % 5 === 4;
       return {
-        w: long ? 4 : 3, h: long ? 38 : 22,
+        w: long ? 5 : 3, h: long ? 44 : 26,
         color: m ? '#B02A1E' : '#2A1A0E',
         pressed: m ? 'true' : 'false',
-        label: 'Encoche ' + (long ? 'longue' : 'courte') + (m ? ', déjà comptée' : ''),
-        click: () => { if (!s.solved) { const v = s.marks.slice(); v[i] = !v[i]; this.setState({ marks: v, msg: null }); } }
+        label: long ? 'Grande entaille : compter tout son groupe de cinq' + (m ? ' (déjà compté)' : '') : 'Petite entaille' + (m ? ', déjà comptée' : ''),
+        click: () => this.tap(i)
       };
     });
+    const groups = [0, 1, 2, 3, 4, 5, 6].filter(g => s.marks.slice(g * 5, g * 5 + 5).every(Boolean)).length;
+    const extra = count - groups * 5;
+    const counted = !count ? 'Aucune encoche comptée'
+      : groups ? groups + (groups > 1 ? ' groupes' : ' groupe') + ' de 5' + (extra ? ' + ' + extra : '') + ' = ' + count + ' comptées'
+      : count + (count > 1 ? ' comptées' : ' comptée');
     let archi = s.q1Done
       ? 'Six maisons, un panier chacune à chaque lune. Combien de lunes la réserve tient-elle ?'
       : 'Les entailles longues, c\'est pour compter plus vite. Cinq par cinq, comme les doigts de la main !';
@@ -34,7 +39,7 @@ class Component extends DCLogic {
     if (s.solved) archi = s.revealed ? '38 paniers, 6 lunes, et il en reste 2. Assez pour attendre la moisson !' : 'Six lunes, et deux paniers de reste. Le village mangera jusqu\'à la moisson !';
     return {
       archi, notches,
-      counted: count ? count + (count > 1 ? ' comptées' : ' comptée') : 'Aucune encoche comptée',
+      counted,
       baskets: s.baskets, moons: s.moons, rest: s.rest,
       q1Done: s.q1Done, q2Off: !s.q1Done || s.solved, q2Opacity: s.q1Done ? '1' : '0.45',
       setBaskets: e => this.setState({ baskets: e.target.value, msg: null }),
@@ -46,6 +51,16 @@ class Component extends DCLogic {
       hintClick: () => this.hintClick(),
       check: () => this.check()
     };
+  }
+  tap(i) {
+    const s = this.state;
+    if (s.solved) return;
+    const v = s.marks.slice();
+    if (i % 5 === 4) {
+      const all = v.slice(i - 4, i + 1).every(Boolean);
+      for (let k = i - 4; k <= i; k++) v[k] = !all;
+    } else v[i] = !v[i];
+    this.setState({ marks: v, msg: null });
   }
   check() {
     const s = this.state;
