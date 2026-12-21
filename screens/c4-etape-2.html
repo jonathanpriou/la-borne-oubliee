@@ -56,7 +56,11 @@
 </section>
 <sc-if value="{{notSolved}}">
 <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; border-top: 1px solid #3A3222; padding-top: 10px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<style>@keyframes nudgeA { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } } @keyframes nudgeB { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }</style>
+<sc-if value="{{alertOn}}"><p role="alert" style="align-self: flex-start; margin: 0; padding: 5px 12px; background: {{alertBg}}; color: #F6EEDA; border: 1px solid #05080F; outline: 1px solid {{alertLine}}; font-family: 'Kalam', cursive; font-size: 17px; line-height: 1.2; animation: {{alertAnim}} 0.45s ease-out">{{alertTxt}}</p></sc-if>
 <p style="margin: 0; font-size: 15px; color: #D8CCAE">Touche les encoches pour les marquer, puis réponds aux deux questions.</p>
+</div>
 <button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
 </div>
 </sc-if>
