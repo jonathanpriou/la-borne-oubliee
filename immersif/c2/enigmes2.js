@@ -105,6 +105,11 @@ function formeHtml(mode) {
 function printedHtml() {
   return `<div class="epreuve e2p">${FORME.map((l, r) => [...l].map((ch, i) => { const k = r + '-' + i; if (!HOLES[k]) return ch; const f = E2.fill[k]; return f === HOLES[k] ? ch : `<span class="coq">${f || '\u00A0'}</span>`; }).join('')).join(' ')}</div>`;
 }
+/* la feuille imprimée : elle sort de la presse et s'affiche en grand, encre un peu inégale des plombs */
+function tirageHtml() {
+  let n = 0; const enc = c => c === ' ' ? ' ' : `<i style="opacity:${(0.78 + ((n++ * 37) % 23) / 100).toFixed(2)};--dy:${(((n * 53) % 5) - 2) * 0.35}px">${c}</i>`;
+  return `<div class="tirage" role="img" aria-label="La feuille imprimée : ${FORME.join(' ')}"><div class="tir-in">${FORME.map(l => `<p>${[...l].map(enc).join('')}</p>`).join('')}<span class="tir-filet"></span></div></div>`;
+}
 function renderPlomb() {
   const s = E2; let h = '<h3>Le billet de plomb</h3>', ar = '';
   if (s.st === 'essai') {
@@ -121,13 +126,13 @@ function renderPlomb() {
     ar = n ? 'Touche un plomb posé pour le remettre dans la casse. Et mon miroir, prends-en soin : sept ans de malheur.' : 'Mon miroir de poche. Pose-le sur un plomb : il te montre la lettre à l\u2019endroit.';
   } else {
     const cells = Object.keys(s.cov).length, tot = document.querySelectorAll ? FORME.join('').replace(/ /g, '').length : 1;
-    const desc = !s.inked ? 'Frotte la balle d\u2019encre sur toute la forme : chaque plomb doit être noirci.' : !s.sheet ? 'La forme est encrée. Pose une feuille dessus.' : !s.pulled ? 'Tire le barreau de la presse vers toi, d\u2019un coup franc !' : '';
+    const desc = s.pulled && s.ok ? 'Garnier soulève la feuille de la presse. L\u2019encre est encore fraîche.' : !s.inked ? 'Frotte la balle d\u2019encre sur toute la forme : chaque plomb doit être noirci.' : !s.sheet ? 'La forme est encrée. Pose une feuille dessus.' : !s.pulled ? 'Tire le barreau de la presse vers toi, d\u2019un coup franc !' : '';
     h += desc ? `<p class="desc">${desc}</p>` : '';
-    h += `<div class="presse2${s.pulled ? ' done' : ''}" id="presse2">${formeHtml('print')}${s.sheet && !s.pulled ? '<div class="feuille"></div>' : ''}${!s.inked ? '<div id="balle" class="balle" aria-label="La balle d\u2019encre"></div>' : ''}
+    h += `<div class="presse2${s.pulled ? ' done' : ''}${s.pulled && s.ok ? ' fini' : ''}" id="presse2">${formeHtml('print')}${s.sheet && !s.pulled ? '<div class="feuille"></div>' : ''}${!s.inked ? '<div id="balle" class="balle" aria-label="La balle d\u2019encre"></div>' : ''}
       <svg id="levier" class="levier${s.inked && s.sheet && !s.pulled ? ' on' : ''}" viewBox="0 0 60 150"><rect x="24" y="100" width="12" height="48" fill="#3B2A1C"/><g id="barreau" style="transform-origin:30px 104px"><rect x="26" y="14" width="8" height="92" rx="3" fill="#5A3A1C"/><circle cx="30" cy="14" r="11" fill="#2A1A0E"/></g></svg></div>`;
     if (!s.inked) h += `<p class="lbl" style="text-align:center">${Math.round(100 * cells / tot)} % encré</p>`;
     if (s.inked && !s.sheet) h += `<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.sheet=true;fx('scrape');renderPlomb()">Poser la feuille</button></div>`;
-    if (s.pulled) { h += printedHtml() + fb(s.fb);
+    if (s.pulled) { h += (s.ok ? tirageHtml() : printedHtml()) + fb(s.fb);
       h += s.ok ? `<p class="q2">Rose, à voix haute</p><p class="bub">« Ce qui doit flotter demain… dort déjà loin d\u2019ici. »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Ce qui doit flotter demain\u2026 \u2192</button></div>`
         : `<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.st='forme';E2.pulled=false;E2.sheet=false;E2.fb=null;renderPlomb()">Corriger la forme</button></div>`; }
     ar = s.pulled ? (s.ok ? 'Ce qui doit flotter demain\u2026 La bannière !' : 'Des coquilles ! C\u2019est le nom des fautes, chez les imprimeurs. Rien à voir avec les escargots.') : 'La balle d\u2019encre est en cuir, bourrée de laine. Garnier dit que ça sent bon. Garnier a des goûts bizarres.';
@@ -234,7 +239,7 @@ function drawFrise(ids, o = {}) {
   return g + '</g></svg>';
 }
 function friseSvg() { return drawFrise(PV2.map(c => c.id), { zone: true }); }
-function openTem() { Object.assign(E3, { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0 }); C.pv = []; renderTem(); $('#genBox').dataset.lock = 1; }
+function openTem() { Object.assign(E3, { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0, q: null }); C.pv = []; renderTem(); $('#genBox').dataset.lock = 1; }
 function renderTem() {
   const s = E3, c = PV2[s.i]; let h = '<h3>Les témoins</h3>';
   if (s.phase === 1) {
@@ -243,15 +248,20 @@ function renderTem() {
     h += `<p class="lbl">Témoin ${s.i + 1} sur ${PV2.length}</p><div class="wit"><img src="img/${c.img}" alt=""><div id="dep" class="dep"><small>${c.who}</small>« ${c.text} »</div></div>`;
     h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn" onclick="e3hint()">${s.hint < 2 ? 'Un indice' : 'Place-le pour moi'}</button></div>`;
     h += arch(s.i === 0 ? 'Toute la ville accuse Baptiste. Un bon enquêteur, lui, trie : ce qu\u2019on a VU, et ce qu\u2019on PENSE.' : s.rum.length && s.rum[s.rum.length - 1] === PV2[s.i - 1].id ? 'Une rumeur de plus. Ça fait du bruit, mais ça ne prouve rien.' : 'Un fait de plus sur la frise. Elle se remplit.');
+  } else if (s.phase === 2 && s.q !== 'non') {
+    /* d'abord la question, avec une vraie réponse ; ensuite seulement, on cherche sur la frise */
+    h += `<p class="desc">Tous les faits sont en place. La zone rouge : le moment où la bannière a pu disparaître.</p>${drawFrise(s.placed, { zone: true })}`;
+    h += `<div class="b3q on"><label>Toute la ville accuse Baptiste. D\u2019après la frise, a-t-il pu prendre la bannière ?</label><span><button class="mbtn" onclick="e3q('oui')">Oui, il a pu</button><button class="mbtn" onclick="e3q('non')">Non, impossible</button></span></div>`;
+    h += fb(s.fb) + arch('Les faits, rien que les faits. Alors, Baptiste a-t-il pu faire le coup ?');
   } else if (s.phase === 2) {
-    h += `<p class="desc">Tous les faits sont en place. La zone rouge : le moment où la bannière a pu disparaître. <b>Touche, sur la frise, le point ou la bande qui cloche.</b></p>${drawFrise(s.placed, { zone: true, hits: true })}`;
-    h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn" onclick="e3hint()">${s.hint < 2 ? 'Un indice' : 'Montre-moi'}</button></div>` + arch('Les faits, rien que les faits. Alors, Baptiste a-t-il pu faire le coup ?');
+    h += `<p class="desc">Baptiste n\u2019a jamais été seul. <b>Alors qui ? Touche, sur la frise, le point ou la bande qui cloche.</b></p>${drawFrise(s.placed, { zone: true, hits: true })}`;
+    h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn" onclick="e3hint()">${s.hint < 2 ? 'Un indice' : 'Montre-moi'}</button></div>` + arch('Si ce n\u2019est pas Baptiste\u2026 quelqu\u2019un d\u2019autre a été vu pendant la zone rouge. Cherche bien.');
   } else {
     h += drawFrise(s.placed, { zone: true }) + fb(s.fb) + '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3end()">Au relais du coche \u2192</button></div>' + arch('Innocent jusqu\u2019à preuve du contraire. C\u2019est écrit dans la Déclaration, en plus.');
   }
   modal(h, 'wide');
   if (s.phase === 1) grab($('#dep'), e3drop);
-  if (s.phase === 2) { const svg = $('.frise'); svg.style.cursor = 'pointer';
+  if (s.phase === 2 && s.q === 'non') { const svg = $('.frise'); svg.style.cursor = 'pointer';
     /* on touche près d'un point ou d'une bande : le plus proche sur la ligne touchée (les noms de ligne comptent aussi) */
     svg.onpointerup = e => { const p = svgPt(svg, e.clientX, e.clientY), li = Math.round((p.y - 48) / 38);
       if (li < 0 || li > 2 || Math.abs(p.y - LY(li)) > 22) { s.fb = { t: 'Touche un point ou une bande de la frise : sur la ligne du coffre, de Baptiste ou de Mme Lambert.' }; return keepScroll(renderTem); }
@@ -274,12 +284,16 @@ function e3drop(t, x, y) { const s = E3, c = PV2[s.i]; if (s.phase !== 1) return
   else if (tm < c.t0 - .25 || tm > c.t1 + .25) { s.fb = { t: `Bonne ligne, mais pas à la bonne heure : ${c.whoL} a dit « ${c.when} ».` }; fx('deny'); }
   else return e3ok(c, 'frise');
   keepScroll(renderTem); }
+function e3q(r) { const s = E3;
+  if (r === 'non') { s.q = 'non'; s.fb = { t: 'Exact : de 15 h à 17 h, il est à l\u2019écurie avec le palefrenier, puis jusqu\u2019à 18 h avec Garnier. Jamais seul, jamais à la mairie.', ok: true }; fx('shimmer'); }
+  else { s.fb = { t: 'Regarde la ligne de Baptiste : à l\u2019écurie, puis avec Garnier. Y a-t-il un seul moment, dans la zone rouge, où il est seul ou à la mairie ?' }; fx('deny'); }
+  keepScroll(renderTem); }
 function e3tap(id) { const s = E3;
   if (id === 're') { s.phase = 3; s.fb = { t: 'Baptiste est innocent : de 15 h à 18 h, il n\u2019est jamais seul, et jamais à la mairie. Mme Lambert, elle, sort de la mairie avec un long paquet à 15 h 45, en pleine zone rouge.', ok: true }; fx('unlock'); }
   else { s.fb = { t: { pa: 'Baptiste ? À l\u2019écurie, au bout de la ville, avec le palefrenier. Il n\u2019a pas pu être à la mairie.', ro: 'Baptiste, encore : avec Garnier, sous les yeux de Rose. Jamais seul.', gr: 'Ça, c\u2019est normal : la bannière est dans le coffre à 15 h 30. Mais qui l\u2019a emportée ensuite ?', ma: 'Le coffre vide à 18 h : on le savait. Qui a été vu, entre-temps, avec quelque chose de long ?' }[id] }; fx('deny'); }
   keepScroll(renderTem); }
 function e3hint() { const s = E3, c = PV2[s.i];
-  if (s.phase === 2) { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Regarde la ligne de Baptiste : y a-t-il un trou, pendant la zone rouge ?', 'Une seule personne a été vue avec un long paquet, pendant la zone rouge.'][s.hint], ok: true }; s.hint++; return keepScroll(renderTem); } return e3tap('re'); }
+  if (s.phase === 2) { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Cherche, dans la zone rouge, quelqu\u2019un qui sort de la mairie.', 'Une seule personne a été vue avec un long paquet, pendant la zone rouge.'][s.hint], ok: true }; s.hint++; return keepScroll(renderTem); } return e3tap('re'); }
   if (s.hint < 2) { s.fb = { t: 'Indice : ' + (c.ans === 'opi' ? [`${c.who} a-t-${'il'} VU quelque chose ? Ou dit-${'il'} ce qu\u2019${'il'} pense ?`, 'C\u2019est une opinion : elle va dans la rumeur.'] : ['Ce que dit ' + c.whoL + ', on peut le vérifier : c\u2019est un fait. Cherche sa ligne, puis son heure.', `${c.who} parle ${c.about} : ligne « ${c.lane} », ${c.when}.`])[s.hint], ok: true }; s.hint++; return keepScroll(renderTem); }
   e3ok(c, c.ans === 'opi' ? 'rum' : 'frise'); }
 function e3end() { S.e3 = true; C.frise = true; note('Baptiste est innocent. Mme Lambert avait le long paquet.', true); bump('La frise est dans ton carnet'); delete $('#genBox').dataset.lock; closeModal(); FLOW.RELAIS(); }

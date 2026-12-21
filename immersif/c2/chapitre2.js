@@ -72,14 +72,14 @@ const ROOMS = {
     nav: () => [null, S.e3 ? ['Le relais du coche \u2192', 'RELAIS'] : ['Dehors, la rumeur \u2192', 'RUMEUR']],
     hs: [
       { id: 'coffre', x: 47, y: 74, lab: 'Le coffre vide', say: 'Vide. Un long coffre pour une longue bannière.', note: 'Le coffre de la mairie est vide. La bannière y était à 15 h 30.' },
-      { id: 'maire', x: 30, y: 42, lab: 'Le maire', say: '« Le serment est demain midi, et je n\u2019ai plus de bannière ! »', who: 'maire' },
+      { id: 'maire', x: 30, y: 42, lab: 'Le maire', say: 'Le serment est demain midi, et je n\u2019ai plus de bannière !', who: 'maire', head: [24, 24] },
       { id: 'porte', x: 47, y: 45, lab: 'La porte', say: 'Dehors, la ville gronde déjà. Une bannière ne disparaît pas sans faire de bruit.' },
       { id: 'table', x: 78, y: 60, lab: 'La table', say: 'Des papiers, une plume, de la cire. Ici, on écrit les lois de la ville.' }
     ] },
   relais: { img: 'img/C2-P6-C2.jpg', ratio: 888 / 499, amb: 'relais', where: 'LE RELAIS DU COCHE · LA NUIT', focus: 40,
     narr: '13 juillet, la nuit. Le relais du coche.',
     hello: 'Un relais : on y change les chevaux, et parfois d\u2019avis.',
-    nav: () => [null, null],
+    nav: () => [null, S.roseR ? ['Trouver Mme Lambert \u2192', 'LAMBERT'] : null],
     hs: [
       { id: 'ecurie', x: 72, y: 62, lab: 'L\u2019écurie', say: 'Les chevaux de rechange. Ils dorment debout. Moi, sur une patte. Chacun son style.' },
       { id: 'lanterne', x: 31, y: 16, lab: 'La lanterne', say: 'Une lanterne à chandelle. Pas d\u2019électricité en 1790 : on y voit à peine.' },
@@ -95,7 +95,10 @@ const ACTS = {
   imprimerie() { FLOW.IMPRIMERIE(); },
   marbre() { if (S.e2) return; startSeq(SEQ.p4b, () => plomb(), 'L\u2019IMPRIMERIE'); },
   temoins() { openTem(); },
-  roseRelais() { modal(`<h3>Rose</h3><p class="bub">« Mme Lambert est sortie avec un long paquet, juste avant le départ du coche ! »</p><p class="q2">Toi</p><p class="bub ans">« La bannière ! Et si le billet de plomb dit vrai, la page de Léonie est avec elle. »</p><div style="margin-top:12px"><button class="mbtn main" onclick="closeModal(); startSeq(SEQ.p6b, () => chefLieu(), 'LE RELAIS DU COCHE')">Trouver Mme Lambert \u2192</button></div>`); },
+  /* Rose puis l'enquêteur parlent en bulles, sur l'image ; ensuite le bouton « Trouver Mme Lambert » s'allume */
+  roseRelais() { bulle('Mme Lambert est sortie avec un long paquet, juste avant le départ du coche !', 'rose', [45, 30],
+    () => bulle('La bannière ! Et si le billet de plomb dit vrai, la page de Léonie est avec elle.', 'toi', [36.5, 31],
+      () => { S.roseR = true; setNav(); say('Un long paquet, une bannière qui part en coche\u2026 En route !'); })); },
   rose3() { startSeq(SEQ.p3, () => { gotObj('cocarde', 'La cocarde de Rose', true); note('Rose m\u2019a épinglé une cocarde : « Sans cocarde, on te prendrait pour un aristocrate. »'); goRoom('place1790'); }, 'LA PLACE · 1790'); },
   rose4() { if (S.rose4) { say('« Demain, partout en France, on jure d\u2019être unis. Une seule nation ! »', 'rose'); return; } S.rose4 = true; startSeq(SEQ.p4a, () => goRoom('imprimerie'), 'L\u2019IMPRIMERIE'); }
 };
@@ -179,6 +182,7 @@ const FLOW = {
     $('#stage').onclick = null; $('#bNext').style.visibility = 'hidden'; $('#bPrev').style.visibility = 'hidden'; },
   SOIR() { startSeq(SEQ.p5, () => goRoom('mairie', true), 'LA MAIRIE · LE SOIR'); },
   RUMEUR() { startSeq(SEQ.p5b, () => openTem(), 'LA RUMEUR'); },
+  LAMBERT() { startSeq(SEQ.p6b, () => chefLieu(), 'LE RELAIS DU COCHE'); },
   RELAIS() { startSeq(SEQ.p6a, () => goRoom('relais', true), 'LE RELAIS DU COCHE'); },
   MONTCLAIR() { startSeq(SEQ.p7a, () => startSeq(SEQ.p7b, () => hampe(() => startSeq(SEQ.p8a, () => startSeq(SEQ.p8b, FLOW.FIN, 'AUJOURD\u2019HUI'), 'LE SERMENT · 14 JUILLET 1790')), 'CHEZ LA BRODEUSE'), '14 JUILLET 1790 · L\u2019AUBE'); },
   FIN() {

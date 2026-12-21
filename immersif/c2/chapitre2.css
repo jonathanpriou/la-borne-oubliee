@@ -103,3 +103,13 @@
 [data-drop], [data-drop] *, .frise .hit, .frise .hit * { cursor: pointer; }
 .frise .hit circle { animation: pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes pulse { 50% { transform: scale(1.25); } }
+
+/* la feuille tirée : sort de la presse, papier vergé, encre d'imprimerie */
+.tirage { margin: 12px auto 4px; max-width: 460px; perspective: 900px; }
+.tir-in { position: relative; padding: 26px 22px 30px; background: repeating-linear-gradient(0deg, rgba(120,95,50,.05) 0 1px, transparent 1px 7px), radial-gradient(ellipse at 40% 30%, #FCF7E8 0%, #F3E7C8 70%, #E6D4A8 100%); border: 1px solid #A8916A; box-shadow: 0 10px 24px rgba(0,0,0,.45), inset 0 0 30px rgba(140,110,60,.18); text-align: center; transform-origin: 50% 100%; animation: tirOut 1.4s cubic-bezier(.2,.7,.2,1) both; }
+.tir-in p { margin: 0 0 6px; font-family: 'Libre Baskerville', serif; font-size: clamp(20px, 5.6vw, 30px); line-height: 1.35; color: #17120D; letter-spacing: .02em; }
+.tir-in i { font-style: normal; display: inline-block; transform: translateY(var(--dy)); text-shadow: 0 0 .7px rgba(23,18,13,.85), .4px .3px 0 rgba(23,18,13,.25); }
+.tir-filet { display: block; width: 40%; height: 2px; margin: 14px auto 0; border-top: 1px solid #3A2A1A; border-bottom: 1px solid #3A2A1A; opacity: .7; }
+@keyframes tirOut { 0% { transform: translateY(40%) rotateX(55deg); opacity: 0; } 55% { transform: translateY(-4%) rotateX(0) rotate(-1.2deg); opacity: 1; } 100% { transform: translateY(0) rotate(-.6deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tir-in { animation: none; transform: rotate(-.6deg); } }
+.presse2.fini { display: none; }
