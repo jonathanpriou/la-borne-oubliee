@@ -177,7 +177,7 @@ function goRoom(id, first) { if (typeof clearGhosts === 'function') clearGhosts(
   const sc = $('#scene'); sc.style.opacity = 0;
   setTimeout(() => {
     $('#roomImg').src = typeof r.img === 'function' ? r.img() : r.img;
-    sc.querySelectorAll('.hs,.maplab,.smoke').forEach(e => e.remove());
+    sc.querySelectorAll('.hs,.maplab,.smoke,.vide,.fume').forEach(e => e.remove());
     if (r.mapLabels) MAPLAB.forEach(([t, x, y]) => { const d = document.createElement('span'); d.className = 'maplab'; d.style.left = x + '%'; d.style.top = y + '%'; d.textContent = t; sc.appendChild(d); });
     r.hs.forEach(h => { if (typeof hideHot === 'function' && hideHot(h)) return;
       const b = document.createElement('button'); b.className = 'hs' + (h.door ? ' door' : '') + (h.tree ? ' tree' : '') + (S.seen[h.id] ? ' seen' : '') + (h.tree && S.treeTry[h.tree] ? ' tried' : ''); b.style.left = h.x + '%'; b.style.top = h.y + '%'; b.setAttribute('aria-label', h.tree ? 'Arbre ' + h.tree : h.lab); b.innerHTML = h.tree ? `<span class="tl">${h.tree}</span>` : `<span class="lab">${h.lab}</span>`; b.onclick = e => { e.stopPropagation(); hot(h, b); }; sc.appendChild(b); });
