@@ -113,3 +113,7 @@
 @keyframes tirOut { 0% { transform: translateY(40%) rotateX(55deg); opacity: 0; } 55% { transform: translateY(-4%) rotateX(0) rotate(-1.2deg); opacity: 1; } 100% { transform: translateY(0) rotate(-.6deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tir-in { animation: none; transform: rotate(-.6deg); } }
 .presse2.fini { display: none; }
+
+/* la cocarde dessinée au dos de la page pâlit sous les yeux du joueur */
+.frame.fx-pali img.bg { animation: pali 3.5s .8s ease-in forwards; }
+@keyframes pali { to { filter: saturate(.12) brightness(1.08) sepia(.25); } }

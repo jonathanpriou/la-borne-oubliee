@@ -59,7 +59,7 @@ const ROOMS = {
     hello: 'Ça sent l\u2019encre et le papier. Mon parfum préféré. Après les vers de terre.',
     nav: () => [['\u2190 La place', 'place1790'], S.e2 ? ['La soirée \u2192', 'SOIR'] : null],
     hs: [
-      { id: 'garnier', x: 36, y: 48, lab: 'Maître Garnier', say: '« Sans papier, pas de Révolution. »', who: 'garnier' },
+      { id: 'garnier', x: 36, y: 48, lab: 'Maître Garnier', say: 'Sans papier, pas de Révolution !', who: 'garnier', head: [39.5, 30] },
       { id: 'presse', x: 53, y: 42, lab: 'La presse', say: 'Une presse à bras : on pose le papier sur les lettres encrées, et on serre. Clac !' },
       { id: 'casse', x: 22, y: 38, lab: 'La casse', say: 'La casse : un petit casier par lettre. Les majuscules sont en haut, les minuscules en bas.', note: 'Dans la casse de l\u2019imprimeur, les majuscules sont rangées en haut : on dit encore « haut de casse ».' },
       { id: 'feuilles', x: 46, y: 9, lab: 'Les feuilles', say: 'Le programme de la fête sèche sur des fils, comme du linge.' },
@@ -100,16 +100,18 @@ const ACTS = {
     () => bulle('La bannière ! Et si le billet de plomb dit vrai, la page de Léonie est avec elle.', 'toi', [36.5, 31],
       () => { S.roseR = true; setNav(); say('Un long paquet, une bannière qui part en coche\u2026 En route !'); })); },
   rose3() { startSeq(SEQ.p3, () => { gotObj('cocarde', 'La cocarde de Rose', true); note('Rose m\u2019a épinglé une cocarde : « Sans cocarde, on te prendrait pour un aristocrate. »'); goRoom('place1790'); }, 'LA PLACE · 1790'); },
-  rose4() { if (S.rose4) { say('« Demain, partout en France, on jure d\u2019être unis. Une seule nation ! »', 'rose'); return; } S.rose4 = true; startSeq(SEQ.p4a, () => goRoom('imprimerie'), 'L\u2019IMPRIMERIE'); }
+  /* Rose parle dans l'imprimerie, en bulles : on reste dans la pièce, Garnier ne disparaît pas */
+  rose4() { const R4 = [75.5, 36];
+    if (S.rose4) { bulle('Demain, partout en France, on jure d\u2019être unis. Une seule nation !', 'rose', R4); return; }
+    bulle('Avant, c\u2019était le seigneur qui décidait. Cette année, on a élu un maire.', 'rose', R4,
+      () => bulle('Et Mirebourg est dans un département tout neuf : Rhône-et-Loire, du nom de deux grandes rivières.', 'rose', R4,
+        () => bulle('Il y a un an, à Paris, le peuple a pris la Bastille. Demain, partout en France, on jure d\u2019être unis. Une seule nation !', 'rose', R4,
+          () => { S.rose4 = true; }))); }
 };
 
-/* ---------------- Le dos de la page : la cocarde pâlit ---------------- */
-function cocarde() {
-  modal(`<h3>Le dos de la page</h3><div class="cu"><img id="cocImg" src="img/C2-P1-C1.jpg" alt="Le dos de la page de Léonie, une cocarde dessinée" style="transition: filter 3.5s ease-in"></div><p class="desc">Retourne la page de Léonie et regarde bien la cocarde dessinée au dos.</p><div style="margin-top:10px"><button class="mbtn main" id="cocBtn">Retourner la page</button></div>`, 'lock1');
-  $('#genBox').dataset.lock = 1;
-  $('#cocBtn').onclick = () => { fx('scrape'); $('#cocImg').style.filter = 'saturate(.12) brightness(1.08) sepia(.25)'; $('#cocBtn').disabled = true;
-    setTimeout(() => { gotObj('page1', 'La page de Léonie', true); note('Le lendemain matin, la cocarde dessinée au dos de la page avait pâli.', true);
-      $('#cocBtn').disabled = false; $('#cocBtn').textContent = 'Elle pâlit\u2026 Continuer'; $('#cocBtn').onclick = () => { delete $('#genBox').dataset.lock; closeModal(); startSeq(SEQ.p1, () => goRoom('archives', true), 'LE MUSÉE · LE MATIN'); }; }, 3600); };
+/* ---------------- La cocarde pâlit, dans la première case (plus de fenêtre à part) ---------------- */
+function onPanel(p, fr) {
+  if (p.fx === 'pali') { setTimeout(() => fx('scrape'), 700); setTimeout(() => { if (!C.objets.page1) { gotObj('page1', 'La page de Léonie', true); note('Le lendemain matin, la cocarde dessinée au dos de la page avait pâli.', true); } }, 1200); }
 }
 
 /* Énigmes 1 à 3 : voir enigmes2.js */
@@ -127,7 +129,7 @@ function renderCarte() {
     let t = ''; for (let k = 0; k * 50 <= len + .1; k++) { const w = k % 2 === 0; t += `<line x1="${k * 50}" y1="0" x2="${k * 50}" y2="${w ? 22 : 13}" stroke="#2A1A0E" stroke-width="${w ? 3 : 2}"/>${w ? `<text x="${k * 50}" y="40" text-anchor="middle" font-size="22" font-family="IM Fell English" fill="#2A1A0E">${k / 2}</text>` : ''}`; }
     ruler = `<g transform="translate(${p[0]} ${p[1]}) rotate(${ang})" class="regle2"><rect x="-14" y="-6" width="${len + 28}" height="54" rx="4" fill="rgba(240,230,204,.94)" stroke="#3A2412" stroke-width="2"/>${t}</g>`; }
   const vil = VIL.map(([n]) => { const [x, y] = P(n), on = s.a === n || s.b === n, ly = ({ Belval: y + 82, 'Les Sources': y + 82, Vallon: y + 82 })[n] || y - 50, lw = n.length * 19 + 24;
-    return `<g onclick="e4vil('${n}')" style="cursor:pointer" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="80" fill="rgba(255,255,255,.01)"/><circle cx="${x}" cy="${y}" r="36" fill="${on ? 'rgba(142,42,33,.25)' : 'rgba(255,255,255,.08)'}" stroke="${on ? '#8E2A21' : 'rgba(58,36,18,.6)'}" stroke-width="4" stroke-dasharray="${on ? '' : '10 7'}"/><rect x="${x - lw / 2}" y="${ly - 30}" width="${lw}" height="42" rx="6" fill="rgba(251,244,226,.92)" stroke="#5A3A1C" stroke-width="2"/><text x="${x}" y="${ly}" text-anchor="middle" font-family="IM Fell English" font-size="32" fill="#2A1A0E">${n}</text></g>`; }).join('');
+    return `<g onclick="e4vil('${n}')" style="cursor:pointer" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="80" fill="rgba(255,255,255,.01)"/><circle cx="${x}" cy="${y}" r="36" fill="${on ? 'rgba(142,42,33,.25)' : 'rgba(255,255,255,.08)'}" stroke="${on ? '#8E2A21' : 'rgba(58,36,18,.35)'}" stroke-width="${on ? 4 : 2}"/><rect x="${x - lw / 2}" y="${ly - 30}" width="${lw}" height="42" rx="6" fill="rgba(251,244,226,.92)" stroke="#5A3A1C" stroke-width="2"/><text x="${x}" y="${ly}" text-anchor="middle" font-family="IM Fell English" font-size="32" fill="#2A1A0E">${n}</text></g>`; }).join('');
   modal(`<h3>Le chef-lieu du district</h3><p class="desc">La règle de l\u2019Assemblée : depuis chaque commune, on doit pouvoir aller au chef-lieu et en revenir dans la journée, soit 30 km au plus. Sur la carte, 1 cm = 5 km. Touche deux villages pour poser la règle entre eux.</p>
   <div class="carte2"><svg viewBox="0 0 1200 900"><image href="img/E-CARTE.jpg" x="0" y="0" width="1200" height="900"/>${vil}${ruler}</svg></div>
   <p class="desc" style="margin:4px 0">${s.a && s.b ? `Règle posée entre ${s.a} et ${s.b}.` : s.a ? `Premier village : ${s.a}. Touche le second.` : 'Aucune règle posée.'}</p>
@@ -158,11 +160,10 @@ function reprise() { try { const s = JSON.parse(localStorage.getItem(SAVE2) || '
 /* ---------------- Le fil du chapitre ---------------- */
 const mk = (arr, props) => arr.map((p, i) => Object.assign({}, p, typeof props === 'function' ? props(i) : props));
 const SEQ = {
-  p1: mk(P.p1, { amb: 'museum' }),
+  p1: mk(P.p1, i => ({ amb: 'museum', fx: i === 0 ? 'pali' : undefined })),
   p1b: mk(P.p1b.slice(1), { amb: 'archives' }),
   p2: mk(P.p2, i => ({ amb: 'placeauj', snd: i === 2 ? 'cloches_midi' : null, ev: i === 4 ? 'bascule' : null, era: 'place1790' })),
   p3: mk(P.p3.slice(1), { amb: 'place1790' }),
-  p4a: mk(P.p4.slice(1, 3), { amb: 'imprimerie' }),
   p4b: mk(P.p4.slice(3), { amb: 'imprimerie' }),
   p5: mk(P.p5, i => ({ amb: 'mairie', snd: i === 4 ? 'sting_ombre' : null })),
   p5b: mk(P.p5b, { amb: 'place1790' }),
@@ -191,7 +192,7 @@ const FLOW = {
     $('#stage').onclick = null; $('#bNext').style.visibility = 'hidden'; $('#bPrev').style.visibility = 'hidden'; note('Fin du chapitre 2. Rose a comparé la page de Léonie et le billet de L\u2019Ombre : « On dirait la même main. »', true);
   }
 };
-function setCode() { const v = ($('#codeIn').value || '').trim().slice(0, 12); if (!v) { $('#codeIn').focus(); return; } C.code = v; delete $('#genBox').dataset.lock; closeModal(); fx('pick'); note('Je m\u2019appelle ' + v + '. Deuxième enquête : la cocarde de Léonie a pâli.', true); cocarde(); }
+function setCode() { const v = ($('#codeIn').value || '').trim().slice(0, 12); if (!v) { $('#codeIn').focus(); return; } C.code = v; delete $('#genBox').dataset.lock; closeModal(); fx('pick'); note('Je m\u2019appelle ' + v + '. Deuxième enquête : la cocarde de Léonie a pâli.', true); startSeq(SEQ.p1, () => goRoom('archives', true), 'LE MUSÉE · LE MATIN'); }
 
 /* ---------------- Lien avec le jeu : même appareil, même stockage local, rien n'est envoyé ---------------- */
 function jeuCode() { try { const s = JSON.parse(localStorage.getItem('borne-oubliee.chapitre1.v1') || '{}'); return String(s.codeName || '').replace(/[<>"&]/g, '').slice(0, 12); } catch (e) { return ''; } }

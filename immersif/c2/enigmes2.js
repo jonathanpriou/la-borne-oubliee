@@ -239,7 +239,7 @@ function drawFrise(ids, o = {}) {
   return g + '</g></svg>';
 }
 function friseSvg() { return drawFrise(PV2.map(c => c.id), { zone: true }); }
-function openTem() { Object.assign(E3, { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0, q: null }); C.pv = []; renderTem(); $('#genBox').dataset.lock = 1; }
+function openTem() { Object.assign(E3, { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0, q: null, qa: null }); C.pv = []; renderTem(); $('#genBox').dataset.lock = 1; }
 function renderTem() {
   const s = E3, c = PV2[s.i]; let h = '<h3>Les témoins</h3>';
   if (s.phase === 1) {
@@ -251,8 +251,8 @@ function renderTem() {
   } else if (s.phase === 2 && s.q !== 'non') {
     /* d'abord la question, avec une vraie réponse ; ensuite seulement, on cherche sur la frise */
     h += `<p class="desc">Tous les faits sont en place. La zone rouge : le moment où la bannière a pu disparaître.</p>${drawFrise(s.placed, { zone: true })}`;
-    h += `<div class="b3q on"><label>Toute la ville accuse Baptiste. D\u2019après la frise, a-t-il pu prendre la bannière ?</label><span><button class="mbtn" onclick="e3q('oui')">Oui, il a pu</button><button class="mbtn" onclick="e3q('non')">Non, impossible</button></span></div>`;
-    h += fb(s.fb) + arch('Les faits, rien que les faits. Alors, Baptiste a-t-il pu faire le coup ?');
+    h += `<div class="b3q on"><label>Toute la ville accuse Baptiste. D\u2019après la frise, a-t-il pu prendre la bannière ?</label>${s.qa === 'non' ? '<b>Non, impossible</b>' : `<span><button class="mbtn" onclick="e3q('oui')">Oui, il a pu</button><button class="mbtn" onclick="e3q('non')">Non, impossible</button></span>`}</div>`;
+    h += fb(s.fb) + (s.qa === 'non' ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3go()">Alors, qui ? Chercher sur la frise \u2192</button></div>' : '') + arch(s.qa === 'non' ? 'Baptiste est hors de cause. Mais la bannière, elle, a bien disparu\u2026' : 'Les faits, rien que les faits. Alors, Baptiste a-t-il pu faire le coup ?');
   } else if (s.phase === 2) {
     h += `<p class="desc">Baptiste n\u2019a jamais été seul. <b>Alors qui ? Touche, sur la frise, le point ou la bande qui cloche.</b></p>${drawFrise(s.placed, { zone: true, hits: true })}`;
     h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn" onclick="e3hint()">${s.hint < 2 ? 'Un indice' : 'Montre-moi'}</button></div>` + arch('Si ce n\u2019est pas Baptiste\u2026 quelqu\u2019un d\u2019autre a été vu pendant la zone rouge. Cherche bien.');
@@ -285,9 +285,10 @@ function e3drop(t, x, y) { const s = E3, c = PV2[s.i]; if (s.phase !== 1) return
   else return e3ok(c, 'frise');
   keepScroll(renderTem); }
 function e3q(r) { const s = E3;
-  if (r === 'non') { s.q = 'non'; s.fb = { t: 'Exact : de 15 h à 17 h, il est à l\u2019écurie avec le palefrenier, puis jusqu\u2019à 18 h avec Garnier. Jamais seul, jamais à la mairie.', ok: true }; fx('shimmer'); }
+  if (r === 'non') { s.qa = 'non'; s.fb = { t: 'Exact : de 15 h à 17 h, il est à l\u2019écurie avec le palefrenier, puis jusqu\u2019à 18 h avec Garnier. Jamais seul, jamais à la mairie.', ok: true }; fx('shimmer'); }
   else { s.fb = { t: 'Regarde la ligne de Baptiste : à l\u2019écurie, puis avec Garnier. Y a-t-il un seul moment, dans la zone rouge, où il est seul ou à la mairie ?' }; fx('deny'); }
   keepScroll(renderTem); }
+function e3go() { const s = E3; s.q = 'non'; s.fb = null; fx('pick'); renderTem(); const m = $('.frise'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function e3tap(id) { const s = E3;
   if (id === 're') { s.phase = 3; s.fb = { t: 'Baptiste est innocent : de 15 h à 18 h, il n\u2019est jamais seul, et jamais à la mairie. Mme Lambert, elle, sort de la mairie avec un long paquet à 15 h 45, en pleine zone rouge.', ok: true }; fx('unlock'); }
   else { s.fb = { t: { pa: 'Baptiste ? À l\u2019écurie, au bout de la ville, avec le palefrenier. Il n\u2019a pas pu être à la mairie.', ro: 'Baptiste, encore : avec Garnier, sous les yeux de Rose. Jamais seul.', gr: 'Ça, c\u2019est normal : la bannière est dans le coffre à 15 h 30. Mais qui l\u2019a emportée ensuite ?', ma: 'Le coffre vide à 18 h : on le savait. Qui a été vu, entre-temps, avec quelque chose de long ?' }[id] }; fx('deny'); }
