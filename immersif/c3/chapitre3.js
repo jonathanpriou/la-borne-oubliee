@@ -33,6 +33,8 @@ const PERS = { ferrand: { n: 'Mme Ferrand', img: 'img/P-FERRAND.jpg' }, cinto: {
   matu: { n: 'Matu', img: 'img/P-MATU.jpg' }, chef: { n: 'Le chef', img: 'img/P-CHEF.jpg' }, gardien: { n: 'Le gardien de la porte', img: 'img/P-GARDIEN.jpg' } };
 
 /* ---------------- Lieux (cases du livre en attendant les scènes) ---------------- */
+/* on retient qu'on a trouvé la forge : le bouton « La forge » de l'oppidum n'apparaît qu'après */
+const goRoomC3 = goRoom; goRoom = function (id, first) { if (id === 'forge') S.vuForge = true; return goRoomC3(id, first); };
 function hideHot(h) { return (h.act === 'rempart' && S.e1) || (h.act === 'goban' && S.goban) || (h.act === 'amphore' && (S.e2 || !S.cris)) || (h.act === 'ruches' && C.objets.frag3) || (h.act === 'derriere' && (!C.objets.frag3 || S.p8)); }
 /* fait apparaître un endroit à toucher sans recharger le lieu (et sans redire l'accueil) */
 function addHs(id) { const h = ROOMS[S.room].hs.find(x => x.id === id), sc = $('#scene'); if (!h || sc.querySelector(`[data-hs="${id}"]`)) return;
@@ -54,7 +56,7 @@ const ROOMS = {
   oppidum: { img: 'img/R-P4-C4.jpg', ratio: 2200 / 925, amb: 'oppidum', where: 'L’OPPIDUM · ÉTÉ 52 AV. J.-C.', focus: 40,
     narr: 'Un fils de forgeron, et une ville entière à découvrir.',
     hello: 'Des maisons de bois et de terre, des toits de paille. Pas une tuile. Et ça sent le feu de bois.',
-    nav: () => [null, ['La forge →', 'forge']],
+    nav: () => [null, S.vuForge ? ['La forge →', 'forge'] : null], // la forge, c'est au joueur de la trouver (la fumée) ; le raccourci n'apparaît qu'ensuite
     hs: [
       { id: 'maison', x: 58, y: 60, lab: 'Une maison', say: 'Des murs de torchis : des branches tressées, couvertes de terre et de paille. Ça tient chaud l’hiver.', note: 'Les maisons gauloises : murs de torchis (bois tressé et terre), toits de chaume.' },
       { id: 'grenier', x: 75, y: 54, lab: 'Le grenier', say: 'Un grenier sur pilotis : le grain reste au sec, et les souris restent en bas. Enfin, en théorie.' },
@@ -154,7 +156,7 @@ function onPanel(p, fr) {
 function sauver() { try { localStorage.setItem(SAVE3, JSON.stringify({ v: 1, stage: 'midi', C: { code: C.code, objets: C.objets, notes: C.notes } })); } catch (e) { /* stockage indisponible */ } }
 function reprise() { try { const s = JSON.parse(localStorage.getItem(SAVE3) || 'null'); return s && s.v === 1 && s.stage === 'midi' ? s : null; } catch (e) { return null; } }
 (() => { const s = reprise(), b = $('#bResume'); if (!s || !b) return; b.hidden = false;
-  b.onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); Object.assign(C, s.C); S.e1 = S.e2 = S.goban = true; FLOW.MIDI(); }; })();
+  b.onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); Object.assign(C, s.C); S.e1 = S.e2 = S.goban = S.vuForge = true; FLOW.MIDI(); }; })();
 
 /* ---------------- Le fil du chapitre ---------------- */
 const mk = (arr, props) => arr.map((p, i) => Object.assign({}, p, typeof props === 'function' ? props(i) : props));
