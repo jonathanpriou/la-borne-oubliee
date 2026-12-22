@@ -60,7 +60,7 @@ function mergeChained(items) {
   return items.filter(o => !o.dataset.merged || (o.remove(), false));
 }
 function renderPanel() {
-  const p = R.seq[R.i]; const st = $('#stage'); st.innerHTML = ''; R.r = 0; R.torch = null; clearTimeout(R.idle); clearTimeout(R.camT); $('#tapHint').classList.remove('show');
+  const p = R.seq[R.i]; const st = $('#stage'); st.innerHTML = ''; if (p.where) $('#where').textContent = p.where; R.r = 0; R.torch = null; clearTimeout(R.idle); clearTimeout(R.camT); $('#tapHint').classList.remove('show');
   $('#dots').innerHTML = R.seq.map((_, k) => `<i class="${k === R.i ? 'on' : ''}"></i>`).join('');
   if (!(R.shifting > Date.now()) && !/bascule/.test(p.ev || '')) { A.musicOverride = p.mus || null; ambience(p.amb); if (A.ctx && !A.musicHold) music(p.mus || MUSIC_OF[p.amb]); }
   if (p.card) { st.innerHTML = `<div class="card parch">${p.card}</div>`; R.items = []; R.cam = false; armIdle(); return; }
