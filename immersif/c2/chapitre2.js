@@ -149,7 +149,7 @@ function e4end() { S.e4 = true; note('Le chef-lieu du district est Montclair. La
 function hampe(done) {
   modal(`<h3>La hampe</h3><div class="cu"><img id="hImg" src="img/C2-P7-C3.jpg" alt="Rose soulève la hampe de la bannière"></div><p class="desc">Rose soulève la hampe : elle sonne creux. Au bout, un bouchon de bois.</p><div style="margin-top:10px"><button class="mbtn main" id="hBtn">Retirer le bouchon</button></div>`, 'lock1');
   $('#genBox').dataset.lock = 1;
-  $('#hBtn').onclick = () => { fx('scrape'); $('#hImg').src = 'img/C2-P7-C4.jpg'; $('.desc').textContent = 'Roulée dans la hampe : une page du carnet de Léonie !'; gotObj('page2', 'La page de la hampe', true); note('Dans la hampe de la bannière, chez Mme Vidal : une page du carnet de Léonie.', true);
+  $('#hBtn').onclick = () => { fx('scrape'); $('#hImg').src = 'img/C2-P7-C4.jpg'; $('.desc').innerHTML = 'Roulée dans la hampe : une page du carnet de Léonie\u00a0!<br><br>Mme Vidal\u00a0: «\u00a0C\u2019est le père Roux, le tourneur, qui l\u2019a faite. Il avait ramassé une vieille feuille dans ses copeaux, il s\u2019en est servi pour caler le bouchon.\u00a0»'; $('#hBtn').parentNode.insertAdjacentHTML('beforebegin', arch('Je savais qu\u2019elle était creuse, cette histoire.')); gotObj('page2', 'La page de la hampe', true); note('Dans la hampe de la bannière, chez Mme Vidal : une page du carnet de Léonie.', true);
     $('#hBtn').textContent = 'Continuer'; $('#hBtn').onclick = () => { delete $('#genBox').dataset.lock; closeModal(); done(); }; };
 }
 
@@ -172,7 +172,7 @@ const SEQ = {
   p6a: mk(P.p6.slice(0, 1), { amb: 'relais' }),
   p6b: mk(P.p6.slice(2), { amb: 'relais' }),
   p7a: mk(P.p7.slice(0, 1), { amb: 'route' }),
-  p7b: mk(P.p7.slice(1), { amb: 'atelier' }),
+  p7b: mk(P.p7.slice(1, 2), { amb: 'atelier' }),
   p8a: mk(P.p8.slice(0, 3), { amb: 'serment', mus: 'final' }),
   p8b: mk(P.p8.slice(3), i => ({ amb: 'placeauj', ev: i === 0 ? 'bascule2' : null, era: 'placeauj' }))
 };
