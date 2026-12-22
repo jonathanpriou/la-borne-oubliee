@@ -23,7 +23,7 @@ $('#mGen').onclick = e => { if (e.target.id === 'mGen' && !$('#genBox').dataset.
 /* ---------------- Lecture case par case ---------------- */
 const P = window.PANELS;
 const R = { seq: null, i: 0, r: 0, done: null, idle: null };
-function startSeq(seq, done, where) { if (typeof clearGhosts === 'function') clearGhosts(); R.seq = seq; R.i = 0; R.done = done; show('reader'); if (where) $('#where').textContent = where; $('#bNext').style.visibility = $('#bPrev').style.visibility = 'visible'; $('#stage').onclick = next; renderPanel(); }
+function startSeq(seq, done, where) { if (typeof clearGhosts === 'function') clearGhosts(); R.seq = seq; R.i = 0; R.done = done; R.hold = Date.now() + 600; /* le toucher qui lance la séquence ne doit pas la faire défiler */ show('reader'); if (where) $('#where').textContent = where; $('#bNext').style.visibility = $('#bPrev').style.visibility = 'visible'; $('#stage').onclick = next; renderPanel(); }
 function layout(p) { const st = $('#stage'); const aw = st.clientWidth - 16, ah = st.clientHeight - 16; const s0 = Math.min(aw / p.w, ah / p.h, 2.4);
   return { s: s0, s0, cam: s0 < 0.87, aw, ah, bw: s0 < 0.87 ? aw : p.w * s0, bh: s0 < 0.87 ? ah : p.h * s0 }; }
 /* cadre d'une étape : la bulle entière (pointe comprise) ou le récitatif */
@@ -166,7 +166,10 @@ function bulle(text, who, head, done) {
 function bulleArchi(text) { closeBulle(); const ex = $('#explore'), bar = $('#archBar'), d = document.createElement('div');
   d.className = 'bulle archi'; d.setAttribute('role', 'status'); d.innerHTML = text.replace(/ ([!?:;»])/g, '\u00A0$1');
   d.style.left = '14px'; d.style.bottom = (bar.offsetHeight + 16) + 'px'; d.style.setProperty('--tx', '26px'); ex.appendChild(d); }
-function closeBulle() { clearTimeout(bulle.t); document.removeEventListener('pointerdown', closeBulle); const d = document.querySelector('.bulle'); if (!d) return; d.remove(); const f = bulle.done; bulle.done = null; if (f) f(); }
+/* pendant un dialogue (une bulle suivie d'une autre), toucher l'écran fait seulement avancer le dialogue :
+   le clic qui suit ne déclenche rien d'autre (Archibald, un objet, un panneau) */
+document.addEventListener('click', e => { if (Date.now() - (bulle.swallow || 0) < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
+function closeBulle(e) { if (e && e.type === 'pointerdown' && bulle.done && document.querySelector('.bulle')) bulle.swallow = Date.now(); clearTimeout(bulle.t); document.removeEventListener('pointerdown', closeBulle); const d = document.querySelector('.bulle'); if (!d) return; d.remove(); const f = bulle.done; bulle.done = null; if (f) f(); }
 function sizeRoom() { const r = ROOMS[S.room]; const h = $('#roomWrap').clientHeight; $('#scene').style.width = Math.round(h * r.ratio) + 'px'; placeNav(); }
 /* les panneaux restent sur l'image, même quand elle ne remplit pas tout l'écran */
 function placeNav() { const w = $('#roomWrap'), sc = $('#scene'); if (!w || !sc) return; const m = Math.max(0, (w.clientWidth - sc.clientWidth) / 2) + 10;
@@ -182,13 +185,17 @@ function goRoom(id, first) { if (typeof clearGhosts === 'function') clearGhosts(
   /* on n'aperçoit jamais l'ancien lieu : en arrivant d'une séquence, la scène est masquée tout de suite, sans fondu */
   if (first) { const t = sc.style.transition; sc.style.transition = 'none'; sc.style.opacity = 0; void sc.offsetWidth; sc.style.transition = t; } else sc.style.opacity = 0;
   setTimeout(() => {
-    $('#roomImg').src = typeof r.img === 'function' ? r.img() : r.img;
+    /* on ne montre la scène qu'une fois la nouvelle image chargée : sinon l'ancien lieu reste visible le temps du chargement */
+    const im = $('#roomImg'), src = typeof r.img === 'function' ? r.img() : r.img, tk = goRoom.tk = (goRoom.tk || 0) + 1;
+    const reveal = () => { if (goRoom.tk === tk) sc.style.opacity = 1; };
+    if (im.getAttribute('src') !== src) { sc.style.opacity = 0; im.onload = im.onerror = () => { im.onload = im.onerror = null; reveal(); }; im.src = src; setTimeout(reveal, 2500); }
+    else setTimeout(reveal, 0);
     sc.querySelectorAll('.hs,.maplab,.smoke,.vide,.fume').forEach(e => e.remove());
     if (r.mapLabels) MAPLAB.forEach(([t, x, y]) => { const d = document.createElement('span'); d.className = 'maplab'; d.style.left = x + '%'; d.style.top = y + '%'; d.textContent = t; sc.appendChild(d); });
     r.hs.forEach(h => { if (typeof hideHot === 'function' && hideHot(h)) return;
       const b = document.createElement('button'); b.className = 'hs' + (h.door ? ' door' : '') + (h.tree ? ' tree' : '') + (S.seen[h.id] ? ' seen' : '') + (h.tree && S.treeTry[h.tree] ? ' tried' : ''); b.style.left = h.x + '%'; b.style.top = h.y + '%'; b.setAttribute('aria-label', h.tree ? 'Arbre ' + h.tree : h.lab); b.innerHTML = h.tree ? `<span class="tl">${h.tree}</span>` : `<span class="lab">${h.lab}</span>`; b.onclick = e => { e.stopPropagation(); hot(h, b); }; sc.appendChild(b); });
     sizeRoom(); const w = $('#roomWrap'); w.scrollLeft = Math.max(0, sc.clientWidth * r.focus / 100 - w.clientWidth / 2);
-    sc.style.opacity = 1; A.musicOverride = null; ambience(r.amb); if (A.ctx) music(MUSIC_OF[r.amb]); $('#where').textContent = r.where;
+    A.musicOverride = null; ambience(r.amb); if (A.ctx) music(MUSIC_OF[r.amb]); $('#where').textContent = r.where;
     const n = $('#narr'); n.textContent = r.narr || ''; if (r.narr) n.classList.add('show'); clearTimeout(goRoom.k); goRoom.k = setTimeout(() => n.classList.remove('show'), 4500); edges();
     say(id === 'coffre' && S.solved ? 'Déjà ouvert. Bravo encore.' : r.hello, r.helloWho); setNav(); if (r.helloBulle) setTimeout(() => { if (S.room === id && !document.querySelector('.bulle')) bulle(...r.helloBulle); }, 700);
   }, first ? 0 : 320);
