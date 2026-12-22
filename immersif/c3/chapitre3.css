@@ -162,3 +162,7 @@
 .panlist .ing.mcu, .panlist .ing.msn { min-width: 58px; }
 .ing.mcu { background-image: url(img/E2-LINGOT-cu.jpg); }
 .ing.msn { background-image: url(img/E2-LINGOT-sn.jpg); }
+/* la balance dessinée : le fléau et les plateaux basculent avec un petit rebond */
+.balsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.balsvg #fleau { transform-box: view-box; transform-origin: 793px 344px; transition: transform 1.1s cubic-bezier(.3, 1.55, .5, 1); }
+.balsvg #panL, .balsvg #panR { transform-box: view-box; transition: transform 1.1s cubic-bezier(.3, 1.55, .5, 1); }

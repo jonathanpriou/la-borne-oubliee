@@ -57,7 +57,36 @@ function e1end() { S.e1 = true; frag(1); note('Le motif du rempart : deux animau
    ===================================================================== */
 const CU = [100, 50, 20, 10], SN = [20, 10, 5];
 const E2 = { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, trouve: false };
-function balance() { Object.assign(E2, { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, trouve: false }); $('#genBox').dataset.lock = 1; renderBalance(); }
+/* La balance du bronzier, dessinée en vrai : le fléau penche d'autant plus que l'écart est grand (jusqu'à 12°),
+   et les plateaux suivent ses bouts. Elle part de sa position d'avant, puis bascule avec un petit rebond. */
+const BAL = { cx: 793, cy: 344, L: [547, 360], R: [1047, 360] };
+function balAng(t) { return -12 * Math.max(-1, Math.min(1, (300 - t) / 150)); }
+function balDelta(p, a) { const r = a * Math.PI / 180, vx = p[0] - BAL.cx, vy = p[1] - BAL.cy;
+  return [BAL.cx + vx * Math.cos(r) - vy * Math.sin(r) - p[0], BAL.cy + vx * Math.sin(r) + vy * Math.cos(r) - p[1]]; }
+function balPose(a) { const b = $('#fleau'), l = $('#panL'), r = $('#panR'); if (!b) return;
+  const dl = balDelta(BAL.L, a), dr = balDelta(BAL.R, a);
+  b.style.transform = `rotate(${a}deg)`; l.style.transform = `translate(${dl[0]}px, ${dl[1]}px)`; r.style.transform = `translate(${dr[0]}px, ${dr[1]}px)`; }
+function balBouge(t) { const a = balAng(t); requestAnimationFrame(() => requestAnimationFrame(() => balPose(a))); E2.ang = a; }
+function balSvg(t) { const a0 = E2.ang || 0, dl = balDelta(BAL.L, a0), dr = balDelta(BAL.R, a0);
+  const chaine = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4A3612" stroke-width="6" stroke-dasharray="10 4" stroke-linecap="round"/>`;
+  const plateau = (x, y) => `<path d="M${x - 140} ${y} Q${x} ${y + 62} ${x + 140} ${y} Z" fill="url(#laiton)" stroke="#2A1A0E" stroke-width="4"/><ellipse cx="${x}" cy="${y}" rx="140" ry="16" fill="#C9A24A" stroke="#2A1A0E" stroke-width="4"/>`;
+  const lingots = E2.pan.slice(0, 12).map((x, i) => `<rect x="${1068 + (i % 4) * 26}" y="${640 - Math.floor(i / 4) * 13}" width="24" height="11" rx="3" fill="${x.m === 'cu' ? '#C8743E' : '#A9ADB2'}" stroke="#3A2414" stroke-width="2"/>`).join('');
+  return `<svg viewBox="0 0 1600 871" class="balsvg" role="img" aria-label="La balance : le moule à gauche (300 g), le creuset à droite (${t} g). ${t === 300 ? 'Elle est droite.' : t < 300 ? 'Elle penche du côté du moule.' : 'Elle penche du côté du creuset.'}">
+    <defs><linearGradient id="laiton" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E2C36A"/><stop offset=".55" stop-color="#B08A3E"/><stop offset="1" stop-color="#6E5220"/></linearGradient>
+      <linearGradient id="terre" x1="0" x2="1"><stop offset="0" stop-color="#8E3F24"/><stop offset=".45" stop-color="#C46A44"/><stop offset="1" stop-color="#7A3220"/></linearGradient></defs>
+    <image href="img/E2-BAL-fond.jpg" x="0" y="0" width="1600" height="871" preserveAspectRatio="none"/>
+    <g stroke-linecap="round"><line x1="793" y1="0" x2="793" y2="205" stroke="#2E2A26" stroke-width="9" stroke-dasharray="20 7"/>
+      <path d="M770 205 H816 L806 236 H780 Z" fill="url(#laiton)" stroke="#4A3612" stroke-width="3"/><path d="M786 236 L800 236 L793 252 Z" fill="#8E2A21"/></g>
+    <g id="panL" style="transform: translate(${dl[0]}px, ${dl[1]}px)">${chaine(547, 362, 420, 668)}${chaine(547, 362, 549, 662)}${chaine(547, 362, 678, 668)}${plateau(549, 668)}
+      <path d="M470 640 L622 640 L634 662 L460 662 Z" fill="#E4E0D6" stroke="#3A3530" stroke-width="3"/><path d="M470 640 L622 640 L612 612 L480 612 Z" fill="#F2EFE8" stroke="#3A3530" stroke-width="3"/><path d="M515 626 Q546 612 578 626" fill="none" stroke="#6E6860" stroke-width="5"/></g>
+    <g id="panR" style="transform: translate(${dr[0]}px, ${dr[1]}px)">${chaine(1047, 362, 918, 668)}${chaine(1047, 362, 1040, 662)}${chaine(1047, 362, 1176, 668)}${plateau(1040, 668)}
+      <path d="M948 596 Q946 664 1000 664 L1040 664 Q1068 664 1066 596 Z" fill="url(#terre)" stroke="#3A1A0E" stroke-width="3"/><ellipse cx="1007" cy="596" rx="59" ry="11" fill="#5A2A18" stroke="#3A1A0E" stroke-width="3"/>${lingots}</g>
+    <g id="fleau" style="transform: rotate(${a0}deg)">
+      <path d="M547 350 Q670 336 780 330 L806 330 Q916 336 1047 350 L1047 370 Q916 356 806 356 L780 356 Q670 356 547 370 Z" fill="url(#laiton)" stroke="#2A1A0E" stroke-width="4"/>
+      <circle cx="547" cy="360" r="9" fill="#B08A3E" stroke="#4A3612" stroke-width="3"/><circle cx="1047" cy="360" r="9" fill="#B08A3E" stroke="#4A3612" stroke-width="3"/>
+      <path d="M789 344 L793 256 L797 344 Z" fill="#2E2A26"/><circle cx="793" cy="344" r="13" fill="url(#laiton)" stroke="#4A3612" stroke-width="3"/></g>
+  </svg>`; }
+function balance() { E2.ang = 0; Object.assign(E2, { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, trouve: false }); $('#genBox').dataset.lock = 1; renderBalance(); }
 const tot = m => E2.pan.filter(x => x.m === m).reduce((t, x) => t + x.g, 0);
 function renderBalance() {
   const s = E2; let h = '<h3>La balance du bronzier</h3>';
@@ -75,7 +104,7 @@ function renderBalance() {
     const cu = tot('cu'), sn = tot('sn'), t = cu + sn, ang = Math.max(-14, Math.min(14, (t - 300) / 10));
     h += `<p class="desc">Le moule de la fibule doit recevoir <b>300 g de bronze</b>. Glisse des lingots sur le plateau de droite jusqu’à ce que la balance soit bien droite. Mais attention : toujours <b>9 parts de cuivre pour 1 part d’étain</b>&nbsp;! Tu t’es trompé ? Touche un lingot posé pour le reprendre.</p>
     <p class="aide10">10 parts en tout. Combien pèse une part ?</p>
-    <div class="bal"><div class="balimg" data-drop="plateau">${['gauche', 'egal', 'droite'].map(k => `<img src="img/E2-BAL-${k}.jpg" class="${(t < 300 ? 'gauche' : t === 300 ? 'egal' : 'droite') === k ? 'on' : ''}" alt="${k === 'egal' ? 'La balance est droite' : k === 'gauche' ? 'La balance penche du côté du moule' : 'La balance penche du côté du creuset'}">`).join('')}
+    <div class="bal"><div class="balimg" data-drop="plateau">${balSvg(t)}
         <span class="etq g">Le moule : <b>300 g</b></span><span class="etq d">Le creuset : <b>${t} g</b></span><span class="depose" aria-hidden="true">Dépose les lingots ici</span></div>
       <div class="panlist"><span>Dans le creuset :</span>${s.pan.length ? s.pan.map((x, i) => `<button class="ing m${x.m}" onclick="e2off(${i})">${x.g} g</button>`).join('') : '<em>rien pour l’instant</em>'}</div></div>
     <div class="baltot">Cuivre : <b>${cu} g</b> · Étain : <b>${sn} g</b> · En tout : <b>${t} g</b> — ${t === 300 ? 'la balance est droite' : t < 300 ? 'il en manque ' + (300 - t) + ' g' : (t - 300) + ' g de trop'}</div>
@@ -86,6 +115,7 @@ function renderBalance() {
     ${arch(s.solved ? 'Du bronze qui coule. Le plus beau des feux d’artifice, version gauloise.' : 'Une cloche, c’est plus d’étain. Une fibule, c’est 9 pour 1. Ne confonds pas, Goban est susceptible.')}`;
   }
   modal(h, 'wide');
+  if (!s.cendre && s.ph !== 'mesure') balBouge(s.pan.reduce((a, x) => a + x.g, 0));
   if (s.cendre) { if (!s.trouve) cendre(); } else if (s.ph === 'mesure') barre(); else document.querySelectorAll('.lingots .ing').forEach(el => grab(el, t => { if (t.dataset.drop !== 'plateau' || E2.solved) return; E2.pan.push({ m: el.dataset.m, g: +el.dataset.g }); E2.fb = null; playSnd('lingot', .8); fx('pick'); keepScroll(renderBalance); }));
 }
 function barre() { const b = $('#barre'); if (!b) return; b.style.touchAction = 'none';
