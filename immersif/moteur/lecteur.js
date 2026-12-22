@@ -178,7 +178,9 @@ function setNav() { const r = ROOMS[S.room]; const [L, Rt] = r.nav(); const nl =
 function navTo(k) { if (FLOW[k]) { FLOW[k](); return; } goRoom(k); }
 function goRoom(id, first) { if (typeof clearGhosts === 'function') clearGhosts(); bulle.done = null; closeBulle();
   const r = ROOMS[id]; S.room = id; show('explore'); if (!first) { fx('step'); if (r.creak) setTimeout(() => fx('creak'), 250); }
-  const sc = $('#scene'); sc.style.opacity = 0;
+  const sc = $('#scene');
+  /* on n'aperçoit jamais l'ancien lieu : en arrivant d'une séquence, la scène est masquée tout de suite, sans fondu */
+  if (first) { const t = sc.style.transition; sc.style.transition = 'none'; sc.style.opacity = 0; void sc.offsetWidth; sc.style.transition = t; } else sc.style.opacity = 0;
   setTimeout(() => {
     $('#roomImg').src = typeof r.img === 'function' ? r.img() : r.img;
     sc.querySelectorAll('.hs,.maplab,.smoke,.vide,.fume').forEach(e => e.remove());
