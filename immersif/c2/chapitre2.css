@@ -185,3 +185,6 @@
 }
 /* écran bas (téléphone à l'horizontale) : le dessin tient entier dans la hauteur */
 @media (min-width: 761px) { .atel2.illu, .presse2.illu { max-width: min(100%, calc((100vh - 30px) * 16 / 9)); margin-left: auto; margin-right: auto; } }
+/* la carte du chef-lieu : la marche à suivre, en étapes numérotées */
+.etapes { margin: 4px 0 8px; padding-left: 22px; font-size: 15px; line-height: 1.4; }
+.etapes li { margin: 2px 0; }

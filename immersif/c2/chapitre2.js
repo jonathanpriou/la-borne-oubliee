@@ -121,7 +121,7 @@ const ACTS = {
     bulle('La hampe de la bannière\u00a0! Oh… elle est toute légère.', 'rose', [57, 27],
       () => { playSnd('toc_creux', .9); fx('tap'); setTimeout(() => fx('tap'), 450);
         bulle('Écoute\u00a0: toc, toc\u2026 Ça sonne creux\u00a0!', 'rose', [57, 27],
-          () => { bulleArchi('Creuse, une hampe de bannière\u00a0? Tiens donc\u2026 Regarde le bout, enquêteur.'); bulle.done = () => FLOW.HAMPE(); bulle.t = setTimeout(() => document.addEventListener('pointerdown', closeBulle), 60); }); }); },
+          () => bulleArchi('Creuse, une hampe de bannière\u00a0? Tiens donc\u2026 Regarde le bout, enquêteur.', () => FLOW.HAMPE())); }); },
   rose4() { const R4 = [75.5, 36];
     if (S.rose4) { bulle('Demain, partout en France, on jure d\u2019être unis. Une seule nation !', 'rose', R4); return; }
     bulle('Avant, c\u2019était le seigneur qui décidait. Cette année, on a élu un maire.', 'rose', R4,
@@ -141,6 +141,7 @@ function onPanel(p, fr) {
 const VIL = [['Mirebourg', 1.5, 1.5], ['Belval', 3.3, 1.5], ['Fontclair', 3.9, 1.5], ['Les Sources', 5.1, 1.5], ['Montclair', 3.7, 4.84], ['Vallon', 1.5, 7.9], ['Saint-Aubin', 7.1, 6.1]];
 const E4H = ['Pour chaque ville candidate, cherche la commune la plus loin.', '1 cm sur la carte, c\u2019est 5 km pour de vrai. 6 cm, c\u2019est donc 30 km.', 'Regarde bien Vallon, tout au nord.'];
 const E4W = { 'Les Sources': 'Les Sources ? Pose la règle jusqu\u2019à Vallon : plus de 6 cm, donc plus de 30 km. Trop loin pour l\u2019aller-retour dans la journée !', 'Fontclair': 'Fontclair ? Pose la règle jusqu\u2019à Vallon : plus de 6 cm, donc plus de 30 km. Trop loin !' };
+const CAND = ['Montclair', 'Les Sources', 'Fontclair'];
 const E4 = { a: null, b: null, picked: null, solved: false, fb: null, hint: 0 };
 function chefLieu() { Object.assign(E4, { a: null, b: null, picked: null, solved: false, fb: null, hint: 0 }); $('#genBox').dataset.lock = 1; renderCarte(); }
 function renderCarte() {
@@ -150,10 +151,11 @@ function renderCarte() {
     let t = ''; for (let k = 0; k * 50 <= len + .1; k++) { const w = k % 2 === 0; t += `<line x1="${k * 50}" y1="0" x2="${k * 50}" y2="${w ? 22 : 13}" stroke="#2A1A0E" stroke-width="${w ? 3 : 2}"/>${w ? `<text x="${k * 50}" y="40" text-anchor="middle" font-size="22" font-family="IM Fell English" fill="#2A1A0E">${k / 2}</text>` : ''}`; }
     ruler = `<g transform="translate(${p[0]} ${p[1]}) rotate(${ang})" class="regle2"><rect x="-14" y="-6" width="${len + 28}" height="54" rx="4" fill="rgba(240,230,204,.94)" stroke="#3A2412" stroke-width="2"/>${t}</g>`; }
   const vil = VIL.map(([n]) => { const [x, y] = P(n), on = s.a === n || s.b === n, ly = ({ Belval: y + 82, 'Les Sources': y + 82, Vallon: y + 82 })[n] || y - 50, lw = n.length * 19 + 24;
-    return `<g onclick="e4vil('${n}')" style="cursor:pointer" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="80" fill="rgba(255,255,255,.01)"/><circle cx="${x}" cy="${y}" r="36" fill="${on ? 'rgba(142,42,33,.25)' : 'rgba(255,255,255,.08)'}" stroke="${on ? '#8E2A21' : 'rgba(58,36,18,.35)'}" stroke-width="${on ? 4 : 2}"/><rect x="${x - lw / 2}" y="${ly - 30}" width="${lw}" height="42" rx="6" fill="rgba(251,244,226,.92)" stroke="#5A3A1C" stroke-width="2"/><text x="${x}" y="${ly}" text-anchor="middle" font-family="IM Fell English" font-size="32" fill="#2A1A0E">${n}</text></g>`; }).join('');
-  modal(`<h3>Le chef-lieu du district</h3><p class="desc">La règle de l\u2019Assemblée : depuis chaque commune, on doit pouvoir aller au chef-lieu et en revenir dans la journée, soit 30 km au plus. Sur la carte, 1 cm = 5 km. Touche deux villages pour poser la règle entre eux.</p>
+    return `<g onclick="e4vil('${n}')" style="cursor:pointer" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="80" fill="rgba(255,255,255,.01)"/><circle cx="${x}" cy="${y}" r="36" fill="${on ? 'rgba(142,42,33,.25)' : 'rgba(255,255,255,.08)'}" stroke="${on ? '#8E2A21' : 'rgba(58,36,18,.35)'}" stroke-width="${on ? 4 : 2}"/><rect x="${x - lw / 2}" y="${ly - 30}" width="${lw}" height="42" rx="6" fill="${CAND.includes(n) ? 'rgba(255,240,196,.96)' : 'rgba(251,244,226,.92)'}" stroke="${CAND.includes(n) ? '#B08A3E' : '#5A3A1C'}" stroke-width="${CAND.includes(n) ? 5 : 2}"/><text x="${x}" y="${ly}" text-anchor="middle" font-family="IM Fell English" font-size="32" fill="#2A1A0E">${n}</text></g>`; }).join('');
+  modal(`<h3>Le chef-lieu du district</h3><p class="desc">Trois villes veulent devenir chef-lieu : <b>Montclair, Les Sources et Fontclair</b> (encadrées en or). La règle de l\u2019Assemblée : depuis <b>chaque</b> commune, on doit pouvoir aller au chef-lieu et revenir dans la journée, donc être à <b>30 km au plus</b>.</p>
+  <ol class="etapes"><li>Choisis une ville candidate et touche-la.</li><li>Touche un autre village : la règle se pose entre les deux. Compte les centimètres. Sur la carte, 1 cm = 5 km, donc <b>6 cm = 30 km</b>.</li><li>Recommence avec les villages les plus loin. Si un seul est à plus de 6 cm, cette ville ne peut pas être chef-lieu.</li><li>Puis réponds en bas : quelle ville sera le chef-lieu ?</li></ol>
   <div class="carte2"><svg viewBox="0 0 1200 900"><image href="img/E-CARTE.jpg" x="0" y="0" width="1200" height="900"/>${vil}${ruler}</svg></div>
-  <p class="desc" style="margin:4px 0">${s.a && s.b ? `Règle posée entre ${s.a} et ${s.b}.` : s.a ? `Premier village : ${s.a}. Touche le second.` : 'Aucune règle posée.'}</p>
+  <p class="desc" style="margin:4px 0">${s.a && s.b ? `Règle posée entre ${s.a} et ${s.b} : combien de centimètres ?` : s.a ? `Premier village : ${s.a}. Touche le second.` : 'Aucune règle posée : touche une ville candidate.'}</p>
   <div class="b3q"><label>Quelle ville sera le chef-lieu ?</label><span>${['Montclair', 'Les Sources', 'Fontclair'].map(n => `<button class="mbtn${s.picked === n ? ' main' : ''}" ${s.solved ? 'disabled' : ''} onclick="e4pick('${n}')">${n}</button>`).join('')}</span></div>
   ${fb(s.fb)}
   ${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e4end()">En route pour Montclair \u2192</button></div>' : `<div style="margin-top:8px"><button class="mbtn" onclick="e4hint()">${s.hint < 3 ? 'Un indice (' + s.hint + ' sur 3)' : 'Voir la solution'}</button></div>`}
