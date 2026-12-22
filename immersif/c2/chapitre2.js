@@ -45,7 +45,7 @@ const ROOMS = {
   place1790: { img: 'img/C2-P3-C1.jpg', ratio: 1187 / 499, amb: 'place1790', where: 'LA PLACE · 13 JUILLET 1790', focus: 50,
     narr: 'Mirebourg, 13 juillet 1790. La veille de la fête.',
     hello: 'Personne ne nous connaît ici\u2026 Enfin, presque personne. Regarde : quelqu\u2019un te fait signe.',
-    nav: () => [null, C.objets.cocarde ? ['L\u2019imprimerie \u2192', 'IMPRIMERIE'] : null],
+    nav: () => [null, S.vuImprimerie ? ['L\u2019imprimerie \u2192', 'IMPRIMERIE'] : null],
     hs: [
       { id: 'gardes', x: 10, y: 60, lab: 'Des gardes nationaux', say: 'Des gardes nationaux. Pas encore tous en uniforme : la cocarde au chapeau suffit.', note: 'En 1790, beaucoup de gardes nationaux portent leurs habits de tous les jours, avec une cocarde.' },
       { id: 'fontaine', x: 49, y: 58, lab: 'La fontaine', say: 'La même fontaine qu\u2019aujourd\u2019hui. Elle, au moins, n\u2019a pas changé de nom.' },
@@ -104,7 +104,7 @@ const ROOMS = {
 /* ---------------- Actions ---------------- */
 const ACTS = {
   carton3() { C.carton = true; fx('pick'); say('« 1790 », écrit à la plume sur le carton ! Montre-le à l\u2019archiviste.'); note('Aux archives, le carton de 1790 : le second exemplaire de l\u2019affiche de la fête.'); goRoom('archives'); },
-  archiviste() { if (!C.carton) { bulle('Trouvez-moi d\u2019abord le carton de 1790. Sans lui, je ne peux rien pour vous.', 'archiviste', [57, 24]); return; } startSeq(SEQ.p1b, () => heure(), 'LES ARCHIVES'); },
+  archiviste() { if (!C.carton) { bulle('Trouvez-moi d\u2019abord le carton de 1790. Sans lui, je ne peux rien pour vous.', 'archiviste', [57, 24]); return; } bulle('Le carton de 1790\u00a0? Bravo, vous avez fait vite\u00a0! Regardons ça ensemble.', 'archiviste', [57, 24], () => startSeq(SEQ.p1b, () => heure(), 'LES ARCHIVES')); },
   /* on n'entre chez Garnier qu'avec Rose, une fois la cocarde épinglée */
   imprimerie() { if (!C.objets.cocarde) { say('L\u2019imprimerie Garnier. Entrer chez un inconnu, comme ça, sans cocarde\u00a0? En 1790, on te prendrait pour un espion, enquêteur.'); return; } FLOW.IMPRIMERIE(); },
   marbre() { if (S.e2) return; startSeq(SEQ.p4b, () => plomb(), 'L\u2019IMPRIMERIE'); },
@@ -117,7 +117,7 @@ const ACTS = {
     setTimeout(() => bulle('Viens, je travaille chez Maître Garnier\u00a0! C\u2019est sous l\u2019enseigne.', 'rose', [77, 74]), 700); }, 'LA PLACE · 1790'); },
   /* Rose parle dans l'imprimerie, en bulles : on reste dans la pièce, Garnier ne disparaît pas */
   /* la hampe : Rose la soupèse, la cogne contre la table… elle sonne creux */
-  hampeTrouvee() { if (ACTS.hampeTrouvee.k) return; ACTS.hampeTrouvee.k = 1;
+  hampeTrouvee() { if (C.objets.page2) { say('La hampe est vide, maintenant. La page est dans ton carnet.'); return; }
     bulle('La hampe de la bannière\u00a0! Oh… elle est toute légère.', 'rose', [57, 27],
       () => { playSnd('toc_creux', .9); fx('tap'); setTimeout(() => fx('tap'), 450);
         bulle('Écoute\u00a0: toc, toc\u2026 Ça sonne creux\u00a0!', 'rose', [57, 27],
@@ -176,7 +176,7 @@ function hampe(done) {
 function sauver() { try { localStorage.setItem(SAVE2, JSON.stringify({ v: 1, stage: 'soir', C: { code: C.code, objets: C.objets, notes: C.notes } })); } catch (e) { /* stockage indisponible */ } }
 function reprise() { try { const s = JSON.parse(localStorage.getItem(SAVE2) || 'null'); return s && s.v === 1 && s.stage === 'soir' ? s : null; } catch (e) { return null; } }
 (() => { const s = reprise(), b = $('#bResume'); if (!s || !b) return; b.hidden = false;
-  b.onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); Object.assign(C, s.C); S.e1 = S.e2 = true; FLOW.SOIR(); }; })();
+  b.onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); Object.assign(C, s.C); S.e1 = S.e2 = S.vuImprimerie = true; FLOW.SOIR(); }; })();
 
 /* ---------------- Le fil du chapitre ---------------- */
 const mk = (arr, props) => arr.map((p, i) => Object.assign({}, p, typeof props === 'function' ? props(i) : props));
@@ -198,7 +198,7 @@ const SEQ = {
 const FLOW = {
   START() { FLOW.NOM(); },
   NOM() { modal(`<h3>Ton nom de code</h3><p class="desc">Le même que dans ton carnet ? Douze lettres au plus. Jamais ton vrai nom.</p><input id="codeIn" maxlength="12" autocomplete="off" class="codein" value="${jeuCode()}" aria-label="Ton nom de code d\u2019enquêteur"><div style="margin-top:12px"><button class="mbtn main" onclick="setCode()">Ouvrir mon carnet</button></div>`, 'lock1'); $('#genBox').dataset.lock = 1; setTimeout(() => $('#codeIn').focus(), 100); },
-  IMPRIMERIE() { goRoom('imprimerie', true); },
+  IMPRIMERIE() { S.vuImprimerie = true; goRoom('imprimerie', true); },
   FINJOUR() { show('reader'); $('#where').textContent = '13 JUILLET 1790 · LE SOIR'; $('#dots').innerHTML = ''; ambience('place1790');
     $('#stage').innerHTML = `<div class="card parch"><b>Fin de la journée du 13 juillet.</b> Ta partie est enregistrée sur cet appareil : tu pourras reprendre ici, au soir du 13 juillet.${arch('Une bannière qui s\u2019envole la veille de la fête. Ça sent la conspiration. Ou la couture.')}<div style="margin-top:14px"><button class="mbtn main" onclick="FLOW.SOIR()">Continuer l\u2019enquête \u2192</button></div></div>`;
     $('#stage').onclick = null; $('#bNext').style.visibility = 'hidden'; $('#bPrev').style.visibility = 'hidden'; },

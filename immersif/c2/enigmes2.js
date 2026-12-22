@@ -128,8 +128,10 @@ function renderPlomb() {
     const cells = Object.keys(s.cov).length, tot = document.querySelectorAll ? FORME.join('').replace(/ /g, '').length : 1;
     const desc = s.pulled && s.ok ? 'Garnier soulève la feuille de la presse. L\u2019encre est encore fraîche.' : !s.inked ? 'Frotte la balle d\u2019encre sur toute la forme : chaque plomb doit être noirci.' : !s.sheet ? 'La forme est encrée. Pose une feuille dessus.' : !s.pulled ? 'Tire le barreau de la presse vers toi, d\u2019un coup franc !' : '';
     h += desc ? `<p class="desc">${desc}</p>` : '';
-    h += `<div class="presse2${s.pulled ? ' done' : ''}${s.pulled && s.ok ? ' fini' : ''}" id="presse2">${formeHtml('print')}${s.sheet && !s.pulled ? '<div class="feuille"></div>' : ''}${!s.inked ? '<div id="balle" class="balle" aria-label="La balle d\u2019encre"></div>' : ''}
-      <svg id="levier" class="levier${s.inked && s.sheet && !s.pulled ? ' on' : ''}" viewBox="0 0 60 150"><rect x="24" y="100" width="12" height="48" fill="#3B2A1C"/><g id="barreau" style="transform-origin:30px 104px"><rect x="26" y="14" width="8" height="92" rx="3" fill="#5A3A1C"/><circle cx="30" cy="14" r="11" fill="#2A1A0E"/></g></svg></div>`;
+    /* la presse dessinée (Gemini), vue de dessus : la forme posée dans le châssis, le barreau à droite */
+    h += `<div class="presse2 illu${s.pulled ? ' done' : ''}${s.pulled && s.ok ? ' fini' : ''}" id="presse2"><img class="pfond" src="img/E2-PRESSE-${s.pulled ? 'tire' : 'repos'}.jpg" alt="La presse de Garnier, vue de dessus">
+      <div class="pchase">${formeHtml('print')}${s.sheet && !s.pulled ? '<div class="feuille"></div>' : ''}</div>${!s.inked ? '<div id="balle" class="balle" aria-label="La balle d\u2019encre"></div>' : ''}
+      <div id="levier" class="levier2${s.inked && s.sheet && !s.pulled ? ' on' : ''}" role="button" tabindex="0" aria-label="Le barreau de la presse : tire-le vers toi">${s.inked && s.sheet && !s.pulled ? '<span>Tire&nbsp;!</span>' : ''}</div></div>`;
     if (!s.inked) h += `<p class="lbl" style="text-align:center">${Math.round(100 * cells / tot)} % encré</p>`;
     if (s.inked && !s.sheet) h += `<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.sheet=true;fx('scrape');renderPlomb()">Poser la feuille</button></div>`;
     if (s.pulled) { h += (s.ok ? tirageHtml() : printedHtml()) + fb(s.fb);
@@ -142,7 +144,9 @@ function renderPlomb() {
 }
 function bindPlomb() {
   const s = E2, fo = $('.forme');
-  if (fo) { const wmax = fo.parentElement.clientWidth - (s.st === 'presse' ? (innerWidth < 520 ? 56 : 90) : 24); fo.style.setProperty('--cw', Math.max(14, Math.min(30, Math.floor(wmax / 16.8))) + 'px'); }
+  if (fo) { const wmax = fo.parentElement.clientWidth - (s.st === 'presse' ? 10 : 24); fo.style.setProperty('--cw', Math.max(14, Math.min(30, Math.floor(wmax / 16.8))) + 'px'); }
+  /* dans le châssis de la presse dessinée, la forme est mise à l'échelle pour tenir entière */
+  if (fo && s.st === 'presse') { const ch = fo.parentElement; fo.style.transform = ''; const k = Math.min(1, (ch.clientWidth - 6) / fo.offsetWidth, (ch.clientHeight - 6) / fo.offsetHeight); if (k < 1) fo.style.transform = `scale(${k.toFixed(3)})`; }
   if (s.st === 'essai') grab($('#sortE'), t => {
     if (t.dataset.drop === 'encre') { s.inkS = true; s.fb = null; fx('scrape'); }
     else if (!s.inkS) { s.fb = { t: 'Rien ne s\u2019imprime : sans encre, le plomb ne laisse aucune trace. Passe d\u2019abord par l\u2019encre.' }; fx('deny'); }
@@ -185,13 +189,13 @@ function balle() {
 }
 /* le barreau de la presse : on le tire vers soi */
 function levier() {
-  const L = $('#levier'), g = $('#barreau'); if (!L || !L.classList.contains('on')) return;
-  L.style.touchAction = 'none'; let y0 = null, a = 0;
-  const set = v => { a = v; g.style.transform = `rotate(${-a}deg)`; };
-  L.onpointerdown = e => { e.preventDefault(); L.setPointerCapture(e.pointerId); y0 = e.clientY; };
-  L.onpointermove = e => { if (y0 === null) return; set(Math.max(0, Math.min(70, (e.clientY - y0) * .8))); };
-  L.onpointerup = L.onpointercancel = e => { if (y0 === null) return; const moved = Math.abs(e.clientY - y0) > 6; y0 = null;
-    if (a > 45 || !moved) { set(70); tirer(); } else { g.style.transition = 'transform .3s'; set(0); setTimeout(() => { g.style.transition = ''; }, 320); } };
+  const L = $('#levier'); if (!L || !L.classList.contains('on')) return;
+  L.style.touchAction = 'none'; let y0 = null;
+  const go = () => { L.classList.remove('on'); const box = $('#presse2'); if (box) { const im = box.querySelector('.pfond'); if (im) im.src = 'img/E2-PRESSE-tire.jpg'; box.classList.add('secoue'); } setTimeout(tirer, 380); };
+  L.onpointerdown = e => { e.preventDefault(); try { L.setPointerCapture(e.pointerId); } catch (_) {} y0 = e.clientY; };
+  L.onpointermove = e => { if (y0 !== null && e.clientY - y0 > 40) { y0 = null; go(); } };
+  L.onpointerup = L.onpointercancel = () => { if (y0 !== null) { y0 = null; go(); } };
+  L.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
 }
 function tirer() {
   const s = E2; s.tries++; playSnd('tirage');
