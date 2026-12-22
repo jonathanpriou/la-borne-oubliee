@@ -7,26 +7,32 @@
    bout à bout sur la réglette ; on règle enfin l'horloge de la mairie.
    ===================================================================== */
 const BANDS = [
-  { id: 'messe', lab: 'Messe', full: 'La messe', d: 70, col: '#22385A' },
-  { id: 'attente', lab: 'Attente', full: 'L\u2019attente après la messe', d: 15, col: '#7A6444' },
-  { id: 'marche', lab: 'Marche', full: 'La marche du cortège', d: 35, col: '#4E7A3A' },
-  { id: 'discours', lab: 'Discours', full: 'Le discours du maire', d: 15, col: '#8E2A21' }];
+  { id: 'messe', lab: 'Messe', full: 'La messe', d: 70, col: '#9FB3C8' },
+  { id: 'attente', lab: 'Attente', full: 'L\u2019attente après la messe', d: 15, col: '#CDB78E' },
+  { id: 'marche', lab: 'Marche', full: 'La marche du cortège', d: 35, col: '#A9C08A' },
+  { id: 'discours', lab: 'Discours', full: 'Le discours du maire', d: 15, col: '#D49A88' }];
 const TRAY = ['marche', 'discours', 'messe', 'attente'];
 const E1 = { ph: 'pin', pin: null, chain: [], t: 10 * 60, hint: 0, err: 0, fb: null, solved: false };
 const hm = t => Math.floor(t / 60) + ' h ' + String(t % 60).padStart(2, '0');
 const RX = m => 20 + (m - 570) * 2;            /* réglette : 9 h 30 → 12 h 30 */
 function heure() { Object.assign(E1, { ph: 'pin', pin: null, chain: [], t: 10 * 60, hint: 0, err: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderHeure(); }
 function chainEnd() { return E1.pin + E1.chain.reduce((s, id) => s + BANDS.find(b => b.id === id).d, 0); }
+/* une petite étiquette de papier crème, bordée d'encre, comme celles de l'établi (« le caractère », « l'encre ») */
+function tag(x, y, t, col, anchor) { const f = FZ(9.5), w = t.length * f * .5 + 8, x0 = anchor === 'middle' ? x - w / 2 : x - 1;
+  return `<rect x="${x0}" y="${y - f}" width="${w}" height="${f + 4}" fill="#FBF4E2" stroke="#5A3A1C" stroke-width=".6"/><text x="${x0 + w / 2}" y="${y}" text-anchor="middle" font-size="${f}" fill="${col}">${t}</text>`; }
 function regleSvg() {
-  let g = `<svg id="regle" viewBox="0 0 400 112" class="regle" ${E1.ph === 'bands' ? 'data-drop="regle"' : ''} role="img" aria-label="Réglette des heures, de 9 h 30 à 12 h 30"><image href="img/E1-REGLE.jpg" x="-12" y="0" width="424" height="112" preserveAspectRatio="none"/><g font-family="IM Fell English" fill="#2A1A0E">`;
+  let g = `<svg id="regle" viewBox="0 0 400 112" class="regle" ${E1.ph === 'bands' ? 'data-drop="regle"' : ''} role="img" aria-label="Réglette des heures, de 9 h 30 à 12 h 30"><image href="img/E1-REGLE.jpg" x="-12" y="0" width="424" height="112" preserveAspectRatio="none"/><defs><filter id="papr" x="-5%" y="-30%" width="110%" height="170%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.8" result="d"/><feDropShadow dx=".8" dy="1.4" stdDeviation=".7" flood-color="#1A0E06" flood-opacity=".5"/></filter></defs><g font-family="IM Fell English" fill="#2A1A0E">`;
   for (let m = 570; m <= 750; m += 5) { const big = m % 60 === 0, mid = m % 15 === 0; g += `<line x1="${RX(m)}" y1="${big ? 22 : mid ? 28 : 32}" x2="${RX(m)}" y2="40" stroke="#5A3A1C" stroke-width="${big ? 1.6 : .8}"/>`; if (big) g += `<text x="${RX(m)}" y="17" text-anchor="middle" font-size="${FZ(13)}">${m / 60} h</text>`; else if (mid) g += `<text x="${RX(m)}" y="20" text-anchor="middle" font-size="${FZ(8)}" fill="#7A6444">${m % 60}</text>`; }
   g += `<line x1="20" y1="39" x2="380" y2="39" stroke="#5A3A1C" stroke-width="1.2"/>`;
   if (E1.pin !== null) {
-    let x = E1.pin;
-    E1.chain.forEach(id => { const b = BANDS.find(z => z.id === id), w = b.d * 2; g += `<rect x="${RX(x)}" y="52" width="${w}" height="26" fill="${b.col}" stroke="#05080F" stroke-width=".8" class="bandIn" style="filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45))"/>`;
-      g += w > 52 ? `<text x="${RX(x) + w / 2}" y="69" text-anchor="middle" font-size="${FZ(11)}" fill="#F3E9D2">${b.lab}</text>` : `<text x="${RX(x) + w / 2}" y="92" text-anchor="middle" font-size="${FZ(9)}" fill="#F3E8CC" stroke="#2A1A0E" stroke-width="3" paint-order="stroke">${b.lab}</text>`; x += b.d; });
-    g += `<line x1="${RX(E1.pin)}" y1="34" x2="${RX(E1.pin)}" y2="104" stroke="#C0392B" stroke-width="2"/><text x="${RX(E1.pin) + 3}" y="104" font-size="${FZ(10)}" fill="#F6D9B8" stroke="#4A120C" stroke-width="3" paint-order="stroke">Rassemblement</text>`;
-    if (E1.chain.length === BANDS.length) { const e = chainEnd(); g += `<line x1="${RX(e)}" y1="34" x2="${RX(e)}" y2="104" stroke="#C0392B" stroke-width="2" stroke-dasharray="4 3"/><text x="${RX(e) + 3}" y="104" font-size="${FZ(10)}" fill="#F6D9B8" stroke="#4A120C" stroke-width="3" paint-order="stroke">${E1.solved ? 'Le serment !' : 'Le serment ?'}</text>`; }
+    /* d'abord les traits rouges, puis les bandes de papier teinté à l'aquarelle, et enfin les étiquettes par-dessus tout */
+    const done = E1.chain.length === BANDS.length, e = done ? chainEnd() : 0; let x = E1.pin, tags = '';
+    g += `<line x1="${RX(E1.pin)}" y1="34" x2="${RX(E1.pin)}" y2="100" stroke="#8E2A21" stroke-width="1.8"/>`;
+    if (done) g += `<line x1="${RX(e)}" y1="34" x2="${RX(e)}" y2="100" stroke="#8E2A21" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+    E1.chain.forEach(id => { const b = BANDS.find(z => z.id === id), w = b.d * 2; g += `<rect x="${RX(x)}" y="52" width="${w}" height="26" fill="${b.col}" stroke="#5A3A1C" stroke-width=".7" filter="url(#papr)" class="bandIn"/>`;
+      if (w > 52) g += `<text x="${RX(x) + w / 2}" y="69.5" text-anchor="middle" font-size="${FZ(11.5)}" font-style="italic" fill="#2A1A0E">${b.lab}</text>`; else tags += tag(RX(x) + w / 2, 91, b.lab, '#2A1A0E', 'middle'); x += b.d; });
+    g += tags + tag(RX(E1.pin) + 3, 104, 'Rassemblement', '#8E2A21', 'start');
+    if (done) g += tag(RX(e) + 3, 104, E1.solved ? 'Le serment !' : 'Le serment ?', '#8E2A21', 'start');
   }
   return g + '</g></svg>';
 }
