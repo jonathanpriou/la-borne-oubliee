@@ -161,15 +161,22 @@ function bulle(text, who, head, done) {
   d.classList.toggle('dessous', below);
   $('#narr').classList.remove('show'); clearInterval(typer); const t = $('#archT'); if (t) t.textContent = ''; const wn = $('#archWho'); if (wn) wn.textContent = '';
   bulle.done = done || null; bulle.t = setTimeout(() => document.addEventListener('pointerdown', closeBulle), 60);
+  bulleAuto(d, text);
 }
+/* une conversation s'enchaîne toute seule : chaque bulle suivie d'une autre reste le temps de la lire
+   (environ 15 lettres par seconde, l'allure d'un lecteur de 10 ans), puis laisse la place ; toucher l'écran va plus vite */
+function bulleAuto(d, text) { clearTimeout(bulle.auto); if (!bulle.done) return;
+  const ms = 1800 + 65 * text.replace(/<[^>]+>/g, '').length;
+  bulle.auto = setTimeout(() => { if (d.isConnected && bulle.done) closeBulle(); }, ms); }
 /* Archibald n'est pas dans l'image : exceptionnellement, sa bulle part de son portrait, en bas à gauche */
-function bulleArchi(text) { closeBulle(); const ex = $('#explore'), bar = $('#archBar'), d = document.createElement('div');
+function bulleArchi(text, done) { bulle.done = null; closeBulle(); const ex = $('#explore'), bar = $('#archBar'), d = document.createElement('div');
   d.className = 'bulle archi'; d.setAttribute('role', 'status'); d.innerHTML = text.replace(/ ([!?:;»])/g, '\u00A0$1');
-  d.style.left = '14px'; d.style.bottom = (bar.offsetHeight + 16) + 'px'; d.style.setProperty('--tx', '26px'); ex.appendChild(d); }
+  d.style.left = '14px'; d.style.bottom = (bar.offsetHeight + 16) + 'px'; d.style.setProperty('--tx', '26px'); ex.appendChild(d);
+  if (done) { bulle.done = done; bulle.t = setTimeout(() => document.addEventListener('pointerdown', closeBulle), 60); bulleAuto(d, text); } }
 /* pendant un dialogue (une bulle suivie d'une autre), toucher l'écran fait seulement avancer le dialogue :
    le clic qui suit ne déclenche rien d'autre (Archibald, un objet, un panneau) */
 document.addEventListener('click', e => { if (Date.now() - (bulle.swallow || 0) < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
-function closeBulle(e) { if (e && e.type === 'pointerdown' && bulle.done && document.querySelector('.bulle')) bulle.swallow = Date.now(); clearTimeout(bulle.t); document.removeEventListener('pointerdown', closeBulle); const d = document.querySelector('.bulle'); if (!d) return; d.remove(); const f = bulle.done; bulle.done = null; if (f) f(); }
+function closeBulle(e) { if (e && e.type === 'pointerdown' && bulle.done && document.querySelector('.bulle')) bulle.swallow = Date.now(); clearTimeout(bulle.t); clearTimeout(bulle.auto); document.removeEventListener('pointerdown', closeBulle); const d = document.querySelector('.bulle'); if (!d) return; d.remove(); const f = bulle.done; bulle.done = null; if (f) f(); }
 function sizeRoom() { const r = ROOMS[S.room]; const h = $('#roomWrap').clientHeight; $('#scene').style.width = Math.round(h * r.ratio) + 'px'; placeNav(); }
 /* les panneaux restent sur l'image, même quand elle ne remplit pas tout l'écran */
 function placeNav() { const w = $('#roomWrap'), sc = $('#scene'); if (!w || !sc) return; const m = Math.max(0, (w.clientWidth - sc.clientWidth) / 2) + 10;
