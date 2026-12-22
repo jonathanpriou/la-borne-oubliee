@@ -18,22 +18,25 @@ const RX = m => 20 + (m - 570) * 2;            /* réglette : 9 h 30 → 12 h 30
 function heure() { Object.assign(E1, { ph: 'pin', pin: null, chain: [], t: 10 * 60, hint: 0, err: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderHeure(); }
 function chainEnd() { return E1.pin + E1.chain.reduce((s, id) => s + BANDS.find(b => b.id === id).d, 0); }
 function regleSvg() {
-  let g = `<svg id="regle" viewBox="0 0 400 112" class="regle" ${E1.ph === 'bands' ? 'data-drop="regle"' : ''} role="img" aria-label="Réglette des heures, de 9 h 30 à 12 h 30"><rect x="0" y="0" width="400" height="112" fill="#F3E8CC"/><g font-family="IM Fell English" fill="#2A1A0E">`;
-  for (let m = 570; m <= 750; m += 5) { const big = m % 60 === 0, mid = m % 15 === 0; g += `<line x1="${RX(m)}" y1="${big ? 22 : mid ? 28 : 32}" x2="${RX(m)}" y2="40" stroke="#5A3A1C" stroke-width="${big ? 1.6 : .8}"/>`; if (big) g += `<text x="${RX(m)}" y="17" text-anchor="middle" font-size="13">${m / 60} h</text>`; else if (mid) g += `<text x="${RX(m)}" y="20" text-anchor="middle" font-size="8" fill="#7A6444">${m % 60}</text>`; }
-  g += `<line x1="20" y1="40" x2="380" y2="40" stroke="#5A3A1C" stroke-width="1.6"/>`;
+  let g = `<svg id="regle" viewBox="0 0 400 112" class="regle" ${E1.ph === 'bands' ? 'data-drop="regle"' : ''} role="img" aria-label="Réglette des heures, de 9 h 30 à 12 h 30"><image href="img/E1-REGLE.jpg" x="-12" y="0" width="424" height="112" preserveAspectRatio="none"/><g font-family="IM Fell English" fill="#2A1A0E">`;
+  for (let m = 570; m <= 750; m += 5) { const big = m % 60 === 0, mid = m % 15 === 0; g += `<line x1="${RX(m)}" y1="${big ? 22 : mid ? 28 : 32}" x2="${RX(m)}" y2="40" stroke="#5A3A1C" stroke-width="${big ? 1.6 : .8}"/>`; if (big) g += `<text x="${RX(m)}" y="17" text-anchor="middle" font-size="${FZ(13)}">${m / 60} h</text>`; else if (mid) g += `<text x="${RX(m)}" y="20" text-anchor="middle" font-size="${FZ(8)}" fill="#7A6444">${m % 60}</text>`; }
+  g += `<line x1="20" y1="39" x2="380" y2="39" stroke="#5A3A1C" stroke-width="1.2"/>`;
   if (E1.pin !== null) {
     let x = E1.pin;
-    E1.chain.forEach(id => { const b = BANDS.find(z => z.id === id), w = b.d * 2; g += `<rect x="${RX(x)}" y="52" width="${w}" height="26" fill="${b.col}" stroke="#05080F" stroke-width=".8" class="bandIn"/>`;
-      g += w > 52 ? `<text x="${RX(x) + w / 2}" y="69" text-anchor="middle" font-size="11" fill="#F3E9D2">${b.lab}</text>` : `<text x="${RX(x) + w / 2}" y="92" text-anchor="middle" font-size="9" stroke="#F3E8CC" stroke-width="3" paint-order="stroke">${b.lab}</text>`; x += b.d; });
-    g += `<line x1="${RX(E1.pin)}" y1="34" x2="${RX(E1.pin)}" y2="104" stroke="#8E2A21" stroke-width="2"/><text x="${RX(E1.pin) + 3}" y="104" font-size="10" fill="#8E2A21">Rassemblement</text>`;
-    if (E1.chain.length === BANDS.length) { const e = chainEnd(); g += `<line x1="${RX(e)}" y1="34" x2="${RX(e)}" y2="104" stroke="#8E2A21" stroke-width="2" stroke-dasharray="4 3"/><text x="${RX(e) + 3}" y="104" font-size="10" fill="#8E2A21">${E1.solved ? 'Le serment !' : 'Le serment ?'}</text>`; }
+    E1.chain.forEach(id => { const b = BANDS.find(z => z.id === id), w = b.d * 2; g += `<rect x="${RX(x)}" y="52" width="${w}" height="26" fill="${b.col}" stroke="#05080F" stroke-width=".8" class="bandIn" style="filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45))"/>`;
+      g += w > 52 ? `<text x="${RX(x) + w / 2}" y="69" text-anchor="middle" font-size="${FZ(11)}" fill="#F3E9D2">${b.lab}</text>` : `<text x="${RX(x) + w / 2}" y="92" text-anchor="middle" font-size="${FZ(9)}" fill="#F3E8CC" stroke="#2A1A0E" stroke-width="3" paint-order="stroke">${b.lab}</text>`; x += b.d; });
+    g += `<line x1="${RX(E1.pin)}" y1="34" x2="${RX(E1.pin)}" y2="104" stroke="#C0392B" stroke-width="2"/><text x="${RX(E1.pin) + 3}" y="104" font-size="${FZ(10)}" fill="#F6D9B8" stroke="#4A120C" stroke-width="3" paint-order="stroke">Rassemblement</text>`;
+    if (E1.chain.length === BANDS.length) { const e = chainEnd(); g += `<line x1="${RX(e)}" y1="34" x2="${RX(e)}" y2="104" stroke="#C0392B" stroke-width="2" stroke-dasharray="4 3"/><text x="${RX(e) + 3}" y="104" font-size="${FZ(10)}" fill="#F6D9B8" stroke="#4A120C" stroke-width="3" paint-order="stroke">${E1.solved ? 'Le serment !' : 'Le serment ?'}</text>`; }
   }
   return g + '</g></svg>';
 }
+/* l'horloge de la mairie (cadran dessiné par Gemini, sans chiffres) : les chiffres sont posés droits, pour qu'un enfant les lise
+   sans pencher la tête ; les aiguilles en fer forgé tournent autour du centre */
+const HAND_H = 'M100 100 L96.5 96 L98 70 L95 64 L100 56 L105 64 L102 70 L103.5 96 Z', HAND_M = 'M100 104 L98 98 L99 52 L96 48 L100 40 L104 48 L101 52 L102 98 Z';
 function clockSvg() {
   const h = Math.floor(E1.t / 60) % 12, m = E1.t % 60, ah = (h + m / 60) * 30, am = m * 6, P = Math.PI / 180;
-  return `<svg id="clk" viewBox="0 0 200 200" aria-label="Horloge réglée sur ${hm(E1.t)}"><circle cx="100" cy="100" r="92" fill="#F6F1E4" stroke="#2A1A0E" stroke-width="4"/>${[...Array(12)].map((_, i) => `<text x="${100 + 74 * Math.sin(i * 30 * P)}" y="${106 - 74 * Math.cos(i * 30 * P)}" text-anchor="middle" font-family="IM Fell English" font-size="16" fill="#2A1A0E">${['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'][i]}</text>`).join('')}
-  <line id="hh" x1="100" y1="100" x2="${100 + 44 * Math.sin(ah * P)}" y2="${100 - 44 * Math.cos(ah * P)}" stroke="#2A1A0E" stroke-width="6" stroke-linecap="round"/><line id="mh" x1="100" y1="100" x2="${100 + 66 * Math.sin(am * P)}" y2="${100 - 66 * Math.cos(am * P)}" stroke="#8E2A21" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#2A1A0E"/></svg>`;
+  return `<svg id="clk" viewBox="0 0 200 200" aria-label="Horloge réglée sur ${hm(E1.t)}"><defs><clipPath id="clkc"><circle cx="100" cy="100" r="95"/></clipPath></defs><image href="img/E1-HORLOGE.jpg" x="0" y="0" width="200" height="200" clip-path="url(#clkc)"/>${[...Array(12)].map((_, i) => `<text x="${100 + 49 * Math.sin(i * 30 * P)}" y="${105 - 49 * Math.cos(i * 30 * P)}" text-anchor="middle" font-family="IM Fell English" font-size="14" fill="#1E1A16">${['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'][i]}</text>`).join('')}
+  <path id="hh" d="${HAND_H}" fill="#1E1A16" transform="rotate(${ah} 100 100)" style="filter:drop-shadow(1px 1.5px .8px rgba(0,0,0,.35))"/><path id="mh" d="${HAND_M}" fill="#5A1A12" transform="rotate(${am} 100 100)" style="filter:drop-shadow(1px 1.5px .8px rgba(0,0,0,.35))"/><circle cx="100" cy="100" r="4" fill="#1E1A16"/><circle cx="100" cy="100" r="1.4" fill="#B08A3E"/></svg>`;
 }
 const AFFICHE = `<div class="affiche"><p class="af-orn">\u2766</p><p class="af-t">Fête de la Fédération</p><p class="af-s">de la ville de Mirebourg</p><p class="af-d">Mercredi 14 juillet 1790</p><hr>
   <p>Rassemblement des gardes nationales et des citoyens sur la place, à <b>9 heures trois quarts</b>.</p>
@@ -43,15 +46,16 @@ const AFFICHE = `<div class="affiche"><p class="af-orn">\u2766</p><p class="af-t
   <p>Aussitôt après, le serment civique</p><p class="af-last">sur l\u2019autel de la patrie, à</p><p class="af-imp">De l\u2019imprimerie de J. Garnier, place de la Fontaine</p></div>`;
 function renderHeure() {
   const s = E1;
-  const desc = { pin: 'Le coin de l\u2019heure est arraché. Reconstitue la journée sur la réglette. D\u2019abord : <b>touche la réglette</b> à l\u2019heure du rassemblement.',
-    bands: 'Fais glisser chaque bande sur la réglette, <b>dans l\u2019ordre de l\u2019affiche</b> : elle se colle au bout de la précédente. Sa longueur, c\u2019est sa durée.',
-    clock: 'La journée finit pile sur un trait de la réglette. Règle l\u2019horloge de la mairie sur cette heure : fais tourner la grande aiguille du doigt, ou utilise les boutons.' }[s.ph];
   const tray = s.ph === 'bands' ? `<div class="tray">${TRAY.filter(id => !s.chain.includes(id)).map(id => { const b = BANDS.find(z => z.id === id); return `<div class="bandw"><div class="band" data-b="${id}" style="background:${b.col}" data-d="${b.d}"></div><span>${b.full} \u00B7 ${b.d === 70 ? '1 h 10' : b.d + ' min'}</span></div>`; }).join('')}</div>` : '';
   const clock = s.ph === 'clock' ? `<div class="clockwrap">${clockSvg()}<div class="clockbtn"><div class="big">${hm(s.t)}</div><div><button class="mbtn" onclick="e1move(-60)">\u2212 1 h</button><button class="mbtn" onclick="e1move(60)">+ 1 h</button></div><div><button class="mbtn" onclick="e1move(-5)">\u2212 5 min</button><button class="mbtn" onclick="e1move(5)">+ 5 min</button></div></div></div>` : '';
   const btns = s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e1end()">Aller à la fontaine à midi \u2192</button></div>'
     : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${s.ph === 'clock' ? '<button class="mbtn main" onclick="e1check()">Vérifier</button>' : ''}<button class="mbtn" onclick="e1hint()">${s.hint < 2 ? 'Un indice' : 'Fais-le pour moi'}</button></div>`;
   const ar = s.solved ? 'Midi pile. Les révolutionnaires étaient ponctuels.' : s.ph === 'pin' ? 'Une affiche de chez Garnier ! Le coin est arraché, juste sur l\u2019heure du serment. Reconstruisons la journée.' : s.ph === 'bands' ? 'Une bande, une durée. Mises bout à bout, elles font la journée. Comme des wagons… qui n\u2019existent pas encore.' : 'Plus qu\u2019à régler l\u2019horloge. Je n\u2019ai jamais su lire l\u2019heure, moi. Je me fie au soleil.';
-  modal(`<h3>L\u2019heure du serment</h3>${AFFICHE}<p class="desc">${desc}</p>${regleSvg()}${tray}${clock}${fb(s.fb)}${btns}${arch(ar)}`, 'wide');
+  const steps = `<p class="desc">Le coin de l\u2019heure est arraché. Reconstitue la journée de la fête pour retrouver l\u2019heure du serment.</p>` + etapes([
+    ['Lis l\u2019affiche, puis <b>touche la réglette</b> à l\u2019heure du rassemblement.', s.pin !== null],
+    ['Fais glisser chaque bande sur la réglette, <b>dans l\u2019ordre de l\u2019affiche</b> : elle se colle au bout de la précédente. Sa longueur, c\u2019est sa durée.', s.chain.length === BANDS.length],
+    ['Regarde où finit la dernière bande. Règle l\u2019horloge sur cette heure (fais tourner la grande aiguille, ou utilise les boutons), puis <b>vérifie</b>.', s.solved]]);
+  modal(`<h3>L\u2019heure du serment</h3>${AFFICHE}${steps}${regleSvg()}${tray}${clock}${fb(s.fb)}${btns}${arch(ar)}`, 'wide');
   bindHeure();
 }
 function bindHeure() {
@@ -74,8 +78,7 @@ function e1move(d) { if (E1.solved) return; E1.t = Math.min(14 * 60, Math.max(8 
 /* la grande aiguille suit le doigt : on lit l'angle du doigt, on le cale sur 5 minutes, et passer par XII change l'heure.
    Les aiguilles sont déplacées sur place (on ne redessine pas l'horloge sous le doigt, sinon le geste se perd sur iPhone et iPad). */
 function e1hands() { const P = Math.PI / 180, h = Math.floor(E1.t / 60) % 12, m = E1.t % 60, ah = (h + m / 60) * 30, am = m * 6, hh = $('#hh'), mh = $('#mh');
-  if (hh) { hh.setAttribute('x2', 100 + 44 * Math.sin(ah * P)); hh.setAttribute('y2', 100 - 44 * Math.cos(ah * P)); }
-  if (mh) { mh.setAttribute('x2', 100 + 66 * Math.sin(am * P)); mh.setAttribute('y2', 100 - 66 * Math.cos(am * P)); }
+  if (hh) hh.setAttribute('transform', `rotate(${ah} 100 100)`); if (mh) mh.setAttribute('transform', `rotate(${am} 100 100)`);
   const big = $('.clockbtn .big'); if (big) big.textContent = hm(E1.t); $('#clk').setAttribute('aria-label', 'Horloge réglée sur ' + hm(E1.t)); }
 function e1drag() { const svg = $('#clk'); if (!svg || E1.solved) return; svg.style.touchAction = 'none'; let on = false;
   const ang = e => { const r = svg.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI + 360) % 360; };
@@ -118,7 +121,7 @@ function tirageHtml() {
   return `<div class="tirage" role="img" aria-label="La feuille imprimée : ${FORME.join(' ')}"><div class="tir-in">${FORME.map(l => `<p>${[...l].map(enc).join('')}</p>`).join('')}<span class="tir-filet"></span></div></div>`;
 }
 /* la marche à suivre, en étapes numérotées ; une étape faite est cochée */
-const etapes = l => `<ol class="etapes">${l.map(([t, f]) => `<li${f ? ' class="fait"' : ''}>${t}</li>`).join('')}</ol>`;
+const etapes = l => { const c = l.findIndex(([, f]) => !f); return `<ol class="etapes">${l.map(([t, f], i) => `<li${f ? ' class="fait"' : i === c ? ' class="cur"' : ''}>${t}</li>`).join('')}</ol>`; };
 function renderPlomb() {
   const s = E2; let h = '<h3>Le billet de plomb</h3>', ar = '';
   if (s.st === 'essai') {

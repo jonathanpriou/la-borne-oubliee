@@ -1,6 +1,6 @@
 /* Chapitre 2 immersif : styles des quatre énigmes. */
 .clockwrap { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; }
-#clk { width: min(220px, 60vw); height: auto; cursor: grab; user-select: none; }
+#clk { width: min(270px, 66vw); height: auto; cursor: grab; user-select: none; }
 .clockbtn { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .clockbtn .big { font-family: 'Kalam', cursive; font-size: 30px; color: #22385A; }
 .clockbtn .mbtn { margin: 0 3px; min-width: 76px; }
@@ -206,3 +206,4 @@
 .essai.illu [data-drop].hov { outline: 3px solid #F0B95A; outline-offset: 2px; }
 @media (max-width: 760px) { .essai.illu small { font-size: 11px; padding: 0 4px; } }
 @media (min-width: 761px) { .essai.illu { max-width: min(100%, calc((100vh - 30px) * 16 / 9)); } }
+.etapes li.cur { font-weight: 600; } .etapes li.cur::marker { color: #8E2A21; }
