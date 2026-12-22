@@ -142,3 +142,23 @@
 .nuitw .card.nuitc { max-width: none; width: 100%; box-sizing: border-box; }
 @media (min-width: 701px) { .nuitimg { max-height: 40vh; aspect-ratio: auto; } .nuitimg img { height: 40vh; } }
 .nuitw .card.nuitc { margin-left: 0; margin-right: 0; }
+
+/* la balance : l'aide qui reste visible, et la cendre du moule qu'on frotte */
+.aide10 { margin: -4px 0 8px; font-family: 'Patrick Hand SC', cursive; font-size: 16px; color: #5A3A1C; }
+.cendre { position: relative; height: 220px; border: 2px solid #2A1A0E; background: radial-gradient(ellipse at 50% 55%, #6B5E52 0%, #3B322B 70%); overflow: hidden; }
+.cendre .dessous { position: absolute; left: 50%; top: 50%; width: 120px; transform: translate(-50%, -50%) rotate(-6deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.cendre canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+
+/* la balance dessinée (Gemini) : trois positions du fléau, on montre la bonne */
+.balimg { position: relative; aspect-ratio: 1600 / 871; overflow: hidden; border-bottom: 2px solid #2A1A0E; max-width: calc(42vh * 1600 / 871); margin: 0 auto; }
+.balimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; }
+.balimg img.on { opacity: 1; }
+.balimg .etq { position: absolute; top: 4%; padding: 4px 9px; background: #F6EEDA; color: #2A1A0E; border: 1.5px solid #2A1A0E; box-shadow: 1px 2px 0 rgba(0,0,0,.35); font-family: 'IM Fell English SC', serif; font-size: 15px; line-height: 1.1; }
+.balimg .etq.g { left: 3%; } .balimg .etq.d { right: 3%; }
+.balimg .depose { position: absolute; right: 8%; bottom: 5%; padding: 3px 8px; background: rgba(42,26,14,.75); color: #F3E9D2; font-family: 'Patrick Hand SC', cursive; font-size: 14px; pointer-events: none; }
+@media (max-width: 560px) { .balimg .etq { font-size: 12px; padding: 3px 6px; } .balimg .depose { font-size: 12px; } }
+/* les lingots dessinés */
+.ing.mcu, .ing.msn { background-size: 100% 100%; background-position: center; background-color: transparent; color: #1E140C; text-shadow: 0 0 3px rgba(255,255,255,.85), 0 0 1px #fff; border: 0; border-radius: 6px; box-shadow: 1px 3px 3px rgba(0,0,0,.35); min-width: 74px; font-weight: 700; }
+.panlist .ing.mcu, .panlist .ing.msn { min-width: 58px; }
+.ing.mcu { background-image: url(img/E2-LINGOT-cu.jpg); }
+.ing.msn { background-image: url(img/E2-LINGOT-sn.jpg); }

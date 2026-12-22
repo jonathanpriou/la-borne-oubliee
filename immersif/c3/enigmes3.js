@@ -52,59 +52,70 @@ function e1hint() { const s = E1;
 function e1end() { S.e1 = true; frag(1); note('Le motif du rempart : deux animaux face à face, une lyre. Dans le joint du mur, le premier fragment.', true); delete $('#genBox').dataset.lock; closeModal(); FLOW.OPPIDUM(); }
 
 /* =====================================================================
-   Énigme 2 : la balance du bronzier. 9 mesures de cuivre pour 1 d'étain :
-   on partage d'abord 100 g, puis on pèse 200 g de bronze sur la balance.
+   Énigme 2 : la balance du bronzier. 9 parts de cuivre pour 1 d'étain :
+   on partage d'abord 100 g, puis on pèse 300 g de bronze sur la balance.
    ===================================================================== */
 const CU = [100, 50, 20, 10], SN = [20, 10, 5];
-const E2 = { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false };
-function balance() { Object.assign(E2, { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false }); $('#genBox').dataset.lock = 1; renderBalance(); }
+const E2 = { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, trouve: false };
+function balance() { Object.assign(E2, { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, trouve: false }); $('#genBox').dataset.lock = 1; renderBalance(); }
 const tot = m => E2.pan.filter(x => x.m === m).reduce((t, x) => t + x.g, 0);
 function renderBalance() {
   const s = E2; let h = '<h3>La balance du bronzier</h3>';
-  if (s.ph === 'mesure') {
-    h += `<p class="desc">Il faut des preuves, mais d’abord, Goban t’appelle à la forge : avant le départ, il coule une fibule pour la cape de Dano, son fils aîné. Son secret : <b>9 mesures de cuivre pour 1 mesure d’étain</b>. Mais ici, on pèse en grammes. Fais glisser la séparation pour partager <b>100 g de bronze</b> entre le cuivre et l’étain.</p>
+  if (s.cendre) {
+    h += `<p class="desc">${s.trouve ? 'Sous la cendre, plié et intact : <b>le deuxième fragment</b> de la page de Léonie !' : 'La fibule est sortie du moule. Dans la cendre, quelque chose de clair dépasse… <b>Frotte la cendre du doigt.</b>'}</p>
+      <div class="cendre" id="cendre"><div class="dessous">${fragSvg(2, true)}</div><canvas id="cendreCv" aria-label="La cendre du moule : frotte pour dégager ce qui est dessous"></canvas></div>
+      ${s.trouve ? `<p class="desc" style="margin-top:8px">Cinto : « Il est presque midi ! Viens, on monte sur le rempart. »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Midi, sur le rempart →</button></div>` : ''}`;
+  } else if (s.ph === 'mesure') {
+    h += `<p class="desc">Il faut des preuves, mais d’abord, Goban t’appelle à la forge : avant le départ, il coule une fibule pour la cape de Dano, son fils aîné. Pour faire du bronze, il mélange toujours <b>9 parts de cuivre</b> (orange) avec <b>1 part d’étain</b> (gris). Sur cette barre de <b>100 g</b>, déplace le trait pour montrer combien il faut de cuivre et combien d’étain.</p>
     <div class="barre" id="barre">${[...Array(10)].map((_, i) => `<i class="${i < s.cut ? 'mcu' : 'msn'}"></i>`).join('')}<b id="sep" style="left:${s.cut * 10}%"></b></div>
     <div class="barlbl"><span class="mcu">Cuivre : ${s.cut * 10} g</span><span class="msn">Étain : ${100 - s.cut * 10} g</span></div>
     ${fb(s.fb)}${btnRow('<button class="mbtn main" onclick="e2mesure()">Vérifier</button>', s, 'e2hint', 'Fais-le pour moi')}
-    ${arch('Goban ne parle qu’en « mesures ». Dix mesures en tout, pour 100 g : combien pèse une mesure ?')}`;
+    ${arch('9 parts + 1 part, ça fait 10 parts en tout. Pour 100 g, combien pèse une part ?')}`;
   } else {
-    const cu = tot('cu'), sn = tot('sn'), t = cu + sn, ang = Math.max(-14, Math.min(14, (t - 200) / 8));
-    h += `<p class="desc">Le moule de la fibule prend <b>200 g de bronze</b>, toujours 9 parts de cuivre pour 1 d’étain. Fais glisser les lingots sur le plateau de droite. Touche un lingot posé pour le reprendre.</p>
-    <div class="bal"><svg viewBox="0 0 400 230" id="balsvg"><rect x="0" y="0" width="400" height="230" fill="#2A1D14"/><rect x="0" y="196" width="400" height="34" fill="#5A3A1C"/>
-      <rect x="194" y="40" width="12" height="160" fill="#7A5634"/><circle cx="200" cy="40" r="7" fill="#C9A14A"/>
-      <g style="transform:rotate(${ang}deg);transform-origin:200px 40px;transition:transform .5s">
-        <rect x="70" y="36" width="260" height="8" rx="3" fill="#C9A14A"/>
-        <g style="transform:rotate(${-ang}deg);transform-origin:80px 40px;transition:transform .5s"><line x1="80" y1="40" x2="52" y2="120" stroke="#8A6A3A"/><line x1="80" y1="40" x2="108" y2="120" stroke="#8A6A3A"/><path d="M40 120 h80 q-6 16 -40 16 q-34 0 -40 -16z" fill="#B8913E"/><rect x="58" y="96" width="44" height="24" rx="4" fill="#6E6A63"/><text x="80" y="113" text-anchor="middle" font-family="IM Fell English" font-size="12" fill="#F3E9D2">200 g</text><text x="80" y="152" text-anchor="middle" font-family="IM Fell English" font-size="11" fill="#E8DCC0">le poids du moule</text></g>
-        <g style="transform:rotate(${-ang}deg);transform-origin:320px 40px;transition:transform .5s" data-drop="plateau"><line x1="320" y1="40" x2="292" y2="120" stroke="#8A6A3A"/><line x1="320" y1="40" x2="348" y2="120" stroke="#8A6A3A"/><rect x="262" y="60" width="116" height="80" fill="transparent"/><path d="M280 120 h80 q-6 16 -40 16 q-34 0 -40 -16z" fill="#B8913E"/><text x="320" y="152" text-anchor="middle" font-family="IM Fell English" font-size="11" fill="#E8DCC0">le creuset</text></g>
-      </g></svg>
+    const cu = tot('cu'), sn = tot('sn'), t = cu + sn, ang = Math.max(-14, Math.min(14, (t - 300) / 10));
+    h += `<p class="desc">Le moule de la fibule doit recevoir <b>300 g de bronze</b>. Glisse des lingots sur le plateau de droite jusqu’à ce que la balance soit bien droite. Mais attention : toujours <b>9 parts de cuivre pour 1 part d’étain</b>&nbsp;! Tu t’es trompé ? Touche un lingot posé pour le reprendre.</p>
+    <p class="aide10">10 parts en tout. Combien pèse une part ?</p>
+    <div class="bal"><div class="balimg" data-drop="plateau">${['gauche', 'egal', 'droite'].map(k => `<img src="img/E2-BAL-${k}.jpg" class="${(t < 300 ? 'gauche' : t === 300 ? 'egal' : 'droite') === k ? 'on' : ''}" alt="${k === 'egal' ? 'La balance est droite' : k === 'gauche' ? 'La balance penche du côté du moule' : 'La balance penche du côté du creuset'}">`).join('')}
+        <span class="etq g">Le moule : <b>300 g</b></span><span class="etq d">Le creuset : <b>${t} g</b></span><span class="depose" aria-hidden="true">Dépose les lingots ici</span></div>
       <div class="panlist"><span>Dans le creuset :</span>${s.pan.length ? s.pan.map((x, i) => `<button class="ing m${x.m}" onclick="e2off(${i})">${x.g} g</button>`).join('') : '<em>rien pour l’instant</em>'}</div></div>
-    <div class="baltot">Cuivre : <b>${cu} g</b> · Étain : <b>${sn} g</b> · En tout : <b>${t} g</b> — ${t === 200 ? 'la balance est à l’équilibre' : t < 200 ? 'il en manque ' + (200 - t) + ' g' : (t - 200) + ' g de trop'}</div>
+    <div class="baltot">Cuivre : <b>${cu} g</b> · Étain : <b>${sn} g</b> · En tout : <b>${t} g</b> — ${t === 300 ? 'la balance est droite' : t < 300 ? 'il en manque ' + (300 - t) + ' g' : (t - 300) + ' g de trop'}</div>
     <p class="lbl">Les lingots</p><div class="lingots">${CU.map(g => `<span class="ing mcu" data-m="cu" data-g="${g}">${g} g</span>`).join('')}${SN.map(g => `<span class="ing msn" data-m="sn" data-g="${g}">${g} g</span>`).join('')}</div>
-    ${s.poured ? '<div class="coulee"><div class="flot"></div><img src="img/C3-P5-C2.jpg" alt=""></div>' : ''}
+    ${s.poured && !s.cendre ? '<div class="coulee"><div class="flot"></div><img src="img/C3-P5-C2.jpg" alt=""></div>' : ''}
     ${fb(s.fb)}
-    ${s.solved ? `<p class="q2">Goban</p><p class="bub">« Neuf pour un, pile ! » La fibule sort du moule. Et dans la cendre…</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Fouiller la cendre du moule →</button></div>` : btnRow('<button class="mbtn main" onclick="e2verse()">Verser dans le moule</button>', s, 'e2hint', 'Fais-le pour moi')}
+    ${s.solved ? `<p class="q2">Goban</p><p class="bub">« Neuf pour un, pile ! » La fibule sort du moule. Et dans la cendre…</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.cendre=true;keepScroll(renderBalance)">Fouiller la cendre du moule</button></div>` : btnRow('<button class="mbtn main" onclick="e2verse()">Verser dans le moule</button>', s, 'e2hint', 'Fais-le pour moi')}
     ${arch(s.solved ? 'Du bronze qui coule. Le plus beau des feux d’artifice, version gauloise.' : 'Une cloche, c’est plus d’étain. Une fibule, c’est 9 pour 1. Ne confonds pas, Goban est susceptible.')}`;
   }
   modal(h, 'wide');
-  if (s.ph === 'mesure') barre(); else document.querySelectorAll('.lingots .ing').forEach(el => grab(el, t => { if (t.dataset.drop !== 'plateau' || E2.solved) return; E2.pan.push({ m: el.dataset.m, g: +el.dataset.g }); E2.fb = null; playSnd('lingot', .8); fx('pick'); keepScroll(renderBalance); }));
+  if (s.cendre) { if (!s.trouve) cendre(); } else if (s.ph === 'mesure') barre(); else document.querySelectorAll('.lingots .ing').forEach(el => grab(el, t => { if (t.dataset.drop !== 'plateau' || E2.solved) return; E2.pan.push({ m: el.dataset.m, g: +el.dataset.g }); E2.fb = null; playSnd('lingot', .8); fx('pick'); keepScroll(renderBalance); }));
 }
 function barre() { const b = $('#barre'); if (!b) return; b.style.touchAction = 'none';
   const set = e => { const r = b.getBoundingClientRect(); const c = Math.max(0, Math.min(10, Math.round((e.clientX - r.left) / r.width * 10))); if (c !== E2.cut) { E2.cut = c; E2.fb = null; fx('wheel'); b.querySelectorAll('i').forEach((x, i) => { x.className = i < c ? 'mcu' : 'msn'; }); $('#sep').style.left = c * 10 + '%'; const l = $('.barlbl'); l.innerHTML = `<span class="mcu">Cuivre : ${c * 10} g</span><span class="msn">Étain : ${100 - c * 10} g</span>`; } };
   b.onpointerdown = e => { b.setPointerCapture(e.pointerId); set(e); b.onpointermove = set; };
   b.onpointerup = b.onpointercancel = () => { b.onpointermove = null; }; }
 function e2mesure() { const c = E2.cut * 10, t = 100 - c;
-  if (c === 90) { E2.ph = 'balance'; E2.hint = 0; E2.fb = { t: '90 g de cuivre et 10 g d’étain : une mesure pèse 10 g. Passe à la balance !', ok: true }; fx('unlock'); }
-  else { E2.fb = { t: c === 10 ? 'Tu as inversé : c’est le cuivre qui fait 9 mesures, l’étain une seule.' : c === 50 ? 'Autant de cuivre que d’étain ? Goban compte neuf mesures pour une.' : `${c} g de cuivre et ${t} g d’étain : est-ce bien neuf fois plus de cuivre que d’étain ?` }; fx('deny'); }
+  if (c === 90) { E2.ph = 'balance'; E2.hint = 0; E2.fb = { t: '90 g de cuivre et 10 g d’étain : une part pèse 10 g. Passe à la balance !', ok: true }; fx('unlock'); }
+  else { E2.fb = { t: c === 10 ? 'Tu as inversé : c’est le cuivre qui fait 9 parts, l’étain une seule.' : c === 50 ? 'Autant de cuivre que d’étain ? Goban compte neuf parts pour une.' : `${c} g de cuivre et ${t} g d’étain : est-ce bien neuf fois plus de cuivre que d’étain ?` }; fx('deny'); }
   keepScroll(renderBalance); }
 function e2off(i) { if (E2.solved) return; E2.pan.splice(i, 1); E2.fb = null; fx('tap'); keepScroll(renderBalance); }
 function e2verse() { const cu = tot('cu'), sn = tot('sn');
-  if (cu === 180 && sn === 20) { E2.solved = E2.poured = true; E2.fb = null; playSnd('fonte', .9); setTimeout(() => fx('unlock'), 1800); return keepScroll(renderBalance); }
-  E2.fb = { t: cu + sn > 200 ? 'Le moule déborde ! Il ne prend que 200 g.' : sn > 20 ? 'Une cloche, pas une fibule ! Trop d’étain, et le bronze devient cassant.' : cu + sn < 200 ? `Il n’y a que ${cu + sn} g : la fibule serait creuse.` : 'Les 200 g y sont, mais pas 9 parts de cuivre pour 1 d’étain. Pour 100 g, c’était 90 et 10. Pour 200 g ?' }; fx('deny'); keepScroll(renderBalance); }
+  if (cu === 270 && sn === 30) { E2.solved = E2.poured = true; E2.fb = null; playSnd('fonte', .9); setTimeout(() => fx('unlock'), 1800); return keepScroll(renderBalance); }
+  E2.fb = { t: cu + sn > 300 ? 'Le moule déborde ! Il ne prend que 300 g.' : sn > 30 ? 'Une cloche, pas une fibule ! Trop d’étain, et le bronze devient cassant.' : cu + sn < 300 ? `Il n’y a que ${cu + sn} g : la fibule serait creuse.` : 'Les 300 g y sont, mais pas 9 parts de cuivre pour 1 d’étain. Pour 100 g, c’était 90 et 10. Pour 300 g ?' }; fx('deny'); keepScroll(renderBalance); }
 function e2hint() { const s = E2;
-  if (s.ph === 'mesure') { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['9 mesures de cuivre + 1 mesure d’étain = 10 mesures en tout.', '100 g partagés en 10 mesures : une mesure pèse 10 g.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); } s.cut = 9; return e2mesure(); }
-  if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Pour 200 g, une mesure pèse 200 ÷ 10 = 20 g.', 'Étain : 1 mesure, 20 g. Cuivre : 9 mesures, 9 × 20 = 180 g. 180, c’est 100 + 50 + 20 + 10.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); }
-  s.pan = [{ m: 'cu', g: 100 }, { m: 'cu', g: 50 }, { m: 'cu', g: 20 }, { m: 'cu', g: 10 }, { m: 'sn', g: 20 }]; e2verse(); }
-function e2end() { S.e2 = true; frag(2); note('Goban a coulé la fibule : 180 g de cuivre, 20 g d’étain. Dans la cendre du moule, le deuxième fragment.', true); delete $('#genBox').dataset.lock; closeModal(); sauver(); FLOW.MIDI(); }
+  if (s.ph === 'mesure') { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['9 parts de cuivre + 1 part d’étain = 10 parts en tout.', '100 g partagés en 10 parts : une part pèse 10 g.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); } s.cut = 9; return e2mesure(); }
+  if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Pour 300 g, une part pèse 300 ÷ 10 = 30 g.', 'Étain : 1 part, 30 g. Cuivre : 9 parts, 9 × 30 = 270 g. 270, c’est 100 + 100 + 50 + 20.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); }
+  s.pan = [{ m: 'cu', g: 100 }, { m: 'cu', g: 100 }, { m: 'cu', g: 50 }, { m: 'cu', g: 20 }, { m: 'sn', g: 20 }, { m: 'sn', g: 10 }]; e2verse(); }
+function e2end() { S.e2 = true; if (!C.objets.frag2) frag(2); note('Goban a coulé la fibule : 270 g de cuivre, 30 g d’étain. Dans la cendre du moule, le deuxième fragment.', true); delete $('#genBox').dataset.lock; closeModal(); sauver(); FLOW.MIDI(); }
+
+/* la cendre du moule : on frotte du doigt, le fragment apparaît */
+function cendre() { const cv = $('#cendreCv'), box = $('#cendre'); if (!cv || !box.clientWidth) return;
+  const w = box.clientWidth, h = box.clientHeight; cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.fillStyle = '#5A524A'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { const v = 70 + Math.random() * 60; g.fillStyle = `rgb(${v},${v - 6},${v - 12})`; g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 7, 3 + Math.random() * 7); }
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; cv.style.touchAction = 'none'; let on = false, n = 0;
+  const frot = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; g.beginPath(); g.arc(x, y, Math.max(18, w / 14), 0, 7); g.fill(); n++;
+    if (n % 6 === 0) { if (n % 18 === 0) fx('scrape'); const d = g.getImageData(0, 0, w, h).data; let vide = 0; for (let k = 3; k < d.length; k += 64) if (d[k] === 0) vide++; if (vide / (d.length / 64) > .6) trouve(); } };
+  cv.onpointerdown = e => { on = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} frot(e); }; cv.onpointermove = e => { if (on) frot(e); }; cv.onpointerup = cv.onpointercancel = () => { on = false; };
+  cv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') trouve(); }; cv.tabIndex = 0; }
+function trouve() { if (E2.trouve) return; E2.trouve = true; frag(2); fx('unlock'); keepScroll(renderBalance); }
 
 /* =====================================================================
    La nuit : des pas, une voix, trois mots gaulois. Puis le dictionnaire.
