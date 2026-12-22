@@ -3,9 +3,9 @@ import { DCLogic } from '../dc-lite.js';
 
 const CU = [100, 50, 20, 10], SN = [20, 10, 5];
 const HINTS = [
-  'Neuf mesures de cuivre plus une mesure d\'étain, cela fait dix mesures. Pour 100 g, une mesure pèse 10 g.',
-  'Pour 200 g, une mesure pèse 200 ÷ 10 = 20 g.',
-  'Étain : 1 mesure, 20 g. Cuivre : 9 mesures, 9 × 20 = 180 g.'
+  'Neuf parts de cuivre plus une part d\'étain, cela fait dix parts. Pour 100 g, une part pèse 10 g.',
+  'Pour 300 g, une part pèse 300 ÷ 10 = 30 g.',
+  'Étain : 1 part, 30 g. Cuivre : 9 parts, 9 × 30 = 270 g.'
 ];
 const num = v => (/^\d+$/.test(String(v).trim()) ? Number(v) : NaN);
 
@@ -20,10 +20,10 @@ class Component extends DCLogic {
     const snTotal = s.sn.reduce((t, n, i) => t + n * SN[i], 0);
     const total = cuTotal + snTotal;
     let archi = s.aDone
-      ? 'Le moule de la fibule prend 200 g de bronze. Ni plus, sinon il déborde ; ni moins, sinon l\'épingle sera creuse.'
-      : 'Goban ne parle qu\'en « mesures » : neuf de cuivre pour une d\'étain. Commence par traduire ça en grammes, pour 100 g de bronze.';
+      ? 'Le moule de la fibule prend 300 g de bronze. Ni plus, sinon il déborde ; ni moins, sinon l\'épingle sera creuse.'
+      : 'Goban parle en « parts » : neuf parts de cuivre pour une part d\'étain. Commence par trouver combien de grammes ça fait pour 100 g de bronze.';
     if (s.msg) archi = s.msg;
-    if (s.solved) archi = s.revealed ? '180 g de cuivre et 20 g d\'étain : toujours neuf parts pour une. Et le bronze coule !' : 'Neuf pour un, pile ! Le bronze coule. Goban siffle d\'admiration.';
+    if (s.solved) archi = s.revealed ? '270 g de cuivre et 30 g d\'étain : toujours neuf parts pour une. Et le bronze coule !' : 'Neuf pour un, pile ! Le bronze coule. Goban siffle d\'admiration.';
     const row = (list, vals, metal) => list.map((w, i) => ({
       label: w + ' g', n: vals[i],
       lessLabel: 'Un lingot de ' + metal + ' de ' + w + ' g en moins',
@@ -37,7 +37,7 @@ class Component extends DCLogic {
       checkA: () => this.checkA(),
       cuIngots: row(CU, s.cu, 'cuivre'), snIngots: row(SN, s.sn, 'étain'),
       cuTotal, snTotal, total,
-      tilt: total === 200 ? 'la balance est à l\'équilibre' : (total < 200 ? 'il en manque ' + (200 - total) + ' g' : (total - 200) + ' g de trop'),
+      tilt: total === 300 ? 'la balance est à l\'équilibre' : (total < 300 ? 'il en manque ' + (300 - total) + ' g' : (total - 300) + ' g de trop'),
       imgOpacity: s.aDone ? '0.5' : '1',
       solved: s.solved, notSolved: !s.solved,
       hints: HINTS.slice(0, s.hint).map((t, i) => ({ label: 'Indice ' + (i + 1), text: t })),
@@ -57,7 +57,7 @@ class Component extends DCLogic {
     const c = num(this.state.cu100), t = num(this.state.sn100);
     if (isNaN(c) || isNaN(t)) { this.setState({ msg: 'Écris un nombre de grammes dans chaque case.' }); return; }
     if (c === 90 && t === 10) { this.setState({ aDone: true, msg: null }); return; }
-    if (c === 9 && t === 1) { this.setState({ msg: '9 et 1, ce sont des mesures. Mais 9 g + 1 g, ça ne fait que 10 g, pas 100 !' }); return; }
+    if (c === 9 && t === 1) { this.setState({ msg: '9 et 1, ce sont des parts. Mais 9 g + 1 g, ça ne fait que 10 g, pas 100 !' }); return; }
     if (c + t !== 100) { this.setState({ msg: c + ' g + ' + t + ' g, ça fait ' + (c + t) + ' g. Il en faut 100 en tout.' }); return; }
     this.setState({ msg: 'Le total fait bien 100 g, mais il faut neuf fois plus de cuivre que d\'étain.' });
   }
@@ -66,13 +66,13 @@ class Component extends DCLogic {
     if (!s.aDone) { this.checkA(); return; }
     const cuT = s.cu.reduce((t, n, i) => t + n * CU[i], 0);
     const snT = s.sn.reduce((t, n, i) => t + n * SN[i], 0);
-    if (cuT === 180 && snT === 20) { this.setState({ solved: true, msg: null }); return; }
-    if (cuT + snT > 200) { this.setState({ msg: 'Le moule déborde ! Il ne prend que 200 g.' }); return; }
-    if (snT > 20) { this.setState({ msg: 'Une cloche, pas une fibule ! Trop d\'étain, et le bronze devient cassant.' }); return; }
-    if (cuT + snT < 200) { this.setState({ msg: 'Il n\'y a que ' + (cuT + snT) + ' g : la fibule serait creuse.' }); return; }
-    this.setState({ msg: 'Les 200 g y sont, mais pas neuf parts de cuivre pour une d\'étain. Regarde ton tableau.' });
+    if (cuT === 270 && snT === 30) { this.setState({ solved: true, msg: null }); return; }
+    if (cuT + snT > 300) { this.setState({ msg: 'Le moule déborde ! Il ne prend que 300 g.' }); return; }
+    if (snT > 30) { this.setState({ msg: 'Une cloche, pas une fibule ! Trop d\'étain, et le bronze devient cassant.' }); return; }
+    if (cuT + snT < 300) { this.setState({ msg: 'Il n\'y a que ' + (cuT + snT) + ' g : la fibule serait creuse.' }); return; }
+    this.setState({ msg: 'Les 300 g y sont, mais pas neuf parts de cuivre pour une d\'étain. Regarde ton tableau.' });
   }
-  alreadySolved() { return { cu100: '90', sn100: '10', aDone: true, cu: [1, 1, 1, 1], sn: [1, 0, 0], solved: true }; }
+  alreadySolved() { return { cu100: '90', sn100: '10', aDone: true, cu: [2, 1, 1, 0], sn: [1, 1, 0], solved: true }; }
   hintClick() {
     if (this.state.solved) return;
     if (this.state.hint < 3) { this.setState({ hint: this.state.hint + 1 }); return; }
