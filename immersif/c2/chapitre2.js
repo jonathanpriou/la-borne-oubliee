@@ -92,14 +92,16 @@ const ROOMS = {
 const ACTS = {
   carton3() { C.carton = true; fx('pick'); say('« 1790 », écrit à la plume sur le carton ! Montre-le à l\u2019archiviste.'); note('Aux archives, le carton de 1790 : le second exemplaire de l\u2019affiche de la fête.'); goRoom('archives'); },
   archiviste() { if (!C.carton) { bulle('Trouvez-moi d\u2019abord le carton de 1790. Sans lui, je ne peux rien pour vous.', 'archiviste', [57, 24]); return; } startSeq(SEQ.p1b, () => heure(), 'LES ARCHIVES'); },
-  imprimerie() { FLOW.IMPRIMERIE(); },
+  /* on n'entre chez Garnier qu'avec Rose, une fois la cocarde épinglée */
+  imprimerie() { if (!C.objets.cocarde) { say('L\u2019imprimerie Garnier. Entrer chez un inconnu, comme ça, sans cocarde\u00a0? En 1790, on te prendrait pour un espion, enquêteur.'); return; } FLOW.IMPRIMERIE(); },
   marbre() { if (S.e2) return; startSeq(SEQ.p4b, () => plomb(), 'L\u2019IMPRIMERIE'); },
   temoins() { openTem(); },
   /* Rose puis l'enquêteur parlent en bulles, sur l'image ; ensuite le bouton « Trouver Mme Lambert » s'allume */
   roseRelais() { bulle('Mme Lambert est sortie avec un long paquet, juste avant le départ du coche !', 'rose', [45, 30],
     () => bulle('La bannière ! Et si le billet de plomb dit vrai, la page de Léonie est avec elle.', 'toi', [36.5, 31],
       () => { S.roseR = true; setNav(); say('Un long paquet, une bannière qui part en coche\u2026 En route !'); })); },
-  rose3() { startSeq(SEQ.p3, () => { gotObj('cocarde', 'La cocarde de Rose', true); note('Rose m\u2019a épinglé une cocarde : « Sans cocarde, on te prendrait pour un aristocrate. »'); goRoom('place1790'); }, 'LA PLACE · 1790'); },
+  rose3() { startSeq(SEQ.p3, () => { gotObj('cocarde', 'La cocarde de Rose', true); note('Rose m\u2019a épinglé une cocarde : « Sans cocarde, on te prendrait pour un aristocrate. »'); goRoom('place1790');
+    setTimeout(() => bulle('Viens, je travaille chez Maître Garnier\u00a0! C\u2019est sous l\u2019enseigne.', 'rose', [77, 74]), 700); }, 'LA PLACE · 1790'); },
   /* Rose parle dans l'imprimerie, en bulles : on reste dans la pièce, Garnier ne disparaît pas */
   rose4() { const R4 = [75.5, 36];
     if (S.rose4) { bulle('Demain, partout en France, on jure d\u2019être unis. Une seule nation !', 'rose', R4); return; }
@@ -162,8 +164,8 @@ const mk = (arr, props) => arr.map((p, i) => Object.assign({}, p, typeof props =
 const SEQ = {
   p1: mk(P.p1, i => ({ amb: 'museum', fx: i === 0 ? 'pali' : undefined })),
   p1b: mk(P.p1b.slice(1), { amb: 'archives' }),
-  p2: mk(P.p2, i => ({ amb: 'placeauj', snd: i === 2 ? 'cloches_midi' : null, ev: i === 4 ? 'bascule' : null, era: 'place1790' })),
-  p3: mk(P.p3.slice(1), { amb: 'place1790' }),
+  p2: mk(P.p2.concat(P.p3.slice(1, 2)), i => ({ amb: i < 5 ? 'placeauj' : 'place1790', where: i < 5 ? 'LA PLACE · MIDI' : 'LA PLACE · 13 JUILLET 1790', snd: i === 2 ? 'cloches_midi' : null, ev: i === 4 ? 'bascule' : null, era: 'place1790' })),
+  p3: mk(P.p3.slice(3), { amb: 'place1790' }),
   p4b: mk(P.p4.slice(3), { amb: 'imprimerie' }),
   p5: mk(P.p5, i => ({ amb: 'mairie', snd: i === 4 ? 'sting_ombre' : null })),
   p5b: mk(P.p5b, { amb: 'place1790' }),
