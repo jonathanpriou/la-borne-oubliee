@@ -174,3 +174,4 @@
 @keyframes lueur3 { 50% { box-shadow: 0 0 0 3px rgba(240,185,90,.5), 0 0 30px rgba(240,185,90,1); } }
 .coffret .dessous { position: absolute; left: 50%; top: 50%; width: min(150px, 26%); transform: translate(-50%, -50%) rotate(-6deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); animation: sortfrag .7s ease-out; }
 @keyframes sortfrag { from { transform: translate(-50%, -20%) rotate(-6deg) scale(.4); opacity: 0; } }
+.coffret img { animation: fondu3 .6s ease; } @keyframes fondu3 { from { opacity: .35; } }

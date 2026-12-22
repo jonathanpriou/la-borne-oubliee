@@ -35,7 +35,7 @@ const PERS = { ferrand: { n: 'Mme Ferrand', img: 'img/P-FERRAND.jpg' }, cinto: {
 /* ---------------- Lieux (cases du livre en attendant les scènes) ---------------- */
 /* on retient qu'on a trouvé la forge : le bouton « La forge » de l'oppidum n'apparaît qu'après */
 const goRoomC3 = goRoom; goRoom = function (id, first) { if (id === 'forge') S.vuForge = true; return goRoomC3(id, first); };
-function hideHot(h) { return (h.act === 'rempart' && S.e1) || (h.act === 'goban' && S.goban) || (h.act === 'amphore' && (S.e2 || !S.cris)) || (h.act === 'ruches' && C.objets.frag3) || (h.act === 'derriere' && (!C.objets.frag3 || S.p8)); }
+function hideHot(h) { return (h.act === 'rempart' && S.e1) || (h.act === 'goban' && S.goban) || (h.act === 'amphore' && (S.amph || !S.cris)) || (h.act === 'ruches' && C.objets.frag3) || (h.act === 'derriere' && (!C.objets.frag3 || S.p8)); }
 /* fait apparaître un endroit à toucher sans recharger le lieu (et sans redire l'accueil) */
 function addHs(id) { const h = ROOMS[S.room].hs.find(x => x.id === id), sc = $('#scene'); if (!h || sc.querySelector(`[data-hs="${id}"]`)) return;
   const b = document.createElement('button'); b.className = 'hs'; b.dataset.hs = id; b.style.left = h.x + '%'; b.style.top = h.y + '%'; b.setAttribute('aria-label', h.lab); b.innerHTML = `<span class="lab">${h.lab}</span>`; b.onclick = e => { e.stopPropagation(); hot(h, b); }; sc.appendChild(b);
@@ -81,7 +81,7 @@ const ROOMS = {
   place: { img: 'img/R-P6-C1.jpg', ratio: 1800 / 1011, amb: 'fete', where: 'LA PLACE DE L’OPPIDUM', focus: 50,
     narr: 'La place de l’oppidum, la veille du départ.',
     hello: '', get helloBulle() { const b = ['Ce soir, grand festin avant le départ ! Le chef a acheté une amphore de vin d’Italie, le vin le plus cher de la colline.', 'cinto', [62.9, 63]];
-      return S.vuDano ? b : [...b, () => voirDano()]; },  /* la première fois, Cinto enchaîne sur son frère Dano */
+      return S.amph ? null : S.vuDano ? b : [...b, () => voirDano()]; },  /* la première fois, Cinto enchaîne sur son frère Dano */
     nav: () => [null, null],
     hs: [
       { id: 'chariot', x: 15, y: 77, lab: 'Le chariot', say: 'Un chariot gaulois, aux roues cerclées de fer. Les Gaulois sont des champions de la roue.', note: 'Les Gaulois cerclaient de fer les roues de leurs chariots.' },
@@ -125,9 +125,10 @@ const ACTS = {
   goban() { if (ACTS.goban.k) return; [200, 700, 1200].forEach(t => setTimeout(() => playSnd('lingot', .8), t));
     const go = () => { if (ACTS.goban.k === 1) return; clearTimeout(ACTS.goban.k); ACTS.goban.k = 1; closeBulle(); suite(); };
     bulle('Demain, les guerriers partent rejoindre l’armée de Vercingétorix. Mon fils aîné part avec eux.', 'goban', [37.5, 20], go);
-    const suite = () => startSeq(SEQ.p5, () => { S.goban = true; note('Goban, le forgeron, se souvient d’une étrangère au petit livre, venue il y a bien des lunes.', true); goRoom('place', true); }, 'LA FORGE DE GOBAN');
+    /* à la fin de la conversation, Goban demande de l'aide pour sa fibule : la balance s'ouvre sur la forge, sans aller-retour */
+    const suite = () => startSeq(SEQ.p5, () => { S.goban = true; note('Goban, le forgeron, se souvient d’une étrangère au petit livre, venue il y a bien des lunes.', true); goRoom('forge'); setTimeout(balance, 450); }, 'LA FORGE DE GOBAN');
     ACTS.goban.k = setTimeout(go, 6500); },
-  amphore() { startSeq(SEQ.p6, () => balance(), 'L’AMPHORE DISPARUE'); },
+  amphore() { startSeq(SEQ.p6, midi, 'L’AMPHORE DISPARUE'); },
   ruches() { fx('scrape'); frag(3); note('Cloué sous une ruche, chez Matu : le troisième fragment de la page.', true);
     say('Sous la ruche, un papier cloué ! Le troisième fragment.');
     setTimeout(() => { if (S.room !== 'tonnellerie') return; say('Et là, derrière les ruches… quelque chose de rouge. Cinto, viens voir !'); addHs('derriere'); }, 2600); },
@@ -157,10 +158,14 @@ function onPanel(p, fr) {
 function sauver() { try { localStorage.setItem(SAVE3, JSON.stringify({ v: 1, stage: 'midi', C: { code: C.code, objets: C.objets, notes: C.notes } })); } catch (e) { /* stockage indisponible */ } }
 function reprise() { try { const s = JSON.parse(localStorage.getItem(SAVE3) || 'null'); return s && s.v === 1 && s.stage === 'midi' ? s : null; } catch (e) { return null; } }
 (() => { const s = reprise(), b = $('#bResume'); if (!s || !b) return; b.hidden = false;
-  b.onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); Object.assign(C, s.C); S.e1 = S.e2 = S.goban = S.vuForge = S.vuDano = true; FLOW.MIDI(); }; })();
+  b.onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); Object.assign(C, s.C); S.e1 = S.e2 = S.goban = S.vuForge = S.vuDano = S.amph = true; FLOW.MIDI(); }; })();
 
 /* ---------------- Le fil du chapitre ---------------- */
 const mk = (arr, props) => arr.map((p, i) => Object.assign({}, p, typeof props === 'function' ? props(i) : props));
+/* après le vol de l'amphore : le cor sonne midi, et Cinto propose de chercher le voleur du haut du rempart */
+function midi() { S.amph = true; sauver(); goRoom('place');
+  setTimeout(() => { if (S.room !== 'place') return; playSnd('cor_midi'); say('Le cor sonne dans tout l’oppidum : il est midi.');
+    bulle('Midi ! Du rempart, on voit toute la ville : on trouvera peut-être le voleur. Viens !', 'cinto', [62.9, 63], () => FLOW.MIDI()); }, 1200); }
 /* sur la place, Cinto montre son grand frère : le joueur doit avoir vu Dano avant de lire son nom sur l'amphore */
 function voirDano() { if (S.vuDano) return; bulle('Et le grand bouclier rouge, là-bas, c’est celui de mon grand frère, Dano ! Demain, il part avec les guerriers.', 'cinto', [62.9, 63],
   () => { S.vuDano = true; startSeq(SEQ.dano, () => goRoom('place'), 'LA PLACE DE L’OPPIDUM'); }); }

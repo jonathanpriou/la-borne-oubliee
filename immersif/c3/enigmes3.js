@@ -95,13 +95,15 @@ function renderBalance() {
     h += !s.ouvert ? `<p class="q2">Goban</p><p class="bub">« Tu m\u2019as bien aidé, étranger. Tiens, ouvre ce coffret : il y a là-dedans quelque chose qui n\u2019est pas à moi. »</p>`
       : !s.trouve ? `<p class="desc">Dans le coffret, une feuille pliée en quatre. <b>Prends-la.</b></p>`
       : `<p class="q2">Goban</p><p class="bub">« L\u2019étrangère au petit livre l\u2019a oubliée ici, il y a bien des lunes. Je l\u2019ai gardée, au cas où elle reviendrait. »</p><p class="desc">C\u2019est <b>le deuxième fragment</b> de la page de Léonie !</p>`;
-    h += `<div class="coffret"><img src="img/E2-COFFRE-${s.ouvert ? 'ouvert' : 'ferme'}.jpg" alt="${s.ouvert ? 'Le coffret ouvert, une feuille pliée dedans' : 'Le coffret de Goban, fermé, sur l\u2019établi'}">
+    /* la feuille dépliée est dessinée sur l'établi (dessin Gemini), à la place d'un fragment collé par-dessus */
+    h += `<div class="coffret"><img src="img/E2-COFFRE-${s.trouve ? 'feuille' : s.ouvert ? 'ouvert' : 'ferme'}.jpg" alt="${s.trouve ? 'La feuille dépliée sur l\u2019établi : un morceau de page déchiré, couvert d\u2019écriture' : s.ouvert ? 'Le coffret ouvert, une feuille pliée dedans' : 'Le coffret de Goban, fermé, sur l\u2019établi'}">
       ${!s.ouvert ? '<button class="cible" style="left:31%;top:44%;width:31%;height:34%" onclick="e2ouvre()" aria-label="Ouvrir le coffret"><span>Ouvrir le coffret</span></button>'
         : !s.trouve ? '<button class="cible" style="left:37%;top:52%;width:18%;height:14%" onclick="trouve()" aria-label="Prendre la feuille pliée"><span>Prendre la feuille</span></button>'
-        : `<div class="dessous">${fragSvg(2, true)}</div>`}</div>`;
-    if (s.trouve) h += s.midi ? `<p class="desc" style="margin-top:8px"><i>Le cor sonne dans tout l\u2019oppidum : il est midi.</i></p><p class="q2">Cinto</p><p class="bub">« Midi ! Du rempart, on voit toute la ville. Viens ! »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Midi, sur le rempart →</button></div>` : '';
+        : ''}</div>`;
+    if (s.trouve) h += `<p class="q2">Cinto</p><p class="bub">« Viens, allons voir la place : ce soir, c\u2019est le grand festin ! »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Sur la place de l\u2019oppidum →</button></div>`;
   } else if (s.ph === 'mesure') {
-    h += `<p class="desc">Il faut des preuves, mais d’abord, Goban t’appelle à la forge : avant le départ, il coule une fibule pour la cape de Dano, son fils aîné. Pour faire du bronze, il mélange toujours <b>9 parts de cuivre</b> (orange) avec <b>1 part d’étain</b> (gris). Sur cette barre de <b>100 g</b>, déplace le trait pour montrer combien il faut de cuivre et combien d’étain.</p>
+    h += `<p class="q2">Goban</p><p class="bub">« Puisque tu es là, étranger, aide-moi : je coule une fibule pour la cape de Dano, mon fils aîné, qui part demain. Et j\u2019ai les mains prises ! »</p>
+    <p class="desc">Pour faire du bronze, Goban mélange toujours <b>9 parts de cuivre</b> (orange) avec <b>1 part d’étain</b> (gris). Sur cette barre de <b>100 g</b>, déplace le trait pour montrer combien il faut de cuivre et combien d’étain.</p>
     <div class="barre" id="barre">${[...Array(10)].map((_, i) => `<i class="${i < s.cut ? 'mcu' : 'msn'}"></i>`).join('')}<b id="sep" style="left:${s.cut * 10}%"></b></div>
     <div class="barlbl"><span class="mcu">Cuivre : ${s.cut * 10} g</span><span class="msn">Étain : ${100 - s.cut * 10} g</span></div>
     ${fb(s.fb)}${btnRow('<button class="mbtn main" onclick="e2mesure()">Vérifier</button>', s, 'e2hint', 'Fais-le pour moi')}
@@ -140,11 +142,10 @@ function e2hint() { const s = E2;
   if (s.ph === 'mesure') { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['9 parts de cuivre + 1 part d’étain = 10 parts en tout.', '100 g partagés en 10 parts : une part pèse 10 g.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); } s.cut = 9; return e2mesure(); }
   if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Pour 300 g, une part pèse 300 ÷ 10 = 30 g.', 'Étain : 1 part, 30 g. Cuivre : 9 parts, 9 × 30 = 270 g. 270, c’est 100 + 100 + 50 + 20.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); }
   s.pan = [{ m: 'cu', g: 100 }, { m: 'cu', g: 100 }, { m: 'cu', g: 50 }, { m: 'cu', g: 20 }, { m: 'sn', g: 20 }, { m: 'sn', g: 10 }]; e2verse(); }
-function e2end() { S.e2 = true; if (!C.objets.frag2) frag(2); note('Goban a coulé la fibule : 270 g de cuivre, 30 g d’étain. Dans son coffret, le deuxième fragment, oublié par l’étrangère au petit livre.', true); delete $('#genBox').dataset.lock; closeModal(); sauver(); FLOW.MIDI(); }
+function e2end() { S.e2 = true; if (!C.objets.frag2) frag(2); note('Goban a coulé la fibule : 270 g de cuivre, 30 g d’étain. Dans son coffret, le deuxième fragment, oublié par l’étrangère au petit livre.', true); delete $('#genBox').dataset.lock; closeModal(); goRoom('place', true); }
 
 function e2ouvre() { E2.ouvert = true; playSnd('coffret'); keepScroll(renderBalance); }
-function trouve() { if (E2.trouve) return; E2.trouve = true; frag(2); fx('unlock'); keepScroll(renderBalance);
-  setTimeout(() => { if (!E2.trouve || E2.midi) return; E2.midi = true; playSnd('cor_midi'); keepScroll(renderBalance); }, 2600); }
+function trouve() { if (E2.trouve) return; E2.trouve = true; frag(2); fx('unlock'); keepScroll(renderBalance); }
 
 /* =====================================================================
    La nuit : des pas, une voix, trois mots gaulois. Puis le dictionnaire.
