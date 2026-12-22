@@ -117,11 +117,11 @@ function renderPlomb() {
     <div class="essai"><div class="sortw"><div id="sortE" class="sortbig${s.inkS ? ' ink' : ''}"><span>d</span></div><small>le caractère</small></div><div class="encrier" data-drop="encre"><i></i><small>l\u2019encre</small></div><div class="papier" data-drop="papier">${s.printed ? '<b class="imp">d</b>' : ''}</div></div>`;
     h += fb(s.fb);
     if (s.printed) h += `<p class="q2">Maître Garnier</p><p class="bub">« Tu vois ? Sur le plomb, on dirait un <b>b</b>. Sur le papier, c\u2019est un <b>d</b>. Le plomb, c\u2019est la lettre vue dans un miroir. »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.st='forme';E2.fb=null;renderPlomb()">Au marbre, voir le billet \u2192</button></div>`;
-    ar = s.printed ? 'À l\u2019envers sur le plomb, à l\u2019endroit sur le papier. Comme mes plumes dans une flaque.' : 'Et en plomb, c\u2019est écrit à l\u2019envers. Comme tout, ici.';
+    ar = s.printed ? 'À l\u2019envers sur le plomb, à l\u2019endroit sur le papier. Comme mes plumes dans une flaque.' : 'Un plomb, de l\u2019encre, une feuille. Garnier dit que c\u2019est simple. Garnier dit beaucoup de choses.';
   } else if (s.st === 'forme') {
     const n = Object.keys(s.fill).length;
-    h += `<p class="desc">Le billet de L\u2019Ombre, composé par Garnier. Mais l\u2019apprenti a renversé la casse : <b>cinq caractères manquent</b>. Garnier ne sait pas lire ce qu\u2019il compose ; à toi de remettre les bons plombs, en les prenant dans la casse. Le <b>miroir d\u2019Archibald</b> montre ce qu\u2019un plomb imprimera : fais-le glisser dessus.</p>
-    <div class="atel2" id="atel2">${formeHtml('edit')}<p class="lbl">La casse</p><div class="casse">${CASSE.map(c => `<span class="cas"><span class="so mv" data-ch="${c}"><b>${c}</b></span></span>`).join('')}</div><div id="miroir" class="miroir" aria-label="Le miroir d\u2019Archibald"><span></span></div></div>`;
+    h += `<p class="desc">Le billet de L\u2019Ombre, composé par Garnier. Mais l\u2019apprenti a renversé la casse : <b>cinq caractères manquent</b>. Garnier l\u2019a composé sans en comprendre le sens ; à toi de remettre les bons plombs, en les prenant dans la casse. Le <b>miroir d\u2019Archibald</b> montre ce qu\u2019un plomb imprimera : fais-le glisser dessus.</p>
+    <div class="atel2 illu" id="atel2">${formeHtml('edit')}<p class="lbl">La casse</p><div class="casse">${CASSE.map(c => `<span class="cas"><span class="so mv" data-ch="${c}"><b>${c}</b></span></span>`).join('')}</div><div id="miroir" class="miroir" aria-label="Le miroir d\u2019Archibald"><span></span></div></div>`;
     h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn main" ${n < 5 ? 'disabled' : ''} onclick="E2.st='presse';E2.fb=null;renderPlomb()">Encrer et tirer l\u2019épreuve \u2192</button><button class="mbtn" onclick="e2hint()">${s.hint < 2 ? 'Un indice' : 'Fais-le pour moi'}</button></div>`;
     ar = n ? 'Touche un plomb posé pour le remettre dans la casse. Et mon miroir, prends-en soin : sept ans de malheur.' : 'Attention : dans la casse, toutes les lettres sont à l\u2019envers, comme dans un miroir. Un plomb qui a l\u2019air à l\u2019endroit… ne l\u2019est peut-être pas\u00a0! Pose mon miroir de poche dessus pour vérifier.';
   } else {
@@ -129,8 +129,8 @@ function renderPlomb() {
     const desc = s.pulled && s.ok ? 'Garnier soulève la feuille de la presse. L\u2019encre est encore fraîche.' : !s.inked ? 'Frotte la balle d\u2019encre sur toute la forme : chaque plomb doit être noirci.' : !s.sheet ? 'La forme est encrée. Pose une feuille dessus.' : !s.pulled ? 'Tire le barreau de la presse vers toi, d\u2019un coup franc !' : '';
     h += desc ? `<p class="desc">${desc}</p>` : '';
     /* la presse dessinée (Gemini), vue de dessus : la forme posée dans le châssis, le barreau à droite */
-    h += `<div class="presse2 illu${s.pulled ? ' done' : ''}${s.pulled && s.ok ? ' fini' : ''}" id="presse2"><img class="pfond" src="img/E2-PRESSE-${s.pulled ? 'tire' : 'repos'}.jpg" alt="La presse de Garnier, vue de dessus">
-      <div class="pchase">${formeHtml('print')}${s.sheet && !s.pulled ? '<div class="feuille"></div>' : ''}</div>${!s.inked ? '<div id="balle" class="balle" aria-label="La balle d\u2019encre"></div>' : ''}
+    h += `<div class="presse2 illu${s.pulled ? ' done tire' : ''}${s.pulled && s.ok ? ' fini' : ''}" id="presse2"><img class="pfond" src="img/E2-PRESSE-${s.pulled ? 'tire' : 'repos'}.jpg" alt="La presse de Garnier, vue de dessus">
+      <div class="pchase">${formeHtml('print')}${s.sheet && !s.pulled ? '<div class="feuille"></div>' : ''}</div><img class="pbar" src="img/E2-PRESSE-barreau.png" alt="">${!s.inked ? '<div id="balle" class="balle" aria-label="La balle d\u2019encre"></div>' : ''}
       <div id="levier" class="levier2${s.inked && s.sheet && !s.pulled ? ' on' : ''}" role="button" tabindex="0" aria-label="Le barreau de la presse : tire-le vers toi">${s.inked && s.sheet && !s.pulled ? '<span>Tire&nbsp;!</span>' : ''}</div></div>`;
     if (!s.inked) h += `<p class="lbl" style="text-align:center">${Math.round(100 * cells / tot)} % encré</p>`;
     if (s.inked && !s.sheet) h += `<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.sheet=true;fx('scrape');renderPlomb()">Poser la feuille</button></div>`;
@@ -145,6 +145,9 @@ function renderPlomb() {
 function bindPlomb() {
   const s = E2, fo = $('.forme');
   if (fo) { const wmax = fo.parentElement.clientWidth - (s.st === 'presse' ? 10 : 24); fo.style.setProperty('--cw', Math.max(14, Math.min(30, Math.floor(wmax / 16.8))) + 'px'); }
+  /* la forme dans la galée dessinée : les plombs prennent toute la place de la galée, sans déborder */
+  if (fo && s.st === 'forme') { const st = getComputedStyle(fo), iw = fo.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), ih = fo.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
+    fo.style.setProperty('--cw', Math.max(12, Math.min(34, Math.floor(Math.min(iw / 14.6, (ih - 8) / 4 / 1.35)))) + 'px'); }
   /* dans le châssis de la presse dessinée, la forme est mise à l'échelle pour tenir entière */
   if (fo && s.st === 'presse') { const ch = fo.parentElement; fo.style.transform = ''; const k = Math.min(1, (ch.clientWidth - 6) / fo.offsetWidth, (ch.clientHeight - 6) / fo.offsetHeight); if (k < 1) fo.style.transform = `scale(${k.toFixed(3)})`; }
   if (s.st === 'essai') grab($('#sortE'), t => {
@@ -189,9 +192,10 @@ function balle() {
 }
 /* le barreau de la presse : on le tire vers soi */
 function levier() {
+  ['tire.jpg', 'barreau.png'].forEach(f => { new Image().src = 'img/E2-PRESSE-' + f; });
   const L = $('#levier'); if (!L || !L.classList.contains('on')) return;
   L.style.touchAction = 'none'; let y0 = null;
-  const go = () => { L.classList.remove('on'); const box = $('#presse2'); if (box) { const im = box.querySelector('.pfond'); if (im) im.src = 'img/E2-PRESSE-tire.jpg'; box.classList.add('secoue'); } setTimeout(tirer, 380); };
+  const go = () => { L.classList.remove('on'); L.innerHTML = ''; const box = $('#presse2'); if (box) { const im = box.querySelector('.pfond'); if (im) im.src = 'img/E2-PRESSE-tire.jpg'; box.classList.add('secoue', 'tire'); } setTimeout(tirer, 380); };
   L.onpointerdown = e => { e.preventDefault(); try { L.setPointerCapture(e.pointerId); } catch (_) {} y0 = e.clientY; };
   L.onpointermove = e => { if (y0 !== null && e.clientY - y0 > 40) { y0 = null; go(); } };
   L.onpointerup = L.onpointercancel = () => { if (y0 !== null) { y0 = null; go(); } };
@@ -228,40 +232,64 @@ const PV2 = [
 const LANES = ['Le coffre', 'Baptiste', 'Mme Lambert'];
 const FX = t => 84 + (t - 15) * 100, LY = i => 48 + i * 38;
 const E3 = { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0 };
-const FZ = n => (window.innerWidth < 600 ? Math.round(n * 1.32 * 10) / 10 : n);
+const FZ = n => (window.innerWidth < 600 || window.innerHeight < 500 ? Math.round(n * 1.32 * 10) / 10 : n);
+/* la frise est écrite à l'encre dans le registre du greffier (dessin Gemini) : le pli central du registre est en x = 200 */
+const GUT = 200, VIGN = { 'Le coffre': 'E3-V-COFFRE.jpg', 'Baptiste': 'E3-V-BAPTISTE.jpg', 'Mme Lambert': 'E3-V-LAMBERT.jpg' };
 function drawFrise(ids, o = {}) {
   /* sur téléphone, la frise est petite : on grossit tous ses textes (même dessin, mêmes zones à toucher) */
-  let g = `<svg viewBox="0 0 400 ${o.drop ? 168 : 160}" class="frise${o.drop ? ' fdrop' : ''}" ${o.drop ? 'data-drop="frise"' : ''} role="img" aria-label="Frise de 15 h à 18 h"><g font-family="IM Fell English" font-size="${FZ(12)}" fill="#2A1A0E">`;
-  if (o.drop) for (let t = 15; t <= 18; t += .25) g += `<line x1="${FX(t)}" y1="24" x2="${FX(t)}" y2="146" stroke="#C9B78F" stroke-width=".6"/>`;
-  [15, 16, 17, 18].forEach(t => { g += `<line x1="${FX(t)}" y1="20" x2="${FX(t)}" y2="146" stroke="#5A3A1C" stroke-dasharray="2 3"/><text x="${FX(t)}" y="14" text-anchor="middle">${t} h</text>`; });
+  const H = o.drop ? 168 : 166;
+  let g = `<svg viewBox="0 0 400 ${H}" class="frise${o.drop ? ' fdrop' : ''}" ${o.drop ? 'data-drop="frise"' : ''} role="img" aria-label="Frise de 15 h à 18 h"><defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="4" stroke="#6B4A2A" stroke-width="1" stroke-opacity=".5"/></pattern>
+    <filter id="rough" x="-2%" y="-20%" width="104%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+    <radialGradient id="waxR" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#D0473A"/><stop offset=".6" stop-color="#9E2318"/><stop offset="1" stop-color="#6A140D"/></radialGradient>
+    <radialGradient id="waxB" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#8A6A4A"/><stop offset=".6" stop-color="#5A3A22"/><stop offset="1" stop-color="#3A2414"/></radialGradient>
+    <clipPath id="pli"><rect x="-60" y="-20" width="${GUT - 3.5 + 60}" height="220"/><rect x="${GUT + 3.5}" y="-20" width="260" height="220"/></clipPath>
+    <clipPath id="vc"><circle cx="0" cy="0" r="13"/></clipPath>
+    <linearGradient id="gut" x1="0" x2="1"><stop offset="0" stop-color="#5A3C1E" stop-opacity="0"/><stop offset=".5" stop-color="#3C2310" stop-opacity=".32"/><stop offset="1" stop-color="#5A3C1E" stop-opacity="0"/></linearGradient>
+  </defs><g font-family="IM Fell English" font-size="${FZ(12)}" fill="#3B2414"${o.flat ? '' : ' clip-path="url(#pli)"'}>`;
+  if (o.drop) for (let t = 15; t <= 18; t += .25) g += `<line x1="${FX(t)}" y1="24" x2="${FX(t)}" y2="146" stroke="#B79F78" stroke-opacity=".45" stroke-width=".6"/>`;
+  [15, 16, 17, 18].forEach(t => { g += `<line x1="${FX(t)}" y1="20" x2="${FX(t)}" y2="146" stroke="#6B4A2A" stroke-opacity=".55" stroke-dasharray="2 3"/><text x="${FX(t)}" y="14" text-anchor="middle">${t} h</text>`; });
   if (o.drop) [15.25, 15.5, 15.75, 16.25, 16.5, 16.75, 17.25, 17.5, 17.75].forEach(t => { g += `<text x="${FX(t)}" y="15" text-anchor="middle" font-size="${FZ(8.5)}" fill="#7A6444">${Math.round((t % 1) * 60)}</text>`; });
-  if (o.zone) g += `<rect x="${FX(15.5)}" y="22" width="${FX(18) - FX(15.5)}" height="124" fill="rgba(142,42,33,.12)"/><text x="${(FX(15.5) + FX(18)) / 2}" y="158" text-anchor="middle" font-size="${FZ(10)}" fill="#8E2A21">la bannière disparaît entre 15 h 30 et 18 h</text>`;
-  LANES.forEach((l, i) => { const y = LY(i); g += `<line x1="${FX(15)}" y1="${y}" x2="${FX(18)}" y2="${y}" stroke="#A8916A" stroke-width="1"/><text x="2" y="${y + 4}" font-size="${FZ(11.5)}">${l}</text>`; });
+  /* la zone rouge : un lavis ; sa légende sur la page de droite, en deux lignes, jamais dans le pli */
+  if (o.zone) g += `<rect x="${FX(15.5)}" y="22" width="${FX(18) - FX(15.5)}" height="124" fill="rgba(160,30,20,.12)"/><text x="300" y="${H - 15}" text-anchor="middle" font-size="${FZ(9.5)}" fill="#8E2A21" font-style="italic">la bannière disparaît</text><text x="300" y="${H - 4}" text-anchor="middle" font-size="${FZ(9.5)}" fill="#8E2A21" font-style="italic">entre 15 h 30 et 18 h</text>`;
+  LANES.forEach((l, i) => { const y = LY(i); g += `<line x1="${FX(15)}" y1="${y}" x2="${FX(18)}" y2="${y}" stroke="#7A5A36" stroke-width="1.2"/><text x="33" y="${y + 3.5}" font-size="${FZ(9.2)}">${l}</text>`; });
   PV2.filter(c => ids.includes(c.id) && c.lane).forEach(c => { const y = LY(LANES.indexOf(c.lane)), hit = o.hits ? ` data-hit="${c.id}" class="hit"` : '';
-    g += c.t1 > c.t0 ? `<g${hit}><rect x="${FX(c.t0)}" y="${y - 8}" width="${FX(c.t1) - FX(c.t0)}" height="16" rx="4" fill="#22385A"/><text x="${(FX(c.t0) + FX(c.t1)) / 2}" y="${y + 4}" text-anchor="middle" fill="#EDE2C6" font-size="${FZ(10)}">${c.lab}</text></g>`
-      : `<g${hit}><circle cx="${FX(c.t0)}" cy="${y}" r="${o.hits ? 9 : 7}" fill="${c.lane === 'Mme Lambert' ? '#8E2A21' : '#22385A'}"/><text x="${FX(c.t0)}" y="${y + 20}" text-anchor="${c.t0 >= 18 ? 'end' : 'middle'}" font-size="${FZ(10)}">${c.lab}</text>${o.hits ? `<rect x="${FX(c.t0) - 22}" y="${y - 16}" width="44" height="40" fill="transparent"/>` : ''}</g>`; });
-  return g + '</g></svg>';
+    if (c.t1 > c.t0) { const x0 = FX(c.t0), x1 = FX(c.t1);
+      /* le mot de la bande ne tombe jamais dans le pli : on le met sur la plus grande des deux moitiés */
+      let tx = (x0 + x1) / 2; if (x0 < GUT && x1 > GUT && Math.abs(tx - GUT) < 30) tx = GUT - x0 > x1 - GUT ? (x0 + GUT) / 2 : (GUT + x1) / 2;
+      g += `<g${hit}><rect x="${x0}" y="${y - 8}" width="${x1 - x0}" height="16" rx="2" fill="url(#hatch)" stroke="#4A2E18" stroke-width="1.1" filter="url(#rough)"/><text x="${tx}" y="${y + 4}" text-anchor="middle" fill="#2E1A0C" font-style="italic" paint-order="stroke" stroke="#F1E6CC" stroke-width="3" font-size="${FZ(10)}">${c.lab}</text></g>`; }
+    else g += `<g${hit}><circle cx="${FX(c.t0)}" cy="${y}" r="${o.hits ? 10 : 8.5}" fill="url(#${c.lane === 'Mme Lambert' ? 'waxR' : 'waxB'})" style="filter:drop-shadow(0 1px 1.5px rgba(40,15,5,.5))"/><text x="${FX(c.t0)}" y="${y + 21}" text-anchor="${c.t0 >= 18 ? 'end' : 'middle'}" font-size="${FZ(10)}">${c.lab}</text>${o.hits ? `<rect x="${FX(c.t0) - 22}" y="${y - 16}" width="44" height="40" fill="transparent"/>` : ''}</g>`; });
+  g += '</g>';
+  /* les vignettes au début de chaque ligne, puis l'ombre du pli, par-dessus l'encre */
+  LANES.forEach((l, i) => { g += `<g transform="translate(15 ${LY(i)})"><circle r="14.5" fill="#EADFC2" stroke="#6B4A2A" stroke-width="1.2"/><image href="img/${VIGN[l]}" x="-13" y="-13" width="26" height="26" clip-path="url(#vc)"/></g>`; });
+  return g + (o.flat ? '' : `<rect x="${GUT - 12}" y="0" width="24" height="${H}" fill="url(#gut)" pointer-events="none"/>`) + '</svg>';
 }
-function friseSvg() { return drawFrise(PV2.map(c => c.id), { zone: true }); }
+/* le registre ouvert : la frise sur ses pages, la rumeur sur le papier froissé, et, à la fin, la minute du greffier */
+function regHtml(svg, o = {}) {
+  const rum = o.drop ? `<div class="rumeur" data-drop="rumeur"><b>La rumeur</b>${E3.rum.map(id => `<i>${PV2.find(z => z.id === id).who}</i>`).join('')}</div>`
+    : `<div class="rumeur"><b>La rumeur</b>${E3.rum.map(id => `<i>${PV2.find(z => z.id === id).who}</i>`).join('')}</div>`;
+  return `<div class="reg">${svg}${rum}${o.minute ? `<div class="minute"><b>Minute du greffier</b><br>${o.minute}</div>` : ''}</div>`;
+}
+function friseSvg() { return drawFrise(PV2.map(c => c.id), { zone: true, flat: true }); }
 function openTem() { Object.assign(E3, { i: 0, placed: [], rum: [], phase: 1, fb: null, hint: 0, err: 0, q: null, qa: null }); C.pv = []; renderTem(); $('#genBox').dataset.lock = 1; }
 function renderTem() {
   const s = E3, c = PV2[s.i]; let h = '<h3>Les témoins</h3>';
   if (s.phase === 1) {
     h += `<p class="desc">Le maire : « Que chaque témoin vienne dire ce qu\u2019il a VU. Pas ce qu\u2019il croit ! » Fais glisser chaque déposition : <b>sur la frise</b>, à la bonne ligne et à la bonne heure, si c\u2019est un fait ; <b>dans la rumeur</b>, si c\u2019est une opinion.</p>`;
-    h += `<div class="e3top">${drawFrise(s.placed, { drop: true })}<div class="rumeur" data-drop="rumeur"><b>La rumeur</b>${s.rum.map(id => `<i>${PV2.find(z => z.id === id).who}</i>`).join('')}</div></div>`;
-    h += `<p class="lbl">Témoin ${s.i + 1} sur ${PV2.length}</p><div class="wit"><img src="img/${c.img}" alt=""><div id="dep" class="dep"><small>${c.who}</small>« ${c.text} »</div></div>`;
+    /* téléphone à l'horizontale : le registre et le témoin côte à côte, pour glisser sans faire défiler */
+    h += `<div class="e3row">${regHtml(drawFrise(s.placed, { drop: true }), { drop: true })}<div class="e3side"><p class="lbl">Témoin ${s.i + 1} sur ${PV2.length}</p><div class="wit"><img src="img/${c.img}" alt=""><div id="dep" class="dep"><small>${c.who}</small>« ${c.text} »</div></div></div></div>`;
     h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn" onclick="e3hint()">${s.hint < 2 ? 'Un indice' : 'Place-le pour moi'}</button></div>`;
     h += arch(s.i === 0 ? 'Toute la ville accuse Baptiste. Un bon enquêteur, lui, trie : ce qu\u2019on a VU, et ce qu\u2019on PENSE.' : s.rum.length && s.rum[s.rum.length - 1] === PV2[s.i - 1].id ? 'Une rumeur de plus. Ça fait du bruit, mais ça ne prouve rien.' : 'Un fait de plus sur la frise. Elle se remplit.');
   } else if (s.phase === 2 && s.q !== 'non') {
     /* d'abord la question, avec une vraie réponse ; ensuite seulement, on cherche sur la frise */
-    h += `<p class="desc">Tous les faits sont en place. La zone rouge : le moment où la bannière a pu disparaître.</p>${drawFrise(s.placed, { zone: true })}`;
+    h += `<p class="desc">Tous les faits sont en place. La zone rouge : le moment où la bannière a pu disparaître.</p>${regHtml(drawFrise(s.placed, { zone: true }))}`;
     h += `<div class="b3q on"><label>Toute la ville accuse Baptiste. D\u2019après la frise, a-t-il pu prendre la bannière ?</label>${s.qa === 'non' ? '<b>Non, impossible</b>' : `<span><button class="mbtn" onclick="e3q('oui')">Oui, il a pu</button><button class="mbtn" onclick="e3q('non')">Non, impossible</button></span>`}</div>`;
-    h += fb(s.fb) + (s.qa === 'non' ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3go()">Alors, qui ? Chercher sur la frise \u2192</button></div>' : '') + arch(s.qa === 'non' ? 'Baptiste est hors de cause. Mais la bannière, elle, a bien disparu\u2026' : 'Les faits, rien que les faits. Alors, Baptiste a-t-il pu faire le coup ?');
+    h += fb(s.fb) + (s.qa === 'non' ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3go()">Qui a pu l\u2019emporter ? Chercher sur la frise \u2192</button></div>' : '') + arch(s.qa === 'non' ? 'Baptiste est hors de cause. Mais la bannière, elle, a bien disparu\u2026' : 'Les faits, rien que les faits. Alors, Baptiste a-t-il pu faire le coup ?');
   } else if (s.phase === 2) {
-    h += `<p class="desc">Baptiste n\u2019a jamais été seul. <b>Alors qui ? Touche, sur la frise, le point ou la bande qui cloche.</b></p>${drawFrise(s.placed, { zone: true, hits: true })}`;
+    h += `<p class="desc">Baptiste n\u2019a jamais été seul. <b>Alors, qui a été vu avec quelque chose de long pendant la zone rouge ? Touche-le sur la frise.</b></p>${regHtml(drawFrise(s.placed, { zone: true, hits: true }))}`;
     h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn" onclick="e3hint()">${s.hint < 2 ? 'Un indice' : 'Montre-moi'}</button></div>` + arch('Si ce n\u2019est pas Baptiste\u2026 quelqu\u2019un d\u2019autre a été vu pendant la zone rouge. Cherche bien.');
   } else {
-    h += drawFrise(s.placed, { zone: true }) + fb(s.fb) + '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3end()">Au relais du coche \u2192</button></div>' + arch('Innocent jusqu\u2019à preuve du contraire. C\u2019est écrit dans la Déclaration, en plus.');
+    h += regHtml(drawFrise(s.placed, { zone: true }), { minute: s.fb && s.fb.t }) + `<div class="fbmob">${fb(s.fb)}</div>` + '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3end()">Au relais du coche \u2192</button></div>' + arch('Innocent jusqu\u2019à preuve du contraire. C\u2019est écrit dans la Déclaration, en plus.');
   }
   modal(h, 'wide');
   if (s.phase === 1) grab($('#dep'), e3drop);
@@ -294,11 +322,11 @@ function e3q(r) { const s = E3;
   keepScroll(renderTem); }
 function e3go() { const s = E3; s.q = 'non'; s.fb = null; fx('pick'); renderTem(); const m = $('.frise'); if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function e3tap(id) { const s = E3;
-  if (id === 're') { s.phase = 3; s.fb = { t: 'Baptiste est innocent : de 15 h à 18 h, il n\u2019est jamais seul, et jamais à la mairie. Mme Lambert, elle, sort de la mairie avec un long paquet à 15 h 45, en pleine zone rouge.', ok: true }; fx('unlock'); }
+  if (id === 're') { s.phase = 3; s.fb = { t: 'Baptiste est innocent : de 15 h à 18 h, il n\u2019est jamais seul, et jamais à la mairie. Mme Lambert, elle, sort de la mairie avec un long paquet à 15 h 45, en pleine zone rouge. Ça ne prouve pas qu\u2019elle l\u2019a volée : c\u2019est une piste. Allons voir au relais du coche.', ok: true }; fx('unlock'); }
   else { s.fb = { t: { pa: 'Baptiste ? À l\u2019écurie, au bout de la ville, avec le palefrenier. Il n\u2019a pas pu être à la mairie.', ro: 'Baptiste, encore : avec Garnier, sous les yeux de Rose. Jamais seul.', gr: 'Ça, c\u2019est normal : la bannière est dans le coffre à 15 h 30. Mais qui l\u2019a emportée ensuite ?', ma: 'Le coffre vide à 18 h : on le savait. Qui a été vu, entre-temps, avec quelque chose de long ?' }[id] }; fx('deny'); }
   keepScroll(renderTem); }
 function e3hint() { const s = E3, c = PV2[s.i];
   if (s.phase === 2) { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Cherche, dans la zone rouge, quelqu\u2019un qui sort de la mairie.', 'Une seule personne a été vue avec un long paquet, pendant la zone rouge.'][s.hint], ok: true }; s.hint++; return keepScroll(renderTem); } return e3tap('re'); }
   if (s.hint < 2) { s.fb = { t: 'Indice : ' + (c.ans === 'opi' ? [`${c.who} a-t-${'il'} VU quelque chose ? Ou dit-${'il'} ce qu\u2019${'il'} pense ?`, 'C\u2019est une opinion : elle va dans la rumeur.'] : ['Ce que dit ' + c.whoL + ', on peut le vérifier : c\u2019est un fait. Cherche sa ligne, puis son heure.', `${c.who} parle ${c.about} : ligne « ${c.lane} », ${c.when}.`])[s.hint], ok: true }; s.hint++; return keepScroll(renderTem); }
   e3ok(c, c.ans === 'opi' ? 'rum' : 'frise'); }
-function e3end() { S.e3 = true; C.frise = true; note('Baptiste est innocent. Mme Lambert avait le long paquet.', true); bump('La frise est dans ton carnet'); delete $('#genBox').dataset.lock; closeModal(); FLOW.RELAIS(); }
+function e3end() { S.e3 = true; C.frise = true; note('Baptiste est innocent. Mme Lambert a été vue avec un long paquet.', true); bump('La frise est dans ton carnet'); delete $('#genBox').dataset.lock; closeModal(); FLOW.RELAIS(); }

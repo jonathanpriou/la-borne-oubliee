@@ -125,6 +125,9 @@
 .presse2.illu .forme { flex: none; background: rgba(20,22,26,.35); border: 0; }
 .presse2.illu .feuille { left: 0; right: 0; top: 0; bottom: 0; }
 .presse2.illu .balle { left: 3%; top: 30%; }
+/* le barreau tiré passe DEVANT la feuille et la forme (découpé dans le dessin « tiré », même cadrage) */
+.presse2.illu .pbar { position: absolute; left: 67.25%; top: 23.556%; width: 25%; height: 72.333%; pointer-events: none; z-index: 5; display: none; }
+.presse2.illu.tire .pbar { display: block; }
 .levier2 { position: absolute; left: 84.5%; top: 14%; width: 11%; height: 84%; border-radius: 14px; cursor: grab; touch-action: none; }
 .levier2.on { box-shadow: 0 0 0 3px rgba(240,185,90,.8), 0 0 18px 6px rgba(240,185,90,.5); animation: lueur2 1.4s ease-in-out infinite; }
 .levier2 span { position: absolute; left: 50%; top: -2px; transform: translate(-50%, -100%); white-space: nowrap; padding: 3px 8px; background: #2A1A0E; color: #F3E9D2; font-family: 'Patrick Hand SC', cursive; font-size: 15px; }
@@ -132,3 +135,53 @@
 .presse2.secoue { animation: secoue2 .45s ease; }
 @keyframes secoue2 { 25% { transform: translate(-3px, 2px); } 50% { transform: translate(3px, -1px); } 75% { transform: translate(-2px, 1px); } }
 @media (max-width: 520px) { .presse2.illu .balle { width: 46px; height: 46px; } .levier2 span { font-size: 12px; } }
+
+/* ===== les témoins : la frise à l'encre dans le registre du greffier (dessin Gemini) ===== */
+.reg { position: relative; aspect-ratio: 16 / 9; background: #2F4A33 url(img/E3-REGISTRE-fond.jpg) center / cover; border: 2px solid #2A1A0E; margin: 6px 0; }
+.reg .frise { position: absolute; left: 21.7%; top: 12%; width: 57%; height: auto; margin: 0; background: transparent; border: 0; mix-blend-mode: multiply; }
+.reg .rumeur { position: absolute; left: 83.2%; top: 59%; width: 12.5%; height: 28%; padding: 4px 2px; background: transparent; border: 0; border-radius: 0; transform: rotate(-6deg); overflow: hidden; }
+.reg .rumeur b { font-family: 'Patrick Hand SC', cursive; font-weight: 400; font-size: 13px; color: #5A3A1C; }
+.reg .rumeur i { font-size: 10px; }
+.reg .rumeur.hov { background: rgba(240,185,90,.25); }
+/* la minute s'écrit en deux colonnes, une par page : jamais dans le pli */
+.reg .minute { position: absolute; left: 22.9%; top: 60%; width: 54.6%; columns: 2; column-gap: 9%; font-family: 'IM Fell English', serif; font-style: italic; font-size: 14px; line-height: 1.42; color: #3B2414; transform: rotate(-.6deg); }
+.reg .minute b { font-style: normal; font-family: 'Patrick Hand SC', cursive; color: #7A1E14; font-weight: 400; }
+.fbmob { display: none; }
+@media (max-width: 760px) {
+  /* sur téléphone : seulement les pages du registre, la frise en pleine largeur ; la rumeur et la minute en dessous */
+  .reg { aspect-ratio: auto; background: #E9DCBC url(img/E3-REGISTRE-fond.jpg) center top -8vw / 170% auto no-repeat; padding: 5% 5% 4%; }
+  .reg .frise { position: relative; left: 0; top: 0; width: 100%; }
+  .reg .rumeur { position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 40px; margin: 8px auto 0; padding: 6px 10px; background: #EFE6D2; border: 1px solid #A8916A; box-shadow: 2px 3px 0 rgba(0,0,0,.25); flex-direction: row; flex-wrap: wrap; gap: 4px; justify-content: center; transform: rotate(-1.2deg); }
+  .reg .rumeur b { font-size: 13px; width: 100%; text-align: center; } .reg .rumeur i { font-size: 11px; }
+  .reg .minute { display: none; } .fbmob { display: block; }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  .e3row { display: flex; gap: 10px; align-items: flex-start; }
+  .e3row .reg { flex: 0 0 60%; margin: 0; }
+  .e3row .e3side { flex: 1; min-width: 0; }
+  .e3row .e3side .lbl { margin-top: 0; }
+  .e3row .wit img { width: 54px; height: 54px; }
+}
+
+/* ===== le billet de plomb : l'établi de Garnier dessiné (Gemini), la galée en haut, la casse en bas ===== */
+.atel2.illu { padding: 0; aspect-ratio: 16 / 9; background: #6B4A2A url(img/E2-CASSE-fond.jpg) center / cover; border: 2px solid #2A1A0E; }
+.atel2.illu .forme { position: absolute; left: 21.8%; top: 13.3%; width: 56.4%; height: 26.7%; max-width: none; padding: .4% 1.5%; background: transparent; border: 0; justify-content: center; gap: 2px; }
+.atel2.illu .lbl { display: none; }
+.atel2.illu .casse { position: absolute; left: 20.5%; top: 53%; width: 59.2%; height: 38%; padding: 0; gap: 0; background: transparent; border: 0; grid-template-rows: 1fr 1fr; }
+.atel2.illu .cas { background: transparent; box-shadow: none; align-items: flex-end; padding: 0 0 9%; }  /* le plomb dans le bas du cassetin, devant le tas */
+.atel2.illu .so { background: linear-gradient(135deg, #A4A9AF, #737980 55%, #50565D); color: #1E2125; border-color: #2B2E33; box-shadow: 0 2px 3px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+.atel2.illu .so.hole { background: rgba(30,20,12,.55); box-shadow: inset 0 2px 5px rgba(0,0,0,.7), 0 0 0 2px rgba(240,185,90,.9); border-color: transparent; }
+.atel2.illu .so.hole.hov { box-shadow: inset 0 2px 5px rgba(0,0,0,.7), 0 0 0 3px #F0B95A, 0 0 12px rgba(240,185,90,.8); }
+.atel2.illu .so.sp { background: transparent; box-shadow: none; border: 0; }
+.atel2.illu .miroir { right: auto; left: 85.6%; top: 9.6%; width: 10.6%; height: auto; aspect-ratio: 1; border: 5px solid #B08A3E; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.atel2.illu .miroir::after { display: none; }
+@media (max-width: 760px) {
+  /* téléphone : la galée puis la casse, chacune en pleine largeur (deux morceaux du même dessin) */
+  .atel2.illu { aspect-ratio: auto; background: none; border: 0; display: flex; flex-direction: column; gap: 8px; }
+  .atel2.illu .forme { position: relative; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 622 / 210; padding: 5% 5.5%; box-sizing: border-box; background: url(img/E2-CASSE-fond.jpg) 50.3% 12.8% / 160.8% auto; border: 2px solid #2A1A0E; }
+  .atel2.illu .casse { position: relative; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 624 / 248; padding: 3%; box-sizing: border-box; background: url(img/E2-CASSE-fond.jpg) 50% 89.8% / 160.3% auto; border: 2px solid #2A1A0E; }
+  .atel2.illu .casse .so { --cw: 30px; }
+  .atel2.illu .miroir { left: auto; right: -6px; top: -14px; width: 56px; border-width: 4px; }
+}
+/* écran bas (téléphone à l'horizontale) : le dessin tient entier dans la hauteur */
+@media (min-width: 761px) { .atel2.illu, .presse2.illu { max-width: min(100%, calc((100vh - 30px) * 16 / 9)); margin-left: auto; margin-right: auto; } }
