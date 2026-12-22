@@ -188,3 +188,21 @@
 /* la carte du chef-lieu : la marche à suivre, en étapes numérotées */
 .etapes { margin: 4px 0 8px; padding-left: 22px; font-size: 15px; line-height: 1.4; }
 .etapes li { margin: 2px 0; }
+.etapes li.fait { color: #5A7A3A; } .etapes li.fait::after { content: ' \2713'; font-weight: 700; }
+
+/* ===== l'essai du plomb : l'établi de Garnier dessiné (Gemini) : la pierre à encre et une feuille ===== */
+.essai.illu { position: relative; display: block; aspect-ratio: 16 / 9; margin: 6px auto 10px; background: #6B4A2A url(img/E2-ESSAI-fond.jpg) center / cover; border: 2px solid #2A1A0E; }
+.essai.illu .sortw { position: absolute; left: 9%; top: 50%; width: 12%; transform: translateY(-50%); }
+.essai.illu .sortbig { width: 100%; height: auto; aspect-ratio: 64 / 84; background: linear-gradient(135deg, #A4A9AF, #737980 55%, #50565D); box-shadow: 0 4px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+.essai.illu .sortbig span { font-size: clamp(26px, 5.5vw, 54px); }
+.essai.illu .sortbig:not(.ink) span { color: #E9ECEF; }
+.essai.illu .sortbig.ink span { color: #0B0B0B; text-shadow: none; }
+.essai.illu small { white-space: nowrap; font-family: 'Patrick Hand SC', cursive; font-size: 14px; color: #2A1A0E; background: rgba(251,244,226,.92); padding: 1px 8px; border: 1px solid #5A3A1C; }
+.essai.illu .encrier { position: absolute; left: 36%; top: 25%; width: 28%; height: 52%; padding: 0; justify-content: flex-end; }
+.essai.illu .encrier i { display: none; }
+.essai.illu .encrier small { margin-bottom: -14%; }
+.essai.illu .papier { position: absolute; left: 69%; top: 22%; width: 23%; height: 58%; background: transparent; border: 0; box-shadow: none; }
+.essai.illu .papier .imp { font-size: clamp(40px, 9vw, 110px); color: #171310; opacity: .9; }
+.essai.illu [data-drop].hov { outline: 3px solid #F0B95A; outline-offset: 2px; }
+@media (max-width: 760px) { .essai.illu small { font-size: 11px; padding: 0 4px; } }
+@media (min-width: 761px) { .essai.illu { max-width: min(100%, calc((100vh - 30px) * 16 / 9)); } }

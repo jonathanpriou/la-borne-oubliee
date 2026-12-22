@@ -33,7 +33,7 @@ function regleSvg() {
 function clockSvg() {
   const h = Math.floor(E1.t / 60) % 12, m = E1.t % 60, ah = (h + m / 60) * 30, am = m * 6, P = Math.PI / 180;
   return `<svg id="clk" viewBox="0 0 200 200" aria-label="Horloge réglée sur ${hm(E1.t)}"><circle cx="100" cy="100" r="92" fill="#F6F1E4" stroke="#2A1A0E" stroke-width="4"/>${[...Array(12)].map((_, i) => `<text x="${100 + 74 * Math.sin(i * 30 * P)}" y="${106 - 74 * Math.cos(i * 30 * P)}" text-anchor="middle" font-family="IM Fell English" font-size="16" fill="#2A1A0E">${['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'][i]}</text>`).join('')}
-  <line x1="100" y1="100" x2="${100 + 44 * Math.sin(ah * P)}" y2="${100 - 44 * Math.cos(ah * P)}" stroke="#2A1A0E" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="100" x2="${100 + 66 * Math.sin(am * P)}" y2="${100 - 66 * Math.cos(am * P)}" stroke="#8E2A21" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#2A1A0E"/></svg>`;
+  <line id="hh" x1="100" y1="100" x2="${100 + 44 * Math.sin(ah * P)}" y2="${100 - 44 * Math.cos(ah * P)}" stroke="#2A1A0E" stroke-width="6" stroke-linecap="round"/><line id="mh" x1="100" y1="100" x2="${100 + 66 * Math.sin(am * P)}" y2="${100 - 66 * Math.cos(am * P)}" stroke="#8E2A21" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#2A1A0E"/></svg>`;
 }
 const AFFICHE = `<div class="affiche"><p class="af-orn">\u2766</p><p class="af-t">Fête de la Fédération</p><p class="af-s">de la ville de Mirebourg</p><p class="af-d">Mercredi 14 juillet 1790</p><hr>
   <p>Rassemblement des gardes nationales et des citoyens sur la place, à <b>9 heures trois quarts</b>.</p>
@@ -71,12 +71,19 @@ function e1band(id) { if (E1.ph !== 'bands') return; const want = BANDS[E1.chain
     E1.fb = { t: E1.err > 1 ? `Pas encore ${b.full.toLowerCase()}. Sur l\u2019affiche, juste après ${prev}, il y a : ${want.full.toLowerCase()}.` : `Pas dans cet ordre. Relis l\u2019affiche : qu\u2019est-ce qui vient juste après ${prev} ?` }; fx('deny'); }
   keepScroll(renderHeure); }
 function e1move(d) { if (E1.solved) return; E1.t = Math.min(14 * 60, Math.max(8 * 60, E1.t + d)); E1.fb = null; fx('wheel'); keepScroll(renderHeure); }
-function e1drag() { const svg = $('#clk'); if (!svg || E1.solved) return; svg.style.touchAction = 'none'; let last = null;
+/* la grande aiguille suit le doigt : on lit l'angle du doigt, on le cale sur 5 minutes, et passer par XII change l'heure.
+   Les aiguilles sont déplacées sur place (on ne redessine pas l'horloge sous le doigt, sinon le geste se perd sur iPhone et iPad). */
+function e1hands() { const P = Math.PI / 180, h = Math.floor(E1.t / 60) % 12, m = E1.t % 60, ah = (h + m / 60) * 30, am = m * 6, hh = $('#hh'), mh = $('#mh');
+  if (hh) { hh.setAttribute('x2', 100 + 44 * Math.sin(ah * P)); hh.setAttribute('y2', 100 - 44 * Math.cos(ah * P)); }
+  if (mh) { mh.setAttribute('x2', 100 + 66 * Math.sin(am * P)); mh.setAttribute('y2', 100 - 66 * Math.cos(am * P)); }
+  const big = $('.clockbtn .big'); if (big) big.textContent = hm(E1.t); $('#clk').setAttribute('aria-label', 'Horloge réglée sur ' + hm(E1.t)); }
+function e1drag() { const svg = $('#clk'); if (!svg || E1.solved) return; svg.style.touchAction = 'none'; let on = false;
   const ang = e => { const r = svg.getBoundingClientRect(); return (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI + 360) % 360; };
-  svg.onpointerdown = e => { svg.setPointerCapture(e.pointerId); last = ang(e); e.preventDefault(); };
-  svg.onpointermove = e => { if (last === null) return; const a = ang(e); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; const st = Math.trunc(d / 30);
-    if (st) { last += st * 30; E1.t = Math.min(14 * 60, Math.max(8 * 60, E1.t + st * 5)); E1.fb = null; fx('wheel'); const old = $('#clk'); old.outerHTML = clockSvg(); $('.clockbtn .big').textContent = hm(E1.t); e1drag(); const n = $('#clk'); try { n.setPointerCapture(e.pointerId); } catch (_) {} n.onpointermove = svg.onpointermove; n.onpointerup = svg.onpointerup; } };
-  svg.onpointerup = svg.onpointercancel = () => { last = null; }; }
+  const turn = e => { const m = Math.round(ang(e) / 30) * 5 % 60; let d = m - E1.t % 60; if (d > 30) d -= 60; if (d < -30) d += 60;
+    if (!d) return; const t = Math.min(14 * 60, Math.max(8 * 60, E1.t + d)); if (t === E1.t) return; E1.t = t; E1.fb = null; fx('wheel'); e1hands(); };
+  svg.onpointerdown = e => { on = true; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); turn(e); };
+  svg.onpointermove = e => { if (on) turn(e); };
+  svg.onpointerup = svg.onpointercancel = () => { if (!on) return; on = false; const f = $('#genBox .fb'); if (f) f.remove(); }; }
 function e1check() { if (E1.t === 12 * 60) { E1.solved = true; E1.fb = { t: '9 h 45 + 1 h 10 = 10 h 55 ; + 15 min = 11 h 10 ; + 35 min = 11 h 45 ; + 15 min = midi. Les cloches sonnent !', ok: true }; fx('unlock'); playSnd('cloches_midi', .8); }
   else { E1.fb = { t: `L\u2019horloge marque ${hm(E1.t)}. ` + (E1.t % 60 === 0 && E1.t !== 720 ? 'Les minutes sont justes : regarde la petite aiguille, celle des heures.' : 'Regarde sur la réglette où finit la dernière bande, le discours.') }; fx('deny'); }
   keepScroll(renderHeure); }
@@ -110,24 +117,28 @@ function tirageHtml() {
   let n = 0; const enc = c => c === ' ' ? ' ' : `<i style="opacity:${(0.78 + ((n++ * 37) % 23) / 100).toFixed(2)};--dy:${(((n * 53) % 5) - 2) * 0.35}px">${c}</i>`;
   return `<div class="tirage" role="img" aria-label="La feuille imprimée : ${FORME.join(' ')}"><div class="tir-in">${FORME.map(l => `<p>${[...l].map(enc).join('')}</p>`).join('')}<span class="tir-filet"></span></div></div>`;
 }
+/* la marche à suivre, en étapes numérotées ; une étape faite est cochée */
+const etapes = l => `<ol class="etapes">${l.map(([t, f]) => `<li${f ? ' class="fait"' : ''}>${t}</li>`).join('')}</ol>`;
 function renderPlomb() {
   const s = E2; let h = '<h3>Le billet de plomb</h3>', ar = '';
   if (s.st === 'essai') {
-    h += `<p class="desc">Garnier te tend un caractère de plomb : « Une lettre, c\u2019est un petit bloc de plomb. Encre-le, puis presse-le sur le papier. » Fais-le glisser sur l\u2019encre, puis sur la feuille.</p>
-    <div class="essai"><div class="sortw"><div id="sortE" class="sortbig${s.inkS ? ' ink' : ''}"><span>d</span></div><small>le caractère</small></div><div class="encrier" data-drop="encre"><i></i><small>l\u2019encre</small></div><div class="papier" data-drop="papier">${s.printed ? '<b class="imp">d</b>' : ''}</div></div>`;
+    h += `<p class="desc">Garnier te tend un caractère de plomb : « Une lettre, c\u2019est un petit bloc de plomb. Encre-le, puis presse-le sur le papier. »</p>
+    ${etapes([['Fais glisser le caractère sur l\u2019encre.', s.inkS], ['Puis fais-le glisser sur la feuille.', s.printed], ['Compare la lettre du plomb et la lettre imprimée.', s.printed]])}
+    <div class="essai illu"><div class="sortw"><div id="sortE" class="sortbig${s.inkS ? ' ink' : ''}"><span>d</span></div><small>le caractère</small></div><div class="encrier" data-drop="encre"><i></i><small>l\u2019encre</small></div><div class="papier" data-drop="papier">${s.printed ? '<b class="imp">d</b>' : ''}</div></div>`;
     h += fb(s.fb);
     if (s.printed) h += `<p class="q2">Maître Garnier</p><p class="bub">« Tu vois ? Sur le plomb, on dirait un <b>b</b>. Sur le papier, c\u2019est un <b>d</b>. Le plomb, c\u2019est la lettre vue dans un miroir. »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.st='forme';E2.fb=null;renderPlomb()">Au marbre, voir le billet \u2192</button></div>`;
     ar = s.printed ? 'À l\u2019envers sur le plomb, à l\u2019endroit sur le papier. Comme mes plumes dans une flaque.' : 'Un plomb, de l\u2019encre, une feuille. Garnier dit que c\u2019est simple. Garnier dit beaucoup de choses.';
   } else if (s.st === 'forme') {
     const n = Object.keys(s.fill).length;
-    h += `<p class="desc">Le billet de L\u2019Ombre, composé par Garnier. Mais l\u2019apprenti a renversé la casse : <b>cinq caractères manquent</b>. Garnier l\u2019a composé sans en comprendre le sens ; à toi de remettre les bons plombs, en les prenant dans la casse. Le <b>miroir d\u2019Archibald</b> montre ce qu\u2019un plomb imprimera : fais-le glisser dessus.</p>
+    h += `<p class="desc">Le billet de L\u2019Ombre, composé par Garnier. Mais l\u2019apprenti a renversé la casse : <b>cinq caractères manquent</b>. Garnier l\u2019a composé sans en comprendre le sens.</p>
+    ${etapes([['Pose le <b>miroir d\u2019Archibald</b> sur un plomb de la casse : il montre la lettre que ce plomb imprimera.', false], ['Fais glisser le bon plomb dans une case vide du billet (encadrée en or).', n >= 5], ['Quand les cinq cases sont remplies, encre et tire l\u2019épreuve.', false]])}
     <div class="atel2 illu" id="atel2">${formeHtml('edit')}<p class="lbl">La casse</p><div class="casse">${CASSE.map(c => `<span class="cas"><span class="so mv" data-ch="${c}"><b>${c}</b></span></span>`).join('')}</div><div id="miroir" class="miroir" aria-label="Le miroir d\u2019Archibald"><span></span></div></div>`;
     h += fb(s.fb) + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mbtn main" ${n < 5 ? 'disabled' : ''} onclick="E2.st='presse';E2.fb=null;renderPlomb()">Encrer et tirer l\u2019épreuve \u2192</button><button class="mbtn" onclick="e2hint()">${s.hint < 2 ? 'Un indice' : 'Fais-le pour moi'}</button></div>`;
     ar = n ? 'Touche un plomb posé pour le remettre dans la casse. Et mon miroir, prends-en soin : sept ans de malheur.' : 'Attention : dans la casse, toutes les lettres sont à l\u2019envers, comme dans un miroir. Un plomb qui a l\u2019air à l\u2019endroit… ne l\u2019est peut-être pas\u00a0! Pose mon miroir de poche dessus pour vérifier.';
   } else {
     const cells = Object.keys(s.cov).length, tot = document.querySelectorAll ? FORME.join('').replace(/ /g, '').length : 1;
     const desc = s.pulled && s.ok ? 'Garnier soulève la feuille de la presse. L\u2019encre est encore fraîche.' : !s.inked ? 'Frotte la balle d\u2019encre sur toute la forme : chaque plomb doit être noirci.' : !s.sheet ? 'La forme est encrée. Pose une feuille dessus.' : !s.pulled ? 'Tire le barreau de la presse vers toi, d\u2019un coup franc !' : '';
-    h += desc ? `<p class="desc">${desc}</p>` : '';
+    h += s.pulled && s.ok ? `<p class="desc">${desc}</p>` : etapes([['Frotte la balle d\u2019encre sur toute la forme : chaque plomb doit être noirci.', s.inked], ['Pose une feuille dessus.', s.sheet || s.pulled], ['Tire le barreau de la presse vers toi, d\u2019un coup franc !', s.pulled]]);
     /* la presse dessinée (Gemini), vue de dessus : la forme posée dans le châssis, le barreau à droite */
     h += `<div class="presse2 illu${s.pulled ? ' done tire' : ''}${s.pulled && s.ok ? ' fini' : ''}" id="presse2"><img class="pfond" src="img/E2-PRESSE-${s.pulled ? 'tire' : 'repos'}.jpg" alt="La presse de Garnier, vue de dessus">
       <div class="pchase">${formeHtml('print')}${s.sheet && !s.pulled ? '<div class="feuille"></div>' : ''}</div><img class="pbar" src="img/E2-PRESSE-barreau.png" alt="">${!s.inked ? '<div id="balle" class="balle" aria-label="La balle d\u2019encre"></div>' : ''}
