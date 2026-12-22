@@ -8,7 +8,7 @@ Object.assign(C, { indices: [], mots: [] });
 Object.assign(S, { e1: false, e2: false, e3: false, e4: false, goban: false });
 
 /* ---------------- Carnet ---------------- */
-const OBJ3 = [['frag1', 'Le premier fragment', 'Glissé dans un joint du rempart, derrière le motif.'], ['frag2', 'Le deuxième fragment', 'Plié dans la cendre du moule de la fibule.'],
+const OBJ3 = [['frag1', 'Le premier fragment', 'Glissé dans un joint du rempart, derrière le motif.'], ['frag2', 'Le deuxième fragment', 'Gardé par Goban dans son coffret : l’étrangère au petit livre l’avait oublié à la forge.'],
   ['frag3', 'Le troisième fragment', 'Cloué sous une ruche, chez Matu.'], ['frag4', 'Le quatrième fragment', 'Une étincelle du grand feu l’a fait briller.'],
   ['fibule', 'La fibule de bronze', 'Une fibule de la forge de Goban. Cinto l’a accrochée à ton épaule : « Pour te souvenir. »'], ['page3', 'La page de Léonie', 'Les quatre fragments réunis : la page est complète.']];
 const IND3 = { gardien: 'Le gardien de la porte : Lucius est sorti avec son mulet au coucher du soleil. Les portes ferment à la nuit.',
@@ -80,7 +80,8 @@ const ROOMS = {
     ] },
   place: { img: 'img/R-P6-C1.jpg', ratio: 1800 / 1011, amb: 'fete', where: 'LA PLACE DE L’OPPIDUM', focus: 50,
     narr: 'La place de l’oppidum, la veille du départ.',
-    hello: '', helloBulle: ['Ce soir, grand festin avant le départ ! Le chef a acheté une amphore de vin d’Italie, le vin le plus cher de la colline.', 'cinto', [62.9, 63]],
+    hello: '', get helloBulle() { const b = ['Ce soir, grand festin avant le départ ! Le chef a acheté une amphore de vin d’Italie, le vin le plus cher de la colline.', 'cinto', [62.9, 63]];
+      return S.vuDano ? b : [...b, () => voirDano()]; },  /* la première fois, Cinto enchaîne sur son frère Dano */
     nav: () => [null, null],
     hs: [
       { id: 'chariot', x: 15, y: 77, lab: 'Le chariot', say: 'Un chariot gaulois, aux roues cerclées de fer. Les Gaulois sont des champions de la roue.', note: 'Les Gaulois cerclaient de fer les roues de leurs chariots.' },
@@ -156,17 +157,22 @@ function onPanel(p, fr) {
 function sauver() { try { localStorage.setItem(SAVE3, JSON.stringify({ v: 1, stage: 'midi', C: { code: C.code, objets: C.objets, notes: C.notes } })); } catch (e) { /* stockage indisponible */ } }
 function reprise() { try { const s = JSON.parse(localStorage.getItem(SAVE3) || 'null'); return s && s.v === 1 && s.stage === 'midi' ? s : null; } catch (e) { return null; } }
 (() => { const s = reprise(), b = $('#bResume'); if (!s || !b) return; b.hidden = false;
-  b.onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); Object.assign(C, s.C); S.e1 = S.e2 = S.goban = S.vuForge = true; FLOW.MIDI(); }; })();
+  b.onclick = () => { audioInit(); if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); setSound(true); Object.assign(C, s.C); S.e1 = S.e2 = S.goban = S.vuForge = S.vuDano = true; FLOW.MIDI(); }; })();
 
 /* ---------------- Le fil du chapitre ---------------- */
 const mk = (arr, props) => arr.map((p, i) => Object.assign({}, p, typeof props === 'function' ? props(i) : props));
+/* sur la place, Cinto montre son grand frère : le joueur doit avoir vu Dano avant de lire son nom sur l'amphore */
+function voirDano() { if (S.vuDano) return; bulle('Et le grand bouclier rouge, là-bas, c’est celui de mon grand frère, Dano ! Demain, il part avec les guerriers.', 'cinto', [62.9, 63],
+  () => { S.vuDano = true; startSeq(SEQ.dano, () => goRoom('place'), 'LA PLACE DE L’OPPIDUM'); }); }
 const SEQ = {
   p1: mk(P.p1, i => ({ amb: 'museum', fx: ['push', null, 'push', 'swoop'][i], at: [[55, 40], null, [80, 38], null][i] })),
   p2a: mk(P.p2.slice(0, 2), i => ({ amb: 'colline', fx: i === 0 ? 'pan' : null })),
   p2b: mk(P.p2.slice(3), { amb: 'colline', fx: 'push', at: [38, 62] }),
   p3: mk(P.p3.map((p, i) => i === 3 ? Object.assign({}, p, { items: p.items.concat(P.p4[0].items.map(t => t.replace(/right: 10px; top: 10px; width: 210px;/, 'left: 12px; bottom: 12px; width: 230px;'))) }) : p), i => ({ amb: i === 0 ? 'colline' : 'oppidum', ev: i === 1 ? 'bascule' : null, era: 'oppidum', fx: ['glow', null, 'shake', 'pan'][i], at: i === 0 ? [40, 55] : null })),
   p4: mk(P.p4.slice(1, 3), i => ({ amb: 'oppidum', fx: ['spark', 'bounce'][i], at: [[22, 74], null][i] })),
-  p5: mk(P.p5.slice(2), i => ({ amb: 'forge', fx: ['pan', 'push', 'flicker'][i], at: [null, [27, 40], [50, 75]][i] })),
+  /* la case de Dano n'est plus au milieu de la conversation de Goban : on le découvre sur la place, avec Cinto */
+  p5: mk(P.p5.slice(3), i => ({ amb: 'forge', fx: ['push', 'flicker'][i], at: [[27, 40], [50, 75]][i] })),
+  dano: mk([P.p5[2]].map(p => Object.assign({}, p, { items: p.items.map(x => x.replace('Dano, son fils aîné, est', 'Dano, le grand frère de Cinto, est')) })), { amb: 'fete', fx: 'pan' }),
   p6: mk(P.p6.slice(1), i => ({ amb: 'place', fx: ['swoop', 'shake', 'push', null][i], at: i === 2 ? [45, 42] : null, snd: i === 1 ? 'foule_colere' : null })),
   p7: mk(P.p7, i => ({ amb: i === 1 || i === 2 ? 'frisson' : 'rempart', fx: ['sun', 'frisson', 'froid', 'push', null][i], at: [[75, 0], null, null, [55, 55], null][i], mus: i === 1 || i === 2 ? 'silence' : null })),
   p8: mk(P.p8.slice(1), i => ({ amb: 'tonnellerie', fx: ['flash', null, 'push', null][i], at: [[72, 80], null, [40, 55], null][i] })),

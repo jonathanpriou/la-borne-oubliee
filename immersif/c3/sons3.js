@@ -17,7 +17,7 @@ Object.assign(SCENES, {
   auj:         SC('open', 'earth', [['wind', .07], ['leaves', .03]], [['lark', 12000, 3000], ['car', 30000, 12000], ['sparrow', 6000]])
 });
 const MUSIC_OF = { museum: 'jour', colline: 'enquete', oppidum: 'gaule', forge: 'gaule', fete: 'gaule', place: 'mystere', rempart: 'gaule', frisson: 'silence', nuit: 'mystere', tonnellerie: 'gaule', porte: 'enquete', feu: 'feu', auj: 'enquete' };
-var SND_LIST = ['amb_musee', 'mus_jour', 'amb_campagne', 'mus_enquete', 'gravure', 'amb_oppidum', 'mus_gaule', 'amb_forge', 'foule_colere', 'mus_mystere', 'lingot', 'fonte',
+var SND_LIST = ['cor_midi', 'coffret', 'amb_musee', 'mus_jour', 'amb_campagne', 'mus_enquete', 'gravure', 'amb_oppidum', 'mus_gaule', 'amb_forge', 'foule_colere', 'mus_mystere', 'lingot', 'fonte',
   'sting_ombre', 'amb_nuit_oppidum', 'amb_tonnellerie', 'amb_feu', 'mus_feu'];
 var SND_FIRST = ['amb_musee', 'mus_jour', 'amb_campagne'];
 var REAL = {

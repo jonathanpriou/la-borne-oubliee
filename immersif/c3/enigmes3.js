@@ -56,7 +56,7 @@ function e1end() { S.e1 = true; frag(1); note('Le motif du rempart : deux animau
    on partage d'abord 100 g, puis on pèse 300 g de bronze sur la balance.
    ===================================================================== */
 const CU = [100, 50, 20, 10], SN = [20, 10, 5];
-const E2 = { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, trouve: false };
+const E2 = { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, ouvert: false, trouve: false, midi: false };
 /* La balance du bronzier, dessinée en vrai : le fléau penche d'autant plus que l'écart est grand (jusqu'à 12°),
    et les plateaux suivent ses bouts. Elle part de sa position d'avant, puis bascule avec un petit rebond. */
 const BAL = { cx: 793, cy: 344, L: [547, 360], R: [1047, 360] };
@@ -86,14 +86,20 @@ function balSvg(t) { const a0 = E2.ang || 0, dl = balDelta(BAL.L, a0), dr = balD
       <circle cx="547" cy="360" r="9" fill="#B08A3E" stroke="#4A3612" stroke-width="3"/><circle cx="1047" cy="360" r="9" fill="#B08A3E" stroke="#4A3612" stroke-width="3"/>
       <path d="M789 344 L793 256 L797 344 Z" fill="#2E2A26"/><circle cx="793" cy="344" r="13" fill="url(#laiton)" stroke="#4A3612" stroke-width="3"/></g>
   </svg>`; }
-function balance() { E2.ang = 0; Object.assign(E2, { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, trouve: false }); $('#genBox').dataset.lock = 1; renderBalance(); }
+function balance() { E2.ang = 0; Object.assign(E2, { ph: 'mesure', cut: 5, pan: [], hint: 0, fb: null, solved: false, poured: false, cendre: false, ouvert: false, trouve: false, midi: false }); $('#genBox').dataset.lock = 1; renderBalance(); }
 const tot = m => E2.pan.filter(x => x.m === m).reduce((t, x) => t + x.g, 0);
 function renderBalance() {
   const s = E2; let h = '<h3>La balance du bronzier</h3>';
   if (s.cendre) {
-    h += `<p class="desc">${s.trouve ? 'Sous la cendre, plié et intact : <b>le deuxième fragment</b> de la page de Léonie !' : 'La fibule est sortie du moule. Dans la cendre, quelque chose de clair dépasse… <b>Frotte la cendre du doigt.</b>'}</p>
-      <div class="cendre" id="cendre"><div class="dessous">${fragSvg(2, true)}</div><canvas id="cendreCv" aria-label="La cendre du moule : frotte pour dégager ce qui est dessous"></canvas></div>
-      ${s.trouve ? `<p class="desc" style="margin-top:8px">Cinto : « Il est presque midi ! Viens, on monte sur le rempart. »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Midi, sur le rempart →</button></div>` : ''}`;
+    /* la fibule coulée, Goban remercie : il ouvre son coffret, où l'étrangère au petit livre avait oublié une feuille */
+    h += !s.ouvert ? `<p class="q2">Goban</p><p class="bub">« Tu m\u2019as bien aidé, étranger. Tiens, ouvre ce coffret : il y a là-dedans quelque chose qui n\u2019est pas à moi. »</p>`
+      : !s.trouve ? `<p class="desc">Dans le coffret, une feuille pliée en quatre. <b>Prends-la.</b></p>`
+      : `<p class="q2">Goban</p><p class="bub">« L\u2019étrangère au petit livre l\u2019a oubliée ici, il y a bien des lunes. Je l\u2019ai gardée, au cas où elle reviendrait. »</p><p class="desc">C\u2019est <b>le deuxième fragment</b> de la page de Léonie !</p>`;
+    h += `<div class="coffret"><img src="img/E2-COFFRE-${s.ouvert ? 'ouvert' : 'ferme'}.jpg" alt="${s.ouvert ? 'Le coffret ouvert, une feuille pliée dedans' : 'Le coffret de Goban, fermé, sur l\u2019établi'}">
+      ${!s.ouvert ? '<button class="cible" style="left:31%;top:44%;width:31%;height:34%" onclick="e2ouvre()" aria-label="Ouvrir le coffret"><span>Ouvrir le coffret</span></button>'
+        : !s.trouve ? '<button class="cible" style="left:37%;top:52%;width:18%;height:14%" onclick="trouve()" aria-label="Prendre la feuille pliée"><span>Prendre la feuille</span></button>'
+        : `<div class="dessous">${fragSvg(2, true)}</div>`}</div>`;
+    if (s.trouve) h += s.midi ? `<p class="desc" style="margin-top:8px"><i>Le cor sonne dans tout l\u2019oppidum : il est midi.</i></p><p class="q2">Cinto</p><p class="bub">« Midi ! Du rempart, on voit toute la ville. Viens ! »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Midi, sur le rempart →</button></div>` : '';
   } else if (s.ph === 'mesure') {
     h += `<p class="desc">Il faut des preuves, mais d’abord, Goban t’appelle à la forge : avant le départ, il coule une fibule pour la cape de Dano, son fils aîné. Pour faire du bronze, il mélange toujours <b>9 parts de cuivre</b> (orange) avec <b>1 part d’étain</b> (gris). Sur cette barre de <b>100 g</b>, déplace le trait pour montrer combien il faut de cuivre et combien d’étain.</p>
     <div class="barre" id="barre">${[...Array(10)].map((_, i) => `<i class="${i < s.cut ? 'mcu' : 'msn'}"></i>`).join('')}<b id="sep" style="left:${s.cut * 10}%"></b></div>
@@ -111,12 +117,12 @@ function renderBalance() {
     <p class="lbl">Les lingots</p><div class="lingots">${CU.map(g => `<span class="ing mcu" data-m="cu" data-g="${g}">${g} g</span>`).join('')}${SN.map(g => `<span class="ing msn" data-m="sn" data-g="${g}">${g} g</span>`).join('')}</div>
     ${s.poured && !s.cendre ? '<div class="coulee"><div class="flot"></div><img src="img/C3-P5-C2.jpg" alt=""></div>' : ''}
     ${fb(s.fb)}
-    ${s.solved ? `<p class="q2">Goban</p><p class="bub">« Neuf pour un, pile ! » La fibule sort du moule. Et dans la cendre…</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.cendre=true;keepScroll(renderBalance)">Fouiller la cendre du moule</button></div>` : btnRow('<button class="mbtn main" onclick="e2verse()">Verser dans le moule</button>', s, 'e2hint', 'Fais-le pour moi')}
+    ${s.solved ? `<p class="q2">Goban</p><p class="bub">« Neuf pour un, pile ! » La fibule sort du moule, toute dorée.</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.cendre=true;keepScroll(renderBalance)">Continuer →</button></div>` : btnRow('<button class="mbtn main" onclick="e2verse()">Verser dans le moule</button>', s, 'e2hint', 'Fais-le pour moi')}
     ${arch(s.solved ? 'Du bronze qui coule. Le plus beau des feux d’artifice, version gauloise.' : 'Une cloche, c’est plus d’étain. Une fibule, c’est 9 pour 1. Ne confonds pas, Goban est susceptible.')}`;
   }
   modal(h, 'wide');
   if (!s.cendre && s.ph !== 'mesure') balBouge(s.pan.reduce((a, x) => a + x.g, 0));
-  if (s.cendre) { if (!s.trouve) cendre(); } else if (s.ph === 'mesure') barre(); else document.querySelectorAll('.lingots .ing').forEach(el => grab(el, t => { if (t.dataset.drop !== 'plateau' || E2.solved) return; E2.pan.push({ m: el.dataset.m, g: +el.dataset.g }); E2.fb = null; playSnd('lingot', .8); fx('pick'); keepScroll(renderBalance); }));
+  if (s.cendre) { } else if (s.ph === 'mesure') barre(); else document.querySelectorAll('.lingots .ing').forEach(el => grab(el, t => { if (t.dataset.drop !== 'plateau' || E2.solved) return; E2.pan.push({ m: el.dataset.m, g: +el.dataset.g }); E2.fb = null; playSnd('lingot', .8); fx('pick'); keepScroll(renderBalance); }));
 }
 function barre() { const b = $('#barre'); if (!b) return; b.style.touchAction = 'none';
   const set = e => { const r = b.getBoundingClientRect(); const c = Math.max(0, Math.min(10, Math.round((e.clientX - r.left) / r.width * 10))); if (c !== E2.cut) { E2.cut = c; E2.fb = null; fx('wheel'); b.querySelectorAll('i').forEach((x, i) => { x.className = i < c ? 'mcu' : 'msn'; }); $('#sep').style.left = c * 10 + '%'; const l = $('.barlbl'); l.innerHTML = `<span class="mcu">Cuivre : ${c * 10} g</span><span class="msn">Étain : ${100 - c * 10} g</span>`; } };
@@ -134,18 +140,11 @@ function e2hint() { const s = E2;
   if (s.ph === 'mesure') { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['9 parts de cuivre + 1 part d’étain = 10 parts en tout.', '100 g partagés en 10 parts : une part pèse 10 g.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); } s.cut = 9; return e2mesure(); }
   if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Pour 300 g, une part pèse 300 ÷ 10 = 30 g.', 'Étain : 1 part, 30 g. Cuivre : 9 parts, 9 × 30 = 270 g. 270, c’est 100 + 100 + 50 + 20.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); }
   s.pan = [{ m: 'cu', g: 100 }, { m: 'cu', g: 100 }, { m: 'cu', g: 50 }, { m: 'cu', g: 20 }, { m: 'sn', g: 20 }, { m: 'sn', g: 10 }]; e2verse(); }
-function e2end() { S.e2 = true; if (!C.objets.frag2) frag(2); note('Goban a coulé la fibule : 270 g de cuivre, 30 g d’étain. Dans la cendre du moule, le deuxième fragment.', true); delete $('#genBox').dataset.lock; closeModal(); sauver(); FLOW.MIDI(); }
+function e2end() { S.e2 = true; if (!C.objets.frag2) frag(2); note('Goban a coulé la fibule : 270 g de cuivre, 30 g d’étain. Dans son coffret, le deuxième fragment, oublié par l’étrangère au petit livre.', true); delete $('#genBox').dataset.lock; closeModal(); sauver(); FLOW.MIDI(); }
 
-/* la cendre du moule : on frotte du doigt, le fragment apparaît */
-function cendre() { const cv = $('#cendreCv'), box = $('#cendre'); if (!cv || !box.clientWidth) return;
-  const w = box.clientWidth, h = box.clientHeight; cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.fillStyle = '#5A524A'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2600; i++) { const v = 70 + Math.random() * 60; g.fillStyle = `rgb(${v},${v - 6},${v - 12})`; g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 7, 3 + Math.random() * 7); }
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; cv.style.touchAction = 'none'; let on = false, n = 0;
-  const frot = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; g.beginPath(); g.arc(x, y, Math.max(18, w / 14), 0, 7); g.fill(); n++;
-    if (n % 6 === 0) { if (n % 18 === 0) fx('scrape'); const d = g.getImageData(0, 0, w, h).data; let vide = 0; for (let k = 3; k < d.length; k += 64) if (d[k] === 0) vide++; if (vide / (d.length / 64) > .6) trouve(); } };
-  cv.onpointerdown = e => { on = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} frot(e); }; cv.onpointermove = e => { if (on) frot(e); }; cv.onpointerup = cv.onpointercancel = () => { on = false; };
-  cv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') trouve(); }; cv.tabIndex = 0; }
-function trouve() { if (E2.trouve) return; E2.trouve = true; frag(2); fx('unlock'); keepScroll(renderBalance); }
+function e2ouvre() { E2.ouvert = true; playSnd('coffret'); keepScroll(renderBalance); }
+function trouve() { if (E2.trouve) return; E2.trouve = true; frag(2); fx('unlock'); keepScroll(renderBalance);
+  setTimeout(() => { if (!E2.trouve || E2.midi) return; E2.midi = true; playSnd('cor_midi'); keepScroll(renderBalance); }, 2600); }
 
 /* =====================================================================
    La nuit : des pas, une voix, trois mots gaulois. Puis le dictionnaire.
