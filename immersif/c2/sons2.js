@@ -15,7 +15,7 @@ Object.assign(SCENES, {
 });
 const MUSIC_OF = { museum: 'jour', archives: 'jour', placeauj: 'enquete', place1790: 'fete', imprimerie: 'jour', mairie: 'rumeur', relais: 'mystere', route: 'mystere', atelier: 'jour', serment: 'fete', night: 'mystere' };
 var SND_LIST = ['amb_musee', 'mus_jour', 'amb_archives', 'amb_place', 'mus_enquete', 'cloches_midi', 'amb_place1790', 'foule_fete', 'mus_fete', 'amb_imprimerie', 'tirage', 'plomb_pose', 'encrage',
-  'amb_mairie', 'foule_colere', 'mus_rumeur', 'sting_ombre', 'amb_relais', 'depart_coche', 'mus_mystere', 'amb_route_aube', 'amb_atelier', 'serment', 'mus_final', 'amb_nuit'];
+  'amb_mairie', 'foule_colere', 'mus_rumeur', 'sting_ombre', 'amb_relais', 'depart_coche', 'mus_mystere', 'amb_route_aube', 'amb_atelier', 'toc_creux', 'serment', 'mus_final', 'amb_nuit'];
 var SND_FIRST = ['amb_musee', 'mus_jour', 'amb_archives'];
 var REAL = {
   museum:     { bed: ['amb_musee', .22], keep: ['parquet'], outside: true },

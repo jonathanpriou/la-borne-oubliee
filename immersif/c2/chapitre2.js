@@ -25,7 +25,7 @@ function renderCarnet() {
 }
 
 /* les personnages qui parlent dans la barre du bas (portrait + nom) */
-const PERS = { garnier: { n: 'Maître Garnier', img: 'img/P-GARNIER.jpg' }, maire: { n: 'M. Lambert', img: 'img/E-MAIRE.jpg' }, archiviste: { n: 'L\u2019archiviste', img: 'img/P-ARCHIVISTE.jpg' }, rose: { n: 'Rose', img: 'img/E-ROSE-P.jpg' } };
+const PERS = { garnier: { n: 'Maître Garnier', img: 'img/P-GARNIER.jpg' }, maire: { n: 'M. Lambert', img: 'img/E-MAIRE.jpg' }, archiviste: { n: 'L\u2019archiviste', img: 'img/P-ARCHIVISTE.jpg' }, rose: { n: 'Rose', img: 'img/E-ROSE-P.jpg' }, vidal: { n: 'Mme Vidal', img: 'img/C2-P7-C2.jpg' } };
 
 /* ---------------- Lieux (cases du livre en attendant les scènes) ---------------- */
 function hideHot(h) { return (h.act === 'rose3' && C.objets.cocarde) || (h.act === 'carton3' && C.carton) || (h.act === 'marbre' && S.e2) || (h.act === 'temoins' && S.e3); }
@@ -62,9 +62,22 @@ const ROOMS = {
       { id: 'garnier', x: 36, y: 48, lab: 'Maître Garnier', say: 'Sans papier, pas de Révolution !', who: 'garnier', head: [39.5, 30] },
       { id: 'presse', x: 53, y: 42, lab: 'La presse', say: 'Une presse à bras : on pose le papier sur les lettres encrées, et on serre. Clac !' },
       { id: 'casse', x: 22, y: 38, lab: 'La casse', say: 'La casse : un petit casier par lettre. Les majuscules sont en haut, les minuscules en bas.', note: 'Dans la casse de l\u2019imprimeur, les majuscules sont rangées en haut : on dit encore « haut de casse ».' },
-      { id: 'feuilles', x: 46, y: 9, lab: 'Les feuilles', say: 'Le programme de la fête sèche sur des fils, comme du linge.' },
+      { id: 'feuilles', x: 41, y: 20, lab: 'Les feuilles', say: 'Le programme de la fête sèche sur des fils, comme du linge.' },
       { id: 'rose', x: 76, y: 60, lab: 'Rose', act: 'rose4' },
       { id: 'marbre', x: 16, y: 57, lab: 'Le marbre', act: 'marbre' }
+    ] },
+  atelier: { img: 'img/R-ATELIER.jpg', ratio: 1800 / 1013, amb: 'atelier', where: 'MONTCLAIR · CHEZ LA BRODEUSE', focus: 70,
+    narr: 'L\u2019atelier de Mme Vidal, à l\u2019aube du 14 juillet.',
+    hello: 'Mme Vidal pique ses derniers points. Mais L\u2019Ombre rôde autour de cette bannière depuis hier\u2026 Regarde bien autour de toi, enquêteur.',
+    nav: () => [null, null],
+    hs: [
+      { id: 'vidal', x: 34, y: 45, lab: 'Mme Vidal', say: '« Encore trois points, et elle sera prête pour le serment de midi\u00a0! »', who: 'vidal', head: [34, 30] },
+      { id: 'banniere', x: 43, y: 75, lab: 'La bannière', say: 'Des feuilles de chêne brodées, et un nœud aux trois couleurs. Le chêne, c\u2019est la force… et la patience. Il en a fallu, des points\u00a0!' },
+      { id: 'chandelles', x: 45, y: 50, lab: 'Les chandelles', say: 'Deux chandelles presque fondues. Mme Vidal n\u2019a pas dormi de la nuit.' },
+      { id: 'fenetre', x: 14, y: 35, lab: 'La fenêtre', say: 'L\u2019aube se lève sur Montclair. Le serment, c\u2019est à midi, à Mirebourg\u00a0: vingt kilomètres de route.' },
+      { id: 'panier', x: 10, y: 85, lab: 'Le panier', say: 'Des pelotes de laine et des aiguilles. Rien de suspect. Sauf si les pelotes complotent.' },
+      { id: 'roseA', x: 59, y: 45, lab: 'Rose', say: '« Elle est belle\u00a0! On la plantera sur sa hampe devant toute la ville. »', who: 'rose', head: [57, 27] },
+      { id: 'hampe', x: 95.5, y: 60, lab: 'Le long bâton', act: 'hampeTrouvee' }
     ] },
   mairie: { img: 'img/C2-P5-C1.jpg', ratio: 888 / 499, amb: 'mairie', where: 'LA MAIRIE · LE SOIR', focus: 55,
     narr: 'La bannière a disparu. Le serment est demain midi.',
@@ -103,6 +116,12 @@ const ACTS = {
   rose3() { startSeq(SEQ.p3, () => { gotObj('cocarde', 'La cocarde de Rose', true); note('Rose m\u2019a épinglé une cocarde : « Sans cocarde, on te prendrait pour un aristocrate. »'); goRoom('place1790');
     setTimeout(() => bulle('Viens, je travaille chez Maître Garnier\u00a0! C\u2019est sous l\u2019enseigne.', 'rose', [77, 74]), 700); }, 'LA PLACE · 1790'); },
   /* Rose parle dans l'imprimerie, en bulles : on reste dans la pièce, Garnier ne disparaît pas */
+  /* la hampe : Rose la soupèse, la cogne contre la table… elle sonne creux */
+  hampeTrouvee() { if (ACTS.hampeTrouvee.k) return; ACTS.hampeTrouvee.k = 1;
+    bulle('La hampe de la bannière\u00a0! Oh… elle est toute légère.', 'rose', [57, 27],
+      () => { playSnd('toc_creux', .9); fx('tap'); setTimeout(() => fx('tap'), 450);
+        bulle('Écoute\u00a0: toc, toc\u2026 Ça sonne creux\u00a0!', 'rose', [57, 27],
+          () => { bulleArchi('Creuse, une hampe de bannière\u00a0? Tiens donc\u2026 Regarde le bout, enquêteur.'); bulle.done = () => FLOW.HAMPE(); bulle.t = setTimeout(() => document.addEventListener('pointerdown', closeBulle), 60); }); }); },
   rose4() { const R4 = [75.5, 36];
     if (S.rose4) { bulle('Demain, partout en France, on jure d\u2019être unis. Une seule nation !', 'rose', R4); return; }
     bulle('Avant, c\u2019était le seigneur qui décidait. Cette année, on a élu un maire.', 'rose', R4,
@@ -147,7 +166,7 @@ function e4end() { S.e4 = true; note('Le chef-lieu du district est Montclair. La
 
 /* ---------------- La hampe ---------------- */
 function hampe(done) {
-  modal(`<h3>La hampe</h3><div class="cu"><img id="hImg" src="img/C2-P7-C3.jpg" alt="Rose soulève la hampe de la bannière"></div><p class="desc">Rose soulève la hampe : elle sonne creux. Au bout, un bouchon de bois.</p><div style="margin-top:10px"><button class="mbtn main" id="hBtn">Retirer le bouchon</button></div>`, 'lock1');
+  modal(`<h3>La hampe</h3><div class="cu"><img id="hImg" src="img/C2-P7-C3.jpg" alt="Rose soulève la hampe de la bannière"></div><p class="desc">Au bout de la hampe, un petit bouchon de bois, bien enfoncé.</p><div style="margin-top:10px"><button class="mbtn main" id="hBtn">Retirer le bouchon</button></div>`, 'lock1');
   $('#genBox').dataset.lock = 1;
   $('#hBtn').onclick = () => { fx('scrape'); $('#hImg').src = 'img/C2-P7-C4.jpg'; $('.desc').innerHTML = 'Roulée dans la hampe : une page du carnet de Léonie\u00a0!<br><br>Mme Vidal\u00a0: «\u00a0C\u2019est le père Roux, le tourneur, qui l\u2019a faite. Il avait ramassé une vieille feuille dans ses copeaux, il s\u2019en est servi pour caler le bouchon.\u00a0»'; $('#hBtn').parentNode.insertAdjacentHTML('beforebegin', arch('Je savais qu\u2019elle était creuse, cette histoire.')); gotObj('page2', 'La page de la hampe', true); note('Dans la hampe de la bannière, chez Mme Vidal : une page du carnet de Léonie.', true);
     $('#hBtn').textContent = 'Continuer'; $('#hBtn').onclick = () => { delete $('#genBox').dataset.lock; closeModal(); done(); }; };
@@ -187,7 +206,8 @@ const FLOW = {
   RUMEUR() { startSeq(SEQ.p5b, () => openTem(), 'LA RUMEUR'); },
   LAMBERT() { startSeq(SEQ.p6b, () => chefLieu(), 'LE RELAIS DU COCHE'); },
   RELAIS() { startSeq(SEQ.p6a, () => goRoom('relais', true), 'LE RELAIS DU COCHE'); },
-  MONTCLAIR() { startSeq(SEQ.p7a, () => startSeq(SEQ.p7b, () => hampe(() => startSeq(SEQ.p8a, () => startSeq(SEQ.p8b, FLOW.FIN, 'AUJOURD\u2019HUI'), 'LE SERMENT · 14 JUILLET 1790')), 'CHEZ LA BRODEUSE'), '14 JUILLET 1790 · L\u2019AUBE'); },
+  MONTCLAIR() { startSeq(SEQ.p7a, () => startSeq(SEQ.p7b, () => goRoom('atelier', true), 'CHEZ LA BRODEUSE'), '14 JUILLET 1790 · L\u2019AUBE'); },
+  HAMPE() { hampe(() => startSeq(SEQ.p8a, () => startSeq(SEQ.p8b, FLOW.FIN, 'AUJOURD\u2019HUI'), 'LE SERMENT · 14 JUILLET 1790')); },
   FIN() {
     show('reader'); $('#where').textContent = 'FIN DU CHAPITRE 2'; $('#dots').innerHTML = ''; ambience('night'); ouvrirChapitre3(); try { localStorage.removeItem(SAVE2); } catch (e) {}
     $('#stage').innerHTML = `<div class="card parch"><b>Fin du chapitre 2 · Le Serment de la fontaine.</b> Deux pages de moins. Il en reste beaucoup. « La suivante dort sous la colline, chez ceux qui forgeaient avant Rome. »<span class="note">Le chapitre 3, Le Feu de l\u2019oppidum, est maintenant ouvert, en version immersive et dans le jeu.</span><div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap"><a class="mbtn main" href="../c3/index.html" style="text-decoration:none;display:inline-flex;align-items:center">Chapitre 3 immersif \u2192</a><button class="mbtn" onclick="document.querySelector('#bCarnet').click()">Mon carnet</button><a class="mbtn" href="../../#menu" style="text-decoration:none;display:inline-flex;align-items:center">Menu du jeu</a></div></div>`;
