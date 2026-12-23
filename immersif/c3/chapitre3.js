@@ -30,12 +30,12 @@ function frag(n) { gotObj('frag' + n, OBJ3[n - 1][1]); }
 
 /* les personnages qui parlent dans la barre du bas (portrait + nom) */
 const PERS = { ferrand: { n: 'Mme Ferrand', img: 'img/P-FERRAND.jpg' }, cinto: { n: 'Cinto', img: 'img/P-CINTO.jpg' }, goban: { n: 'Goban', img: 'img/P-GOBAN.jpg' },
-  matu: { n: 'Matu', img: 'img/P-MATU.jpg' }, chef: { n: 'Le chef', img: 'img/P-CHEF.jpg' }, gardien: { n: 'Le gardien de la porte', img: 'img/P-GARDIEN.jpg' } };
+  matu: { n: 'Matu', img: 'img/P-MATU.jpg' }, chef: { n: 'Le chef', img: 'img/P-CHEF.jpg' }, gardien: { n: 'Le gardien de la porte', img: 'img/P-GARDIEN.jpg' }, dano: { n: 'Dano', img: 'img/P-DANO.jpg' } };
 
 /* ---------------- Lieux (cases du livre en attendant les scènes) ---------------- */
 /* on retient qu'on a trouvé la forge : le bouton « La forge » de l'oppidum n'apparaît qu'après */
 const goRoomC3 = goRoom; goRoom = function (id, first) { if (id === 'forge') S.vuForge = true; return goRoomC3(id, first); };
-function hideHot(h) { return (h.act === 'rempart' && S.e1) || (h.act === 'goban' && S.goban) || (h.act === 'amphore' && (S.amph || !S.cris)) || (h.act === 'ruches' && C.objets.frag3) || (h.act === 'derriere' && (!C.objets.frag3 || S.p8)); }
+function hideHot(h) { return (h.act === 'rempart' && S.e1) || (h.act === 'goban' && S.goban) || (h.act === 'amphore' && (S.amph || !S.cris)) || (h.act === 'ruches' && C.objets.frag3) || (h.act === 'derriere' && (S.p8 || !(S.vuMatu && C.objets.frag3))) || (h.act === 'coffret' && S.coffret) || (h.act === 'feuille' && (!S.coffret || C.objets.frag2)); }
 /* fait apparaître un endroit à toucher sans recharger le lieu (et sans redire l'accueil) */
 function addHs(id) { const h = ROOMS[S.room].hs.find(x => x.id === id), sc = $('#scene'); if (!h || sc.querySelector(`[data-hs="${id}"]`)) return;
   const b = document.createElement('button'); b.className = 'hs'; b.dataset.hs = id; b.style.left = h.x + '%'; b.style.top = h.y + '%'; b.setAttribute('aria-label', h.lab); b.innerHTML = `<span class="lab">${h.lab}</span>`; b.onclick = e => { e.stopPropagation(); hot(h, b); }; sc.appendChild(b);
@@ -85,6 +85,7 @@ const ROOMS = {
     nav: () => [null, null],
     hs: [
       { id: 'chariot', x: 15, y: 77, lab: 'Le chariot', say: 'Un chariot gaulois, aux roues cerclées de fer. Les Gaulois sont des champions de la roue.', note: 'Les Gaulois cerclaient de fer les roues de leurs chariots.' },
+      { id: 'dano', x: 54.3, y: 58, lab: 'Dano', say: '« Salut, étranger ! Mon père dit que tu l’as aidé pour ma fibule. Demain, je pars avec les guerriers de Vercingétorix ! »', who: 'dano', head: [54.8, 50.5] },
       { id: 'boucliers', x: 60, y: 56, lab: 'Les boucliers', say: 'Des boucliers peints. Demain, les guerriers partent rejoindre l’armée de Vercingétorix.', note: 'Été 52 av. J.-C. : les guerriers gaulois rejoignent l’armée de Vercingétorix, contre César.' },
       { id: 'chaudron', x: 55, y: 64, lab: 'Le chaudron', say: 'Le chaudron du festin. Il ne manque plus que le vin.' },
       { id: 'tonneaux', x: 67, y: 81, lab: 'Les tonneaux', say: 'Des tonneaux de bois : une invention des Gaulois ! Plus solides qu’une amphore.' },
@@ -92,12 +93,21 @@ const ROOMS = {
       { id: 'chef', x: 73, y: 60, lab: 'Le chef', say: '« Ce soir, nos guerriers boiront le vin d’Italie ! Il attend au cellier, là-bas. »', who: 'chef', head: [71.7, 47], after: cris },
       { id: 'cellier', x: 67.5, y: 45, lab: 'Des cris, au cellier', act: 'amphore' }
     ] },
+  etabli: { img: () => S.coffret ? 'img/E2-COFFRE-ouvert.jpg' : 'img/E2-COFFRE-ferme.jpg', ratio: 16 / 9, amb: 'forge', where: 'L’ÉTABLI DE GOBAN', focus: 46,
+    narr: 'Sur l’établi de Goban, la fibule refroidit à côté d’un petit coffret de bois.', hello: '',
+    nav: () => [null, null],
+    hs: [
+      { id: 'coffret', x: 46.5, y: 58, lab: 'Le coffret', act: 'coffret' },
+      { id: 'feuille', x: 45.5, y: 58, lab: 'La feuille pliée', act: 'feuille' },
+      { id: 'fibule', x: 62, y: 80, lab: 'La fibule', say: 'La fibule de Dano, toute neuve. Le bronze brille comme de l’or.' },
+      { id: 'pince', x: 80, y: 62, lab: 'La pince', say: 'La pince du forgeron : pour tenir le métal brûlant sans se brûler les doigts.' }
+    ] },
   tonnellerie: { img: 'img/R-P8-C1.jpg', ratio: 1800 / 1011, amb: 'tonnellerie', where: 'CHEZ MATU, LA TONNELIÈRE', focus: 62,
     narr: 'Les Gaulois savaient faire des tonneaux. Plus solides qu’une amphore sur un chariot.',
     hello: '« Le tonneau, sous le chêne, derrière les ruches. » Tout est là. Cherche bien.',
     nav: () => [null, null],
     hs: [
-      { id: 'matu', x: 71, y: 50, lab: 'Matu', say: '« Je cercle ce tonneau depuis l’aube. Mon feu ? Je l’allume à l’aube, jamais avant. »', who: 'matu', head: [68.4, 36], clue: 'matu' },
+      { id: 'matu', x: 71, y: 50, lab: 'Matu', say: '« Je cercle ce tonneau depuis l’aube. Mon feu ? Je l’allume à l’aube, jamais avant. »', who: 'matu', head: [68.4, 36], clue: 'matu', after: () => { S.vuMatu = true; amphoreVue(); } },
       { id: 'feuM', x: 82, y: 76, lab: 'Le petit feu', say: 'Le feu sert à chauffer les planches, pour les courber. Ses braises sont jeunes : allumé ce matin.', clue: 'matu' },
       { id: 'douelles', x: 42, y: 72, lab: 'Les planches', say: 'Des douelles : les planches courbes du tonneau. Chauffées, elles plient sans casser.' },
       { id: 'chene', x: 82, y: 30, lab: 'Le grand chêne', say: 'Le grand chêne. Cassanos, en gaulois ! On est au bon endroit.' },
@@ -131,7 +141,10 @@ const ACTS = {
   amphore() { startSeq(SEQ.p6, midi, 'L’AMPHORE DISPARUE'); },
   ruches() { fx('scrape'); frag(3); note('Cloué sous une ruche, chez Matu : le troisième fragment de la page.', true);
     say('Sous la ruche, un papier cloué ! Le troisième fragment.');
-    setTimeout(() => { if (S.room !== 'tonnellerie') return; say('Et là, derrière les ruches… quelque chose de rouge. Cinto, viens voir !'); addHs('derriere'); }, 2600); },
+    amphoreVue(); },
+  coffret() { S.coffret = true; playSnd('coffret'); goRoom('etabli'); },
+  feuille() { S.e2 = true; frag(2); fx('unlock'); note('Goban a coulé la fibule : 270 g de cuivre, 30 g d’étain. Dans son coffret, le deuxième fragment, oublié par l’étrangère au petit livre.', true);
+    startSeq(SEQ.feuille, () => goRoom('place', true), 'L’ÉTABLI DE GOBAN'); },
   derriere() { S.p8 = true; startSeq(SEQ.p8, () => { indice('nom'); goRoom('porte', true); }, 'CHEZ MATU'); }
 };
 /* un endroit qui donne un indice */
@@ -162,22 +175,30 @@ function reprise() { try { const s = JSON.parse(localStorage.getItem(SAVE3) || '
 
 /* ---------------- Le fil du chapitre ---------------- */
 const mk = (arr, props) => arr.map((p, i) => Object.assign({}, p, typeof props === 'function' ? props(i) : props));
+/* chez Matu, l'amphore derrière les ruches ne devient touchable qu'après avoir parlé à Matu ET fouillé la ruche */
+function amphoreVue() { if (S.room !== 'tonnellerie' || S.p8 || !(S.vuMatu && C.objets.frag3) || S.amphVue) return; S.amphVue = true;
+  setTimeout(() => { if (S.room !== 'tonnellerie') return; say('Et là, derrière les ruches… quelque chose de rouge. Cinto, viens voir !'); addHs('derriere'); }, 2200); }
 /* après le vol de l'amphore : le cor sonne midi, et Cinto propose de chercher le voleur du haut du rempart */
 function midi() { S.amph = true; sauver(); goRoom('place');
   setTimeout(() => { if (S.room !== 'place') return; playSnd('cor_midi'); say('Le cor sonne dans tout l’oppidum : il est midi.');
     bulle('Midi ! Du rempart, on voit toute la ville : on trouvera peut-être le voleur. Viens !', 'cinto', [62.9, 63], () => FLOW.MIDI()); }, 1200); }
 /* sur la place, Cinto montre son grand frère : le joueur doit avoir vu Dano avant de lire son nom sur l'amphore */
-function voirDano() { if (S.vuDano) return; bulle('Et le grand bouclier rouge, là-bas, c’est celui de mon grand frère, Dano ! Demain, il part avec les guerriers.', 'cinto', [62.9, 63],
-  () => { S.vuDano = true; startSeq(SEQ.dano, () => goRoom('place'), 'LA PLACE DE L’OPPIDUM'); }); }
+function voirDano() { if (S.vuDano) return; bulle('Et là-bas, près des boucliers : c’est mon grand frère, Dano ! Demain, il part avec les guerriers.', 'cinto', [62.9, 63], () => { S.vuDano = true; }); }
+/* une case existante, avec un autre texte dans sa bulle (même forme de bulle, texte de longueur voisine) */
+function bub(p, t) { return Object.assign({}, p, { items: p.items.map((x, k) => k ? x : x.replace(/(<p style="margin: 0;[^>]*>)[^<]*(<\/p>)/, (m, a, b) => a + t + b)) }); }
 const SEQ = {
   p1: mk(P.p1, i => ({ amb: 'museum', fx: ['push', null, 'push', 'swoop'][i], at: [[55, 40], null, [80, 38], null][i] })),
   p2a: mk(P.p2.slice(0, 2), i => ({ amb: 'colline', fx: i === 0 ? 'pan' : null })),
   p2b: mk(P.p2.slice(3), { amb: 'colline', fx: 'push', at: [38, 62] }),
-  p3: mk(P.p3.map((p, i) => i === 3 ? Object.assign({}, p, { items: p.items.concat(P.p4[0].items.map(t => t.replace(/right: 10px; top: 10px; width: 210px;/, 'left: 12px; bottom: 12px; width: 230px;'))) }) : p), i => ({ amb: i === 0 ? 'colline' : 'oppidum', ev: i === 1 ? 'bascule' : null, era: 'oppidum', fx: ['glow', null, 'shake', 'pan'][i], at: i === 0 ? [40, 55] : null })),
+  p3: mk(P.p3.map((p, i) => i === 3 ? Object.assign({}, p, { items: p.items.concat(P.p4[0].items.map(t => t.replace(/right: 10px; top: 10px; width: 210px;/, 'left: 12px; bottom: 12px; width: 230px;'))) }) : p), i => ({ amb: i === 0 ? 'colline' : 'oppidum', ev: i === 1 ? 'bascule' : null, era: 'oppidum', fx: ['glow', null, 'shake', 'pan'][i], at: i === 0 ? [40, 55] : null, solo: i === 3 })),
   p4: mk(P.p4.slice(1, 3), i => ({ amb: 'oppidum', fx: ['spark', 'bounce'][i], at: [[22, 74], null][i] })),
-  /* la case de Dano n'est plus au milieu de la conversation de Goban : on le découvre sur la place, avec Cinto */
-  p5: mk(P.p5.slice(3), i => ({ amb: 'forge', fx: ['push', 'flicker'][i], at: [[27, 40], [50, 75]][i] })),
-  dano: mk([P.p5[2]].map(p => Object.assign({}, p, { items: p.items.map(x => x.replace('Dano, son fils aîné, est', 'Dano, le grand frère de Cinto, est')) })), { amb: 'fete', fx: 'pan' }),
+  /* la conversation de Goban finit par sa demande d'aide, dite dans une case (il a le marteau et la pince en main) */
+  p5: mk([P.p5[3], P.p5[4], bub(P.p5[1], 'Puisque tu es là, étranger, aide-moi ! Je coule la fibule de Dano, et j’ai les mains prises.')],
+    i => ({ amb: 'forge', fx: ['push', 'flicker', 'shake'][i], at: [[27, 40], [50, 75], [40, 30]][i] })),
+  merci: mk([bub(P.p5[3], 'Tu m’as bien aidé, étranger. Tiens, ouvre ce coffret : il y a là-dedans quelque chose qui n’est pas à moi.')], { amb: 'forge', fx: 'push', at: [72, 35] }),
+  feuille: mk([{ img: 'img/E2-COFFRE-feuille.jpg', w: 555, h: 312, items: [P.p5[0].items[0].replace('Chez les Gaulois, le forgeron est un personnage important.', 'Dans le coffret, une page déchirée : le deuxième fragment de la page de Léonie !')] },
+    bub(P.p5[3], 'L’étrangère au petit livre l’a oubliée ici, il y a bien des lunes. Je l’ai gardée, au cas où elle reviendrait.')],
+    i => ({ amb: 'forge', fx: ['glow', 'push'][i], at: [[47, 72], [72, 35]][i] })),
   p6: mk(P.p6.slice(1), i => ({ amb: 'place', fx: ['swoop', 'shake', 'push', null][i], at: i === 2 ? [45, 42] : null, snd: i === 1 ? 'foule_colere' : null })),
   p7: mk(P.p7, i => ({ amb: i === 1 || i === 2 ? 'frisson' : 'rempart', fx: ['sun', 'frisson', 'froid', 'push', null][i], at: [[75, 0], null, null, [55, 55], null][i], mus: i === 1 || i === 2 ? 'silence' : null })),
   p8: mk(P.p8.slice(1), i => ({ amb: 'tonnellerie', fx: ['flash', null, 'push', null][i], at: [[72, 80], null, [40, 55], null][i] })),

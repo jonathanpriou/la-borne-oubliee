@@ -78,9 +78,9 @@ function balSvg(t) { const a0 = E2.ang || 0, dl = balDelta(BAL.L, a0), dr = balD
     <g stroke-linecap="round"><line x1="793" y1="0" x2="793" y2="205" stroke="#2E2A26" stroke-width="9" stroke-dasharray="20 7"/>
       <path d="M770 205 H816 L806 236 H780 Z" fill="url(#laiton)" stroke="#4A3612" stroke-width="3"/><path d="M786 236 L800 236 L793 252 Z" fill="#8E2A21"/></g>
     <g id="panL" style="transform: translate(${dl[0]}px, ${dl[1]}px)">${chaine(547, 362, 420, 668)}${chaine(547, 362, 549, 662)}${chaine(547, 362, 678, 668)}${plateau(549, 668)}
-      <path d="M470 640 L622 640 L634 662 L460 662 Z" fill="#E4E0D6" stroke="#3A3530" stroke-width="3"/><path d="M470 640 L622 640 L612 612 L480 612 Z" fill="#F2EFE8" stroke="#3A3530" stroke-width="3"/><path d="M515 626 Q546 612 578 626" fill="none" stroke="#6E6860" stroke-width="5"/></g>
+      <image href="img/E2-MOULE.png" x="449" y="548" width="200" height="136"/></g>
     <g id="panR" style="transform: translate(${dr[0]}px, ${dr[1]}px)">${chaine(1047, 362, 918, 668)}${chaine(1047, 362, 1040, 662)}${chaine(1047, 362, 1176, 668)}${plateau(1040, 668)}
-      <path d="M948 596 Q946 664 1000 664 L1040 664 Q1068 664 1066 596 Z" fill="url(#terre)" stroke="#3A1A0E" stroke-width="3"/><ellipse cx="1007" cy="596" rx="59" ry="11" fill="#5A2A18" stroke="#3A1A0E" stroke-width="3"/>${lingots}</g>
+      <image href="img/E2-CREUSET.png" x="912" y="552" width="142" height="118"/>${lingots}</g>
     <g id="fleau" style="transform: rotate(${a0}deg)">
       <path d="M547 350 Q670 336 780 330 L806 330 Q916 336 1047 350 L1047 370 Q916 356 806 356 L780 356 Q670 356 547 370 Z" fill="url(#laiton)" stroke="#2A1A0E" stroke-width="4"/>
       <circle cx="547" cy="360" r="9" fill="#B08A3E" stroke="#4A3612" stroke-width="3"/><circle cx="1047" cy="360" r="9" fill="#B08A3E" stroke="#4A3612" stroke-width="3"/>
@@ -90,20 +90,9 @@ function balance() { E2.ang = 0; Object.assign(E2, { ph: 'mesure', cut: 5, pan: 
 const tot = m => E2.pan.filter(x => x.m === m).reduce((t, x) => t + x.g, 0);
 function renderBalance() {
   const s = E2; let h = '<h3>La balance du bronzier</h3>';
-  if (s.cendre) {
-    /* la fibule coulée, Goban remercie : il ouvre son coffret, où l'étrangère au petit livre avait oublié une feuille */
-    h += !s.ouvert ? `<p class="q2">Goban</p><p class="bub">« Tu m\u2019as bien aidé, étranger. Tiens, ouvre ce coffret : il y a là-dedans quelque chose qui n\u2019est pas à moi. »</p>`
-      : !s.trouve ? `<p class="desc">Dans le coffret, une feuille pliée en quatre. <b>Prends-la.</b></p>`
-      : `<p class="q2">Goban</p><p class="bub">« L\u2019étrangère au petit livre l\u2019a oubliée ici, il y a bien des lunes. Je l\u2019ai gardée, au cas où elle reviendrait. »</p><p class="desc">C\u2019est <b>le deuxième fragment</b> de la page de Léonie !</p>`;
-    /* la feuille dépliée est dessinée sur l'établi (dessin Gemini), à la place d'un fragment collé par-dessus */
-    h += `<div class="coffret"><img src="img/E2-COFFRE-${s.trouve ? 'feuille' : s.ouvert ? 'ouvert' : 'ferme'}.jpg" alt="${s.trouve ? 'La feuille dépliée sur l\u2019établi : un morceau de page déchiré, couvert d\u2019écriture' : s.ouvert ? 'Le coffret ouvert, une feuille pliée dedans' : 'Le coffret de Goban, fermé, sur l\u2019établi'}">
-      ${!s.ouvert ? '<button class="cible" style="left:31%;top:44%;width:31%;height:34%" onclick="e2ouvre()" aria-label="Ouvrir le coffret"><span>Ouvrir le coffret</span></button>'
-        : !s.trouve ? '<button class="cible" style="left:37%;top:52%;width:18%;height:14%" onclick="trouve()" aria-label="Prendre la feuille pliée"><span>Prendre la feuille</span></button>'
-        : ''}</div>`;
-    if (s.trouve) h += `<p class="q2">Cinto</p><p class="bub">« Viens, allons voir la place : ce soir, c\u2019est le grand festin ! »</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Sur la place de l\u2019oppidum →</button></div>`;
+  if (false) {
   } else if (s.ph === 'mesure') {
-    h += `<p class="q2">Goban</p><p class="bub">« Puisque tu es là, étranger, aide-moi : je coule une fibule pour la cape de Dano, mon fils aîné, qui part demain. Et j\u2019ai les mains prises ! »</p>
-    <p class="desc">Pour faire du bronze, Goban mélange toujours <b>9 parts de cuivre</b> (orange) avec <b>1 part d’étain</b> (gris). Sur cette barre de <b>100 g</b>, déplace le trait pour montrer combien il faut de cuivre et combien d’étain.</p>
+    h += `<p class="desc">Pour faire la fibule de Dano, Goban fait du bronze. Il mélange toujours <b>9 parts de cuivre</b> (orange) avec <b>1 part d’étain</b> (gris). Sur cette barre de <b>100 g</b>, déplace le trait pour montrer combien il faut de cuivre et combien d’étain.</p>
     <div class="barre" id="barre">${[...Array(10)].map((_, i) => `<i class="${i < s.cut ? 'mcu' : 'msn'}"></i>`).join('')}<b id="sep" style="left:${s.cut * 10}%"></b></div>
     <div class="barlbl"><span class="mcu">Cuivre : ${s.cut * 10} g</span><span class="msn">Étain : ${100 - s.cut * 10} g</span></div>
     ${fb(s.fb)}${btnRow('<button class="mbtn main" onclick="e2mesure()">Vérifier</button>', s, 'e2hint', 'Fais-le pour moi')}
@@ -119,7 +108,7 @@ function renderBalance() {
     <p class="lbl">Les lingots</p><div class="lingots">${CU.map(g => `<span class="ing mcu" data-m="cu" data-g="${g}">${g} g</span>`).join('')}${SN.map(g => `<span class="ing msn" data-m="sn" data-g="${g}">${g} g</span>`).join('')}</div>
     ${s.poured && !s.cendre ? '<div class="coulee"><div class="flot"></div><img src="img/C3-P5-C2.jpg" alt=""></div>' : ''}
     ${fb(s.fb)}
-    ${s.solved ? `<p class="q2">Goban</p><p class="bub">« Neuf pour un, pile ! » La fibule sort du moule, toute dorée.</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E2.cendre=true;keepScroll(renderBalance)">Continuer →</button></div>` : btnRow('<button class="mbtn main" onclick="e2verse()">Verser dans le moule</button>', s, 'e2hint', 'Fais-le pour moi')}
+    ${s.solved ? `<p class="q2">Goban</p><p class="bub">« Neuf pour un, pile ! » La fibule sort du moule, toute dorée.</p><div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2fin()">Continuer →</button></div>` : btnRow('<button class="mbtn main" onclick="e2verse()">Verser dans le moule</button>', s, 'e2hint', 'Fais-le pour moi')}
     ${arch(s.solved ? 'Du bronze qui coule. Le plus beau des feux d’artifice, version gauloise.' : 'Une cloche, c’est plus d’étain. Une fibule, c’est 9 pour 1. Ne confonds pas, Goban est susceptible.')}`;
   }
   modal(h, 'wide');
@@ -142,10 +131,8 @@ function e2hint() { const s = E2;
   if (s.ph === 'mesure') { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['9 parts de cuivre + 1 part d’étain = 10 parts en tout.', '100 g partagés en 10 parts : une part pèse 10 g.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); } s.cut = 9; return e2mesure(); }
   if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Pour 300 g, une part pèse 300 ÷ 10 = 30 g.', 'Étain : 1 part, 30 g. Cuivre : 9 parts, 9 × 30 = 270 g. 270, c’est 100 + 100 + 50 + 20.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBalance); }
   s.pan = [{ m: 'cu', g: 100 }, { m: 'cu', g: 100 }, { m: 'cu', g: 50 }, { m: 'cu', g: 20 }, { m: 'sn', g: 20 }, { m: 'sn', g: 10 }]; e2verse(); }
-function e2end() { S.e2 = true; if (!C.objets.frag2) frag(2); note('Goban a coulé la fibule : 270 g de cuivre, 30 g d’étain. Dans son coffret, le deuxième fragment, oublié par l’étrangère au petit livre.', true); delete $('#genBox').dataset.lock; closeModal(); goRoom('place', true); }
-
-function e2ouvre() { E2.ouvert = true; playSnd('coffret'); keepScroll(renderBalance); }
-function trouve() { if (E2.trouve) return; E2.trouve = true; frag(2); fx('unlock'); keepScroll(renderBalance); }
+/* la fibule est coulée : Goban remercie en BD, puis l'établi et son coffret, à toucher comme un lieu */
+function e2fin() { delete $('#genBox').dataset.lock; closeModal(); startSeq(SEQ.merci, () => goRoom('etabli', true), 'LA FORGE DE GOBAN'); }
 
 /* =====================================================================
    La nuit : des pas, une voix, trois mots gaulois. Puis le dictionnaire.
