@@ -120,12 +120,12 @@ const ROOMS = {
     hello: 'Qui était où, la nuit dernière ? Le gardien de la porte doit savoir. Et les chemins gardent des traces.',
     nav: () => [null, ['gardien', 'traces', 'matu', 'nom'].every(k => C.indices.includes(k)) ? ['Démêler l’affaire →', 'AMPHORE'] : null],
     hs: [
-      { id: 'gardien', x: 34, y: 56, lab: 'Le gardien', say: '« Lucius ? Sorti avec son mulet au coucher du soleil. Et les portes ferment à la nuit : personne n’entre, personne ne sort. »', who: 'gardien', head: [33.6, 48], clue: 'gardien' },
-      { id: 'chemin', x: 37, y: 88, lab: 'Le chemin', say: 'Des traces de sabots de mulet, qui descendent vers la rivière…', clue: 'traces' },
-      { id: 'gue', x: 83, y: 90, lab: 'Le gué', say: 'Le gué : là où la rivière est assez basse pour passer à pied. Les traces y finissent. Elles ne remontent pas.', clue: 'traces' },
-      { id: 'rempart', x: 22, y: 50, lab: 'Le rempart', say: 'Des pierres et des poutres mêlées : un rempart gaulois. César l’appelait murus gallicus.', note: 'Le rempart gaulois mêle pierres et poutres de bois : César l’appelle murus gallicus.' },
-      { id: 'porteO', x: 42, y: 54, lab: 'La porte', say: 'La porte, sous sa tour de guet. Elle ferme à la nuit.' },
-      { id: 'tour', x: 39, y: 27, lab: 'La tour de guet', say: 'Une tour de guet. De là-haut, on voit venir n’importe qui, de très loin.' }
+      { id: 'gardien', x: 34, y: 58, lab: 'Le gardien', say: '« Lucius ? Sorti avec son mulet au coucher du soleil. Et les portes ferment à la nuit : personne n’entre, personne ne sort. »', who: 'gardien', head: [34, 51.5], clue: 'gardien' },
+      { id: 'chemin', x: 28, y: 88, lab: 'Le chemin', say: 'Des traces de sabots de mulet, qui descendent vers la rivière, en bas dans la vallée…', clue: 'traces' },
+      { id: 'gue', x: 84.5, y: 52, lab: 'Le gué', say: 'Le gué : là où la rivière est assez basse pour passer à pied. Les traces y finissent. Elles ne remontent pas.', clue: 'traces' },
+      { id: 'rempart', x: 18, y: 44, lab: 'Le rempart', say: 'Des pierres et des poutres mêlées : un rempart gaulois. César l’appelait murus gallicus.', note: 'Le rempart gaulois mêle pierres et poutres de bois : César l’appelle murus gallicus.' },
+      { id: 'porteO', x: 35, y: 44, lab: 'La porte', say: 'La porte, sous son chemin de ronde couvert. Elle ferme à la nuit.' },
+      { id: 'tour', x: 34, y: 31, lab: 'Le chemin de ronde', say: 'Au-dessus de la porte, un chemin de ronde. De là-haut, on voit venir n’importe qui, de très loin.' }
     ] }
 };
 
