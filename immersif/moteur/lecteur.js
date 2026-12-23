@@ -89,7 +89,8 @@ function renderPanel() {
   if (ev === 'assemble') { assemble(fr, p); return; }
   setTimeout(() => reveal(), ev === 'torch' ? 1600 : (L.cam ? 1300 : 700));
 }
-function reveal() { if (R.r < R.items.length) { const it = R.items[R.r]; it.classList.add('show'); R.cur = it; R.r++; if (R.cam) camTo(itemBox(it)); } armIdle(); }
+/* p.solo : chaque récitatif remplace le précédent (sinon ils restent tous à l'écran sur ordinateur) */
+function reveal() { if (R.r < R.items.length) { const it = R.items[R.r]; if (R.seq[R.i] && R.seq[R.i].solo) R.items.slice(0, R.r).forEach(x => x.classList.add('read')); it.classList.add('show'); R.cur = it; R.r++; if (R.cam) camTo(itemBox(it)); } armIdle(); }
 function armIdle() { clearTimeout(R.idle); $('#tapHint').classList.remove('show'); R.idle = setTimeout(() => { $('#tapHint').textContent = R.torch && !R.torch.off ? 'Promène la lampe du doigt, puis touche pour continuer' : 'Touche l\u2019image pour continuer'; $('#tapHint').classList.add('show'); }, R.torch ? 2200 : 3500); }
 function next() { if (R.hold && Date.now() < R.hold) return; fx('tap'); if (R.asmDone) { const d = R.asmDone; R.asmDone = null; d(); if (R.r === 0) { reveal(); return; } } if (R.torch && !R.torch.off && R.torch.moved > 6) { R.torch.lift(); return; } if (R.items && R.r < R.items.length) { reveal(); return; } if (R.i < R.seq.length - 1) { R.i++; renderPanel(); } else { clearTimeout(R.idle); R.done && R.done(); } }
 function prev() { if (R.i > 0) { R.i--; renderPanel(); } }
