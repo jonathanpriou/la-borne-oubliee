@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = 'c8a916025852';
+const VERSION = 'c13e750b2815';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -175,6 +175,10 @@ const FILES = [
  "assets/bd/c3/E-PIERRE.jpg",
  "assets/bd/c3/E-SAUVEGARDE.jpg",
  "assets/bd/c3/E-TABLETTE.jpg",
+ "assets/bd/c3/S-DANO.jpg",
+ "assets/bd/c3/S-GOBAN.jpg",
+ "assets/bd/c3/S-LUCIUS.jpg",
+ "assets/bd/c3/S-MATU.jpg",
  "assets/bd/c4/C4-P1-C1.jpg",
  "assets/bd/c4/C4-P1-C2.jpg",
  "assets/bd/c4/C4-P1-C3.jpg",
@@ -435,6 +439,7 @@ const FILES = [
  "immersif/c3/img/E2-LINGOT-cu.jpg",
  "immersif/c3/img/E2-LINGOT-sn.jpg",
  "immersif/c3/img/E2-MOULE.png",
+ "immersif/c3/img/E4-TABLETTE.jpg",
  "immersif/c3/img/I-GUE.jpg",
  "immersif/c3/img/P-CHEF.jpg",
  "immersif/c3/img/P-CINTO.jpg",
@@ -451,6 +456,10 @@ const FILES = [
  "immersif/c3/img/R-P6-C1.jpg",
  "immersif/c3/img/R-P8-C1.jpg",
  "immersif/c3/img/R-PORTE.jpg",
+ "immersif/c3/img/S-DANO.jpg",
+ "immersif/c3/img/S-GOBAN.jpg",
+ "immersif/c3/img/S-LUCIUS.jpg",
+ "immersif/c3/img/S-MATU.jpg",
  "immersif/c3/img/archi.jpg",
  "immersif/c3/snd/amb_campagne.mp3",
  "immersif/c3/snd/amb_feu.mp3",
