@@ -175,3 +175,60 @@
 .coffret .dessous { position: absolute; left: 50%; top: 50%; width: min(150px, 26%); transform: translate(-50%, -50%) rotate(-6deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); animation: sortfrag .7s ease-out; }
 @keyframes sortfrag { from { transform: translate(-50%, -20%) rotate(-6deg) scale(.4); opacity: 0; } }
 .coffret img { animation: fondu3 .6s ease; } @keyframes fondu3 { from { opacity: .35; } }
+
+/* ===== énigme 4 (refaite) : le tableau des suspects, puis la tablette de cire ===== */
+.stepno { font-family: 'Patrick Hand SC', cursive; font-size: 16px; color: #8E2A21; margin: 0 0 2px; }
+.etapes { margin: 4px 0 8px; padding-left: 22px; font-size: 15px; line-height: 1.4; font-family: 'IM Fell English', serif; }
+.etapes li.fait { color: #5A7A3A; } .etapes li.fait::after { content: ' \2713'; font-weight: 700; }
+.etapes li.cur { font-weight: 600; } .etapes li.cur::marker { color: #8E2A21; }
+.inds4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 10px; }
+.ind4 { display: flex; gap: 8px; align-items: flex-start; padding: 7px; background: rgba(251,246,232,.75); border: 1px solid #A8916A; box-shadow: 1px 2px 0 rgba(42,26,14,.25); }
+.ind4 svg { flex: none; width: 26px; height: 26px; }
+.ind4 p { margin: 0; font-family: 'IM Fell English', serif; font-size: 13.5px; line-height: 1.3; }
+.ind4 b { display: block; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 14px; }
+.board4 { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 14px 12px 12px; background: #6B4A2A url(img/E2-BAL-fond.jpg) center / cover; border: 3px solid #2A1A0E; box-shadow: inset 0 0 18px rgba(0,0,0,.5); }
+.sus4 { position: relative; background: #F4E8C8; border: 1px solid #2A1A0E; box-shadow: 2px 3px 0 rgba(0,0,0,.35); padding: 6px; transform: rotate(-1deg); }
+.sus4:nth-child(2n) { transform: rotate(1.2deg); }
+.sus4::before { content: ''; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E06A55, #8E2A21); box-shadow: 0 1px 2px rgba(0,0,0,.5); z-index: 1; }
+.sus4 .ph { display: block; position: relative; width: 100%; aspect-ratio: 3 / 4; padding: 0; background: center top / cover; border: 1px solid #5A3A1C; cursor: zoom-in; }
+.loupe { position: absolute; right: 4px; bottom: 4px; font-style: normal; background: rgba(244,232,200,.9); border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 1px solid #5A3A1C; }
+.sus4 h4 { margin: 4px 0 2px; text-align: center; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 18px; }
+.r4 { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 0; border-top: 1px dashed #A8916A; }
+.r4 svg, .q4 svg { flex: none; width: 24px; height: 24px; }
+.yn4 { display: flex; gap: 3px; }
+.yn4 button { min-width: 40px; min-height: 34px; padding: 0 4px; border: 1.5px solid #5A3A1C; background: #FBF6E8; font-family: 'IM Fell English SC', serif; font-size: 14px; color: #2A1A0E; cursor: pointer; }
+.yn4 .y.on { background: #5A7A3A; color: #F3E9D2; border-color: #2F4A1E; }
+.yn4 .n.on { background: #8E2A21; color: #F3E9D2; border-color: #5A1A14; }
+.yn4 button:disabled { cursor: default; }
+.out .ph, .out .big4, .mini4.out img { filter: grayscale(.75) brightness(.92); }
+.hors { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-14deg); font-style: normal; font-family: 'IM Fell English SC', serif; font-size: 17px; color: #8E2A21; border: 2.5px solid #8E2A21; padding: 2px 8px; background: rgba(244,232,200,.8); white-space: nowrap; }
+.zoom4 { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(3,5,10,.9); cursor: zoom-out; }
+.zoom4 img { max-height: 80vh; max-width: 92vw; border: 3px solid #F4E8C8; }
+.zoom4 p { color: #F3E9D2; font-family: 'IM Fell English', serif; font-size: 15px; margin: 8px 0 0; }
+.strip4 { display: flex; gap: 6px; margin: 4px 0 10px; }
+.mini4 { flex: 1; padding: 4px 2px; border: 1px solid #A8916A; background: rgba(251,246,232,.7); cursor: pointer; color: #2A1A0E; }
+.mini4 img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid #5A3A1C; }
+.mini4 span { display: block; font-family: 'IM Fell English SC', serif; font-size: 13px; }
+.mini4.cur { outline: 3px solid #C79A2E; background: #FBF6E8; }
+.dots4 { display: flex; gap: 3px; justify-content: center; margin-top: 2px; }
+.dots4 i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #5A3A1C; background: #FBF6E8; }
+.dots4 i.o { background: #5A7A3A; } .dots4 i.x { background: #8E2A21; }
+.fiche4s { background: #F4E8C8; border: 1px solid #2A1A0E; box-shadow: 2px 3px 0 rgba(0,0,0,.3); padding: 8px; }
+.big4 { position: relative; height: min(300px, 40vh); background: center 8% / cover; border: 1px solid #5A3A1C; }
+.big4 .nm { position: absolute; left: 8px; bottom: 8px; background: #8E2A21; color: #F3E9D2; font-family: 'IM Fell English SC', serif; font-size: 18px; padding: 2px 12px; }
+.big4 .k { position: absolute; right: 8px; top: 8px; background: rgba(244,232,200,.9); font-family: 'Patrick Hand SC', cursive; padding: 1px 8px; border: 1px solid #5A3A1C; }
+.q4 { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-top: 1px dashed #A8916A; }
+.q4 .qt { flex: 1; } .q4 .qt b { display: block; font-family: 'IM Fell English', serif; font-weight: 600; font-size: 15px; line-height: 1.2; }
+.q4 .qt small { font-family: 'IM Fell English', serif; font-style: italic; font-size: 13px; color: #5A3A1C; }
+.q4 .yn4 button { min-width: 48px; min-height: 42px; font-size: 15px; }
+.nav4 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+.mbtn:disabled { opacity: .5; cursor: default; }
+.amph4 { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 4px 0; }
+.amph4 img { width: 120px; border: 2px solid #2A1A0E; }
+.amph4 .grec { flex: 1; max-width: 340px; }
+.tab4 { position: relative; max-width: 420px; margin: 8px auto; aspect-ratio: 1; background: url(img/E4-TABLETTE.jpg) center / cover; }
+.tab4 .cases { position: absolute; left: 27.2%; right: 27.2%; top: 17.5%; bottom: 16.9%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, 1fr); }
+.tab4 .c { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Patrick Hand SC', cursive; font-size: 26px; color: #3A2210; text-shadow: 0 1px 0 rgba(255,225,160,.5); }
+.tab4 .lat { min-width: 30px; min-height: 30px; line-height: 30px; text-align: center; background: rgba(251,246,232,.9); color: #22385A; border-radius: 4px; font-family: 'Libre Baskerville', serif; font-size: 18px; box-shadow: 1px 2px 0 rgba(42,26,14,.4); cursor: grab; }
+@media (max-width: 700px) { .inds4 { grid-template-columns: 1fr; gap: 5px; } .amph4 { flex-direction: column; } .amph4 img { width: 160px; } .amph4 .grec { width: 100%; box-sizing: border-box; } .tab4 .c { font-size: 22px; gap: 6px; } }
+.tab4 .lat { font-style: normal; } .nav4 > div { margin-top: 0 !important; }

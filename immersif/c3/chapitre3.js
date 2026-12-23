@@ -14,7 +14,9 @@ const OBJ3 = [['frag1', 'Le premier fragment', 'Glissé dans un joint du rempart
 const IND3 = { gardien: 'Le gardien de la porte : Lucius est sorti avec son mulet au coucher du soleil. Les portes ferment à la nuit.',
   traces: 'Les traces du mulet descendent jusqu’au gué de la rivière, et ne remontent pas.',
   matu: 'Matu allume son feu à l’aube, jamais avant, et n’a pas quitté son atelier.',
-  nom: 'Sur l’amphore, celui qui l’a portée a gratté son nom en lettres grecques : ΔΑΝΟ.' };
+  abeilles: 'Matu : cette nuit, ses ruches ont grondé, quelqu’un les a bousculées. Elle, elle les enfume avant d’y toucher.',
+  odeur: 'Matu : celui qui a apporté l’amphore sentait le charbon et le fer chaud.',
+  nom: 'Sur l’amphore vide, quelqu’un a gratté des lettres grecques : ΔΑΝΟ.' };
 function renderCarnet() {
   $('#ctitle').textContent = C.code ? 'Carnet de ' + C.code : 'Mon carnet';
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === C.tab));
@@ -85,12 +87,12 @@ const ROOMS = {
     nav: () => [null, null],
     hs: [
       { id: 'chariot', x: 15, y: 77, lab: 'Le chariot', say: 'Un chariot gaulois, aux roues cerclées de fer. Les Gaulois sont des champions de la roue.', note: 'Les Gaulois cerclaient de fer les roues de leurs chariots.' },
-      { id: 'dano', x: 54.3, y: 58, lab: 'Dano', say: '« Salut, étranger ! Mon père dit que tu l’as aidé pour ma fibule. Demain, je pars avec les guerriers de Vercingétorix ! »', who: 'dano', head: [54.8, 50.5] },
+      { id: 'dano', x: 54.3, y: 58, lab: 'Dano', say: '« Salut, étranger ! Mon père dit que tu l’as aidé pour ma fibule. Hier soir, j’ai attisé son feu jusqu’à la nuit. Demain, je pars avec les guerriers ! »', who: 'dano', head: [54.8, 50.5], note: 'Sur la place : Dano, le grand frère de Cinto, part demain avec les guerriers. Hier soir, il attisait le feu de la forge.' },
       { id: 'boucliers', x: 60, y: 56, lab: 'Les boucliers', say: 'Des boucliers peints. Demain, les guerriers partent rejoindre l’armée de Vercingétorix.', note: 'Été 52 av. J.-C. : les guerriers gaulois rejoignent l’armée de Vercingétorix, contre César.' },
       { id: 'chaudron', x: 55, y: 64, lab: 'Le chaudron', say: 'Le chaudron du festin. Il ne manque plus que le vin.' },
       { id: 'tonneaux', x: 67, y: 81, lab: 'Les tonneaux', say: 'Des tonneaux de bois : une invention des Gaulois ! Plus solides qu’une amphore.' },
       { id: 'pain', x: 23, y: 61, lab: 'Le pain', say: 'Des galettes et des paniers. Le festin sera grand… s’il y a du vin.' },
-      { id: 'chef', x: 73, y: 60, lab: 'Le chef', say: '« Ce soir, nos guerriers boiront le vin d’Italie ! Il attend au cellier, là-bas. »', who: 'chef', head: [71.7, 47], after: cris },
+      { id: 'chef', x: 73, y: 60, lab: 'Le chef', say: '« Ce soir, nos guerriers boiront le vin d’Italie ! Et demain, le vin partira avec eux. Il attend au cellier, là-bas. »', who: 'chef', head: [71.7, 47], after: cris },
       { id: 'cellier', x: 67.5, y: 45, lab: 'Des cris, au cellier', act: 'amphore' }
     ] },
   etabli: { img: () => S.coffret ? 'img/E2-COFFRE-ouvert.jpg' : 'img/E2-COFFRE-ferme.jpg', ratio: 16 / 9, amb: 'forge', where: 'L’ÉTABLI DE GOBAN', focus: 46,
@@ -107,7 +109,7 @@ const ROOMS = {
     hello: '« Le tonneau, sous le chêne, derrière les ruches. » Tout est là. Cherche bien.',
     nav: () => [null, null],
     hs: [
-      { id: 'matu', x: 71, y: 50, lab: 'Matu', say: '« Je cercle ce tonneau depuis l’aube. Mon feu ? Je l’allume à l’aube, jamais avant. »', who: 'matu', head: [68.4, 36], clue: 'matu', after: () => { S.vuMatu = true; amphoreVue(); } },
+      { id: 'matu', x: 71, y: 50, lab: 'Matu', act: 'matu' },
       { id: 'feuM', x: 82, y: 76, lab: 'Le petit feu', say: 'Le feu sert à chauffer les planches, pour les courber. Ses braises sont jeunes : allumé ce matin.', clue: 'matu' },
       { id: 'douelles', x: 42, y: 72, lab: 'Les planches', say: 'Des douelles : les planches courbes du tonneau. Chauffées, elles plient sans casser.' },
       { id: 'chene', x: 82, y: 30, lab: 'Le grand chêne', say: 'Le grand chêne. Cassanos, en gaulois ! On est au bon endroit.' },
@@ -118,7 +120,7 @@ const ROOMS = {
   porte: { img: 'img/R-PORTE.jpg', ratio: 1800 / 1013, amb: 'porte', where: 'LA PORTE DE L’OPPIDUM', focus: 50,
     narr: 'L’après-midi, à la porte de l’oppidum.',
     hello: 'Qui était où, la nuit dernière ? Le gardien de la porte doit savoir. Et les chemins gardent des traces.',
-    nav: () => [null, ['gardien', 'traces', 'matu', 'nom'].every(k => C.indices.includes(k)) ? ['Démêler l’affaire →', 'AMPHORE'] : null],
+    nav: () => [null, ['gardien', 'traces', 'matu', 'abeilles', 'odeur', 'nom'].every(k => C.indices.includes(k)) ? ['Démêler l’affaire →', 'AMPHORE'] : null],
     hs: [
       { id: 'gardien', x: 34, y: 58, lab: 'Le gardien', say: '« Lucius ? Sorti avec son mulet au coucher du soleil. Et les portes ferment à la nuit : personne n’entre, personne ne sort. »', who: 'gardien', head: [34, 51.5], clue: 'gardien' },
       { id: 'chemin', x: 28, y: 88, lab: 'Le chemin', say: 'Des traces de sabots de mulet, qui descendent vers la rivière, en bas dans la vallée…', clue: 'traces' },
@@ -142,6 +144,11 @@ const ACTS = {
   ruches() { fx('scrape'); frag(3); note('Cloué sous une ruche, chez Matu : le troisième fragment de la page.', true);
     say('Sous la ruche, un papier cloué ! Le troisième fragment.');
     amphoreVue(); },
+  /* Matu parle en trois bulles : son feu, ses ruches bousculées, l'odeur de celui qui est venu cette nuit */
+  matu() { const H = [68.4, 36];
+    bulle('Je cercle ce tonneau depuis l’aube. Mon feu ? Je l’allume à l’aube, jamais avant.', 'matu', H, () => { indice('matu');
+      bulle('Cette nuit, mes ruches ont grondé : quelqu’un les a bousculées. Moi, je les enfume avant d’y toucher.', 'matu', H, () => { indice('abeilles');
+        bulle('Je n’ai pas vu son visage. Mais il sentait le charbon et le fer chaud.', 'matu', H, () => { indice('odeur'); S.vuMatu = true; amphoreVue(); }); }); }); },
   coffret() { S.coffret = true; playSnd('coffret'); goRoom('etabli'); },
   feuille() { S.e2 = true; frag(2); fx('unlock'); note('Goban a coulé la fibule : 270 g de cuivre, 30 g d’étain. Dans son coffret, le deuxième fragment, oublié par l’étrangère au petit livre.', true);
     startSeq(SEQ.feuille, () => goRoom('place', true), 'L’ÉTABLI DE GOBAN'); },
@@ -202,7 +209,9 @@ const SEQ = {
   p6: mk(P.p6.slice(1), i => ({ amb: 'place', fx: ['swoop', 'shake', 'push', null][i], at: i === 2 ? [45, 42] : null, snd: i === 1 ? 'foule_colere' : null })),
   p7: mk(P.p7, i => ({ amb: i === 1 || i === 2 ? 'frisson' : 'rempart', fx: ['sun', 'frisson', 'froid', 'push', null][i], at: [[75, 0], null, null, [55, 55], null][i], mus: i === 1 || i === 2 ? 'silence' : null })),
   p8: mk(P.p8.slice(1), i => ({ amb: 'tonnellerie', fx: ['flash', null, 'push', null][i], at: [[72, 80], null, [40, 55], null][i] })),
-  p9: mk(P.p9, i => ({ amb: 'feu', give: i === 3 ? '4' : i === 4 ? 'fibule' : null, fx: ['flicker', 'flicker', 'push', 'spark', 'glow'][i], at: [[45, 60], [45, 60], [50, 50], [85, 75], [56, 44]][i] })),
+  /* au feu du départ, Dano reprend la parole après le chef : son nom gravé, et les abeilles de Matu (case de Dano reprise, sans le récitatif) */
+  p9: mk([P.p9[0], P.p9[1], Object.assign({}, P.p9[0], { items: P.p9[0].items.filter(x => !x.startsWith('<p class="parch"')).map(x => x.replace(/(<p style="margin: 0;[^>]*>)[^<]*(<\/p>)/, (m, a, b) => a + 'J’ai gravé mon nom pour qu’on sache qui s’en était occupé. Et les abeilles de Matu m’ont bien puni !' + b)) }), P.p9[2], P.p9[3], P.p9[4]],
+    i => ({ amb: 'feu', give: i === 4 ? '4' : i === 5 ? 'fibule' : null, fx: ['flicker', 'flicker', 'push', 'push', 'spark', 'glow'][i], at: [[45, 60], [45, 60], [40, 45], [50, 50], [85, 75], [56, 44]][i] })),
   p10: mk(P.p10.slice(0, 2), i => ({ amb: 'auj', ev: i === 0 ? 'bascule2' : null, era: 'auj', fx: i === 1 ? 'push' : null, at: [68, 55] })),
   p11: mk(P.p11, { amb: 'museum' })
 };

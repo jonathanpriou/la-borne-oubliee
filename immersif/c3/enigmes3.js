@@ -143,7 +143,7 @@ function nuit() {
   show('reader'); $('#where').textContent = 'LA NUIT DERNIÈRE · LE SOUVENIR DE CINTO'; $('#dots').innerHTML = ''; A.musicOverride = null; ambience('nuit'); music('mystere');
   $('#stage').onclick = null; $('#bNext').style.visibility = 'hidden'; $('#bPrev').style.visibility = 'hidden';
   clearTimeout(R.idle); $('#tapHint').classList.remove('show');
-  const L = ['Cinto ferme les yeux et se souvient de la nuit dernière.', '« Je ne dormais pas. Tout était noir. »', '« Des pas, près du cellier… »', '« Quelqu’un chuchotait tout seul, pour ne pas oublier : »', '« … porte-la à la <i>tunna</i>… »', '« … sous le <i>cassanos</i>… »', '« … derrière les <i>ruscas</i>… »', '« Puis plus rien. Je n’ai pas vu son visage. »'];
+  const L = ['Cinto ferme les yeux et se souvient de la nuit dernière.', '« Je ne dormais pas. Tout était noir. »', '« Des pas, près du cellier… »', '« Quelqu’un chuchotait tout seul, pour ne pas oublier : »', '« … porte-la à la <i>tunna</i>… »', '« … sous le <i>cassanos</i>… »', '« … derrière les <i>ruscas</i>… »', '« … comme l’a dit le chef… »', '« Puis plus rien. Je n’ai pas vu son visage. »'];
   $('#stage').innerHTML = NUIT_IMG ? `<div class="nuitw"><div class="nuitimg" id="nuitimg"><img src="${NUIT_IMG}" alt="La nuit, une silhouette emporte l’amphore"></div><div class="card nuitc" id="nuitc"></div></div>` : `<div class="card nuitc" id="nuitc"></div>`;
   let i = 0; const step = () => { clearTimeout(R.idle); $('#tapHint').classList.remove('show'); if (i < L.length) { const p = document.createElement('p'); p.innerHTML = L[i]; $('#nuitc').appendChild(p); if (i === 2) { if ($('#nuitimg')) $('#nuitimg').classList.add('vu'); [0, 450, 900, 1350].forEach(d => setTimeout(() => fx('step'), d)); } i++; nuit.k = setTimeout(step, i < 3 ? 1100 : 850); }
     else { const b = document.createElement('div'); b.style.marginTop = '14px'; b.innerHTML = '<button class="mbtn main" onclick="dico()">Ouvrir le dictionnaire →</button>' + arch('Trois mots gaulois. Moi, je ne parle pas gaulois… mais ton dictionnaire, si, sans le savoir.'); $('#nuitc').appendChild(b); } };
@@ -186,74 +186,82 @@ function e3end() { S.e3 = true; C.mots = [['tunna', 'tonneau'], ['cassanos', 'ch
   note('La voix de la nuit : « Porte-la au tonneau, sous le chêne, derrière les ruches. » C’est chez Matu, la tonnelière.', true); delete $('#genBox').dataset.lock; closeModal(); goRoom('tonnellerie', true); }
 
 /* =====================================================================
-   Énigme 4 : qui a pris l'amphore ? On place chacun sur le plan de l'oppidum,
-   au bon moment de la nuit ; puis on lit le nom gratté en lettres grecques.
+   Énigme 4 : qui a porté l'amphore ? Étape 1 : le tableau des suspects
+   (trois indices, Oui ou Non pour chacun ; sur téléphone, un suspect par écran).
+   Étape 2 : lire le nom gratté en lettres grecques avec la tablette de cire.
    ===================================================================== */
-const WHO = ['Lucius', 'Dano', 'Matu'], TIMES4 = [['coucher', 'Au coucher du soleil'], ['minuit', 'À minuit'], ['aube', 'À l’aube']];
-const PL4 = { gue: ['Le gué', 78, 262], cellier: ['Le cellier', 214, 96], atelier: ['L’atelier de Matu', 316, 176] };
-const SOL4 = { Lucius: ['gue', 'coucher'], Dano: ['cellier', 'minuit'], Matu: ['atelier', 'aube'] };
-const PORT4 = { Lucius: 'img/P-LUCIUS.jpg', Dano: 'img/P-DANO.jpg', Matu: 'img/P-MATU.jpg' };
-const TEM4 = [['gardien', 'img/P-GARDIEN.jpg', 'Le gardien de la porte'], ['traces', 'img/I-GUE.jpg', 'Les traces du mulet'], ['matu', 'img/P-MATU.jpg', 'Matu, la tonnelière']];
-const SKY4 = { coucher: ['#E8904A', .22, '☀'], minuit: ['#0E1A33', .36, '☾'], aube: ['#F2B8B0', .2, '☀'] };
-const GRK = [['Α', 'A'], ['Β', 'B'], ['Γ', 'G'], ['Δ', 'D'], ['Ε', 'E'], ['Ι', 'I'], ['Κ', 'K'], ['Λ', 'L'], ['Μ', 'M'], ['Ν', 'N'], ['Ο', 'O'], ['Ρ', 'R'], ['Σ', 'S'], ['Τ', 'T']];
+const SUS4 = ['Lucius', 'Matu', 'Goban', 'Dano'];
+const ICO4 = {
+  porte: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 18V7l8-5 8 5v11h-5v-6a3 3 0 0 0-6 0v6z" fill="#7E6A4C" stroke="#2A1A0E" stroke-width="1"/></svg>',
+  odeur: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18c-2-2.5 2-4 0-6.5S5 7 5 4.5M10 18c-2-2.5 2-4 0-6.5S10 7 10 3M15 18c-2-2.5 2-4 0-6.5S15 7 15 4.5" fill="none" stroke="#6E5A3C" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  abeilles: '<svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="7" cy="6" rx="4" ry="2.6" fill="#EAF2F8" stroke="#2A1A0E" stroke-width=".8" transform="rotate(-25 7 6)"/><ellipse cx="13" cy="6" rx="4" ry="2.6" fill="#EAF2F8" stroke="#2A1A0E" stroke-width=".8" transform="rotate(25 13 6)"/><ellipse cx="10" cy="12" rx="4.5" ry="6" fill="#E8B830" stroke="#2A1A0E" stroke-width="1"/><path d="M5.8 10.5h8.4M5.6 13.5h8.8" stroke="#2A1A0E" stroke-width="1.6"/></svg>' };
+const Q4 = [['porte', 'Était dans l’oppidum cette nuit', 'La porte ferme à la nuit.'], ['odeur', 'Sentait le charbon et le fer chaud', 'Ce qu’a dit Matu.'], ['abeilles', 'A été piqué par les abeilles', 'Ses ruches ont grondé. Elle, elle les enfume.']];
+/* la bonne réponse, et ce que dit Archibald quand on se trompe */
+const SOL4 = {
+  Lucius: [[0, 'Lucius est sorti au coucher du soleil, et la porte ferme à la nuit.'], [0, 'Lucius n’était même pas dans l’oppidum cette nuit.'], [0, 'Regarde bien les mains de Lucius.']],
+  Matu: [[1, 'La porte était fermée : tous ceux de l’oppidum étaient dedans, Matu aussi.'], [0, 'Le feu de Matu ? Elle l’allume à l’aube, jamais avant.'], [0, 'Matu enfume ses ruches avant d’y toucher.']],
+  Goban: [[1, 'La porte était fermée : tous ceux de l’oppidum étaient dedans, Goban aussi.'], [1, 'Goban est forgeron : il vit dans le charbon et le fer chaud.'], [0, 'Regarde bien les mains de Goban.']],
+  Dano: [[1, 'La porte était fermée : tous ceux de l’oppidum étaient dedans, Dano aussi.'], [1, 'Relis ton carnet : qu’a dit Dano, sur la place ?'], [1, 'Regarde bien les mains de Dano.']] };
+const GRK = [['Α', 'A'], ['Δ', 'D'], ['Ε', 'E'], ['Ι', 'I'], ['Κ', 'K'], ['Λ', 'L'], ['Μ', 'M'], ['Ν', 'N'], ['Ο', 'O'], ['Ρ', 'R'], ['Σ', 'S'], ['Τ', 'T']];
 const NOM = ['Δ', 'Α', 'Ν', 'Ο'];
-const E4 = { t: 'coucher', pos: {}, nom: [null, null, null, null], hint: 0, fb: null, solved: false };
-function amphoreEnigme() { Object.assign(E4, { t: 'coucher', pos: {}, nom: [null, null, null, null], hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderAmph(); }
-/* le plan de l'oppidum, dessiné à la main : parchemin, rempart de pierres et de poutres, maisons, chêne, rivière et gué */
-function plan4svg(t) {
-  const [tint, op] = SKY4[t], stars = t === 'minuit' ? [[30, 30], [70, 18], [120, 40], [360, 24], [385, 60], [300, 14], [160, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#FFF6D0"/>`).join('') + '<circle cx="372" cy="30" r="9" fill="#F6EBC4"/><circle cx="376" cy="27" r="8" fill="#26324F"/>' : '';
-  const hut = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-10" y="-4" width="20" height="12" fill="#D9C39A" stroke="#5A3A1C" stroke-width="1"/><path d="M-14 -3 L0 -15 L14 -3 Z" fill="#C9A55A" stroke="#5A3A1C" stroke-width="1"/><path d="M-9 -6 L-4 -10 M3 -11 L8 -6" stroke="#8A6A32" stroke-width=".8"/><rect x="-2" y="2" width="4" height="6" fill="#5A3A1C"/></g>`;
-  const posts = Array.from({ length: 36 }, (_, i) => { const a = i / 36 * Math.PI * 2; return `<rect x="${245 + 146 * Math.cos(a) - 2.5}" y="${128 + 96 * Math.sin(a) - 2.5}" width="5" height="5" fill="#6B4A28"/>`; }).join('');
-  return `<svg viewBox="0 0 400 300" id="plan4" role="img" aria-label="Plan de l’oppidum">
-    <defs><pattern id="pierres" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#B9A586"/><path d="M0 5 H14 M7 0 V5 M3 5 V10 M11 5 V10" stroke="#7E6A4C" stroke-width="1"/></pattern>
-      <clipPath id="rond"><circle r="15"/></clipPath><filter id="ombre"><feDropShadow dx="1" dy="2" stdDeviation="1.4" flood-opacity=".45"/></filter></defs>
-    <image href="../moteur/img/parchment.jpg" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid slice"/>
-    <path d="M0 248 C70 236 120 272 200 262 S330 240 400 256 V300 H0z" fill="#7FA6B9" stroke="#3E6276" stroke-width="1.5"/>
-    <path d="M10 270 C60 262 100 284 160 278 M220 276 C280 268 330 262 390 272" stroke="#DCEAF0" stroke-width="1.2" fill="none" opacity=".8"/>
-    ${[[62, 258], [72, 262], [82, 259], [92, 264], [70, 270], [86, 270]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.6" fill="#CFC3A8" stroke="#6E604A" stroke-width=".8"/>`).join('')}
-    <path d="M118 196 C104 214 92 232 80 252" stroke="#8C6A3E" stroke-width="5" stroke-dasharray="2 5" stroke-linecap="round" fill="none"/>
-    <ellipse cx="245" cy="128" rx="146" ry="96" fill="#D8C99E" opacity=".55"/>
-    <ellipse cx="245" cy="128" rx="146" ry="96" fill="none" stroke="url(#pierres)" stroke-width="13"/>${posts}
-    <g transform="translate(118 196) rotate(-40)"><rect x="-13" y="-10" width="26" height="20" fill="#6B4A28" stroke="#2A1A0E"/><path d="M-15 -10 L0 -22 L15 -10Z" fill="#C9A55A" stroke="#2A1A0E"/></g>
-    ${hut(160, 110)}${hut(185, 160, .9)}${hut(250, 190, .9)}${hut(280, 70, .85)}${hut(150, 150, .8)}${hut(330, 110, .8)}
-    <g transform="translate(214 96)"><rect x="-22" y="-10" width="44" height="22" fill="#CDB48A" stroke="#5A3A1C" stroke-width="1.4"/><path d="M-27 -9 L0 -28 L27 -9Z" fill="#B88F44" stroke="#5A3A1C" stroke-width="1.4"/><rect x="-5" y="2" width="10" height="10" fill="#3A2716"/><ellipse cx="-14" cy="5" rx="3" ry="5" fill="#C46A3C"/></g>
-    <g transform="translate(316 176)"><circle cx="24" cy="-26" r="22" fill="#6F8F4A" stroke="#3F5A2A" stroke-width="1.4"/><circle cx="10" cy="-32" r="12" fill="#7FA052"/><rect x="21" y="-8" width="6" height="14" fill="#6B4A28"/>
-      ${[[-16, 0], [-4, 4], [-22, 9]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="6" ry="7.5" fill="#A87A44" stroke="#5A3A1C"/><path d="M-6 -3 H6 M-6 3 H6" stroke="#5A3A1C"/></g>`).join('')}</g>
-    <g transform="translate(366 250)" opacity=".75"><circle r="13" fill="none" stroke="#5A3A1C"/><path d="M0 -16 L3 0 L0 16 L-3 0Z" fill="#5A3A1C"/><text y="-19" text-anchor="middle" font-size="9" fill="#2A1A0E">N</text></g>
-    <rect width="400" height="300" fill="${tint}" opacity="${op}" pointer-events="none"/>${stars}
-    ${Object.entries(PL4).map(([k, [l, x, y]]) => `<g data-drop="lieu" data-l="${k}" class="lieu4"><rect x="${x - 50}" y="${y - 32}" width="100" height="64" rx="10" fill="#FFF" opacity="0"/><path d="M${x - 46} ${y + 22} h92 l-6 7 l6 7 h-92 l6 -7z" fill="#F4E8C8" stroke="#5A3A1C" stroke-width="1.2" filter="url(#ombre)"/><text x="${x}" y="${y + 33}" text-anchor="middle" font-size="12" fill="#2A1A0E">${l}</text></g>`).join('')}
-  </svg>`;
+const E4 = {};
+function amphoreEnigme() { Object.assign(E4, { step: 1, a: Object.fromEntries(SUS4.map(w => [w, [null, null, null]])), cur: 0, zoom: null, ok1: false, nom: [null, null, null, null], hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderAmph(); }
+const small4 = () => window.matchMedia('(max-width: 700px)').matches;
+const hors4 = w => E4.ok1 && w !== 'Dano';
+function yn4(w, i) { const v = E4.a[w][i], dis = E4.ok1 ? ' disabled' : '';
+  return `<span class="yn4"><button class="y${v === 1 ? ' on' : ''}"${dis} onclick="e4set('${w}',${i},1)">Oui</button><button class="n${v === 0 ? ' on' : ''}"${dis} onclick="e4set('${w}',${i},0)">Non</button></span>`; }
+function e4set(w, i, v) { E4.a[w][i] = v; E4.fb = null; fx('tap'); keepScroll(renderAmph); }
+function e4go(k) { E4.cur = (k + 4) % 4; E4.fb = null; fx('tap'); keepScroll(renderAmph); }
+function e4zoom(w) { E4.zoom = w; fx('tap'); keepScroll(renderAmph); }
+function renderAmph() { const s = E4; return s.step === 1 ? renderAmph1() : renderAmph2(); }
+function renderAmph1() {
+  const s = E4, all = SUS4.every(w => s.a[w].every(v => v !== null));
+  const stp = etapes4([['Relis les trois indices de ton carnet.', true], [small4() ? 'Regarde chaque suspect de près, et réponds Oui ou Non aux trois indices.' : 'Touche un portrait pour le voir de près, puis réponds Oui ou Non aux trois indices.', all], ['Quand les quatre suspects ont leurs réponses, appuie sur <b>Vérifier</b>.', s.ok1]]);
+  let body;
+  if (small4()) { const w = SUS4[s.cur];
+    body = `<div class="strip4">${SUS4.map((x, k) => `<button class="mini4${k === s.cur ? ' cur' : ''}${hors4(x) ? ' out' : ''}" onclick="e4go(${k})"><img src="img/S-${x.toUpperCase()}.jpg" alt=""><span>${x}</span><i class="dots4">${s.a[x].map(v => `<i class="${v === 1 ? 'o' : v === 0 ? 'x' : ''}"></i>`).join('')}</i></button>`).join('')}</div>
+    <div class="fiche4s"><div class="big4" style="background-image:url(img/S-${w.toUpperCase()}.jpg)" role="img" aria-label="${w}, de la tête aux genoux"><span class="nm">${w}</span><span class="k">${s.cur + 1} / 4</span>${hors4(w) ? '<em class="hors">Hors de cause</em>' : ''}</div>
+      ${Q4.map(([k, lab, src], i) => `<div class="q4">${ICO4[k]}<div class="qt"><b>${lab}</b><small>${src}</small></div>${yn4(w, i)}</div>`).join('')}</div>
+    <div class="nav4"><button class="mbtn" onclick="e4go(${s.cur - 1})">‹ Précédent</button><button class="mbtn" onclick="e4go(${s.cur + 1})">Suivant ›</button></div>`; }
+  else body = `<div class="inds4">${Q4.map(([k, lab, src]) => `<div class="ind4">${ICO4[k]}<p><b>${lab}</b>${src}</p></div>`).join('')}</div>
+    <div class="board4">${SUS4.map(w => `<div class="sus4${hors4(w) ? ' out' : ''}"><button class="ph" style="background-image:url(img/S-${w.toUpperCase()}.jpg)" onclick="e4zoom('${w}')" aria-label="Voir ${w} de près"><i class="loupe">🔍</i>${hors4(w) ? '<em class="hors">Hors de cause</em>' : ''}</button><h4>${w}</h4>
+      ${Q4.map(([k, lab], i) => `<div class="r4" title="${lab}">${ICO4[k]}${yn4(w, i)}</div>`).join('')}</div>`).join('')}</div>
+    ${s.zoom ? `<div class="zoom4" onclick="e4zoom(null)"><img src="img/S-${s.zoom.toUpperCase()}.jpg" alt="${s.zoom}, de près"><p><b>${s.zoom}</b>, de près. Touche pour fermer.</p></div>` : ''}`;
+  modal(`<h3>Qui a porté l’amphore ?</h3><p class="stepno">Étape 1 sur 2 · Le tableau des suspects</p>
+  <p class="desc">Cette nuit, quelqu’un a porté l’amphore chez Matu. Trois indices le décrivent. Pour chaque suspect, réponds <b>Oui</b> si l’indice lui correspond, <b>Non</b> sinon. Celui qui a trois Oui a porté l’amphore.</p>
+  ${stp}${body}${fb(s.fb)}
+  ${s.ok1 ? '<div class="nav4"><span></span><button class="mbtn main" onclick="E4.step=2;E4.fb=null;E4.hint=Math.max(E4.hint,2);fx(\'tap\');renderAmph()">Le nom gravé ›</button></div>'
+    : btnRow(`<button class="mbtn main"${all ? '' : ' disabled'} onclick="e4check1()">Vérifier</button>`, s, 'e4hint', 'Fais-le pour moi')}
+  ${arch(s.ok1 ? 'Trois Oui pour Dano. Mais un enquêteur vérifie : lisons le nom gratté sur l’amphore.' : 'Un enquêteur coche ce qu’il sait, pas ce qu’il croit. Dans le doute, va relire ton carnet.')}`, 'wide');
 }
-function renderAmph() {
-  const s = E4;
-  const tok = WHO.map(w => { const p = s.pos[w]; if (!p) return ''; const [, x, y] = PL4[p[0]], k = WHO.indexOf(w), cx = x - 30 + k * 30, cy = y - 8;
-    return `<g class="tok" transform="translate(${cx} ${cy})" filter="url(#ombre)"><circle r="17" fill="${p[1] === s.t ? '#8E2A21' : '#7A6444'}"/><image href="${PORT4[w]}" x="-15" y="-15" width="30" height="30" clip-path="url(#rond)"/><circle r="11" cx="13" cy="-13" fill="#22385A" stroke="#F3E9D2" stroke-width="1.2"/><text x="13" y="-9" text-anchor="middle" font-size="11" fill="#F3E9D2">${SKY4[p[1]][2]}</text></g>`; }).join('');
-  modal(`<h3>Qui a pris l’amphore ?</h3><p class="desc">Tout le monde accuse Lucius, l’étranger. Un enquêteur, lui, ne croit que les preuves. Choisis un moment de la nuit, puis fais glisser chacun <b>là où les indices le placent</b> à ce moment-là.</p>
-  <div class="fiches4">${TEM4.map(([k, im, who]) => `<div class="fiche4"><img src="${im}" alt=""><p><b>${who}</b>${IND3[k].replace(/^[^:]+ : /, '')}</p></div>`).join('')}</div>
-  <div class="ciel4">${TIMES4.map(([k, l]) => `<button class="c-${k}${k === s.t ? ' on' : ''}" onclick="E4.t='${k}';E4.fb=null;fx('tap');keepScroll(renderAmph)"><span>${SKY4[k][2]}</span>${l}</button>`).join('')}</div>
-  <div class="persos">${WHO.map(w => `<span class="perso" data-w="${w}"><img src="${PORT4[w]}" alt="">${w}</span>`).join('')}</div>
-  <div class="plan">${plan4svg(s.t).replace('</svg>', tok + '</svg>')}</div>
-  <p class="lbl">Le nom gratté sur l’amphore</p>
-  <div class="grec"><div class="tesson"><div class="nom">${NOM.map((g, i) => `<span class="gl"><b>${g}</b><i data-drop="lettre" data-i="${i}">${s.nom[i] || ''}</i></span>`).join('')}</div></div>
-  <div class="tablette">${GRK.map(([g, l]) => `<span class="pair"><b>${g}</b><span class="lat" data-l="${l}">${l}</span></span>`).join('')}</div></div>
+function e4check1() { const s = E4;
+  for (const w of SUS4) for (let i = 0; i < 3; i++) if (s.a[w][i] !== SOL4[w][i][0]) {
+    const n = SUS4.reduce((t, x) => t + s.a[x].filter((v, j) => v !== SOL4[x][j][0]).length, 0);
+    s.fb = { t: (n > 1 ? `${n} réponses ne vont pas. ` : 'Une réponse ne va pas. ') + SOL4[w][i][1] }; if (small4()) s.cur = SUS4.indexOf(w); fx('deny'); return keepScroll(renderAmph); }
+  s.ok1 = true; s.fb = { t: 'Lucius n’était pas là. Matu enfume ses ruches et n’allume son feu qu’à l’aube. Goban sent la forge, mais ses mains sont nues. Seul Dano a les trois indices.', ok: true }; if (small4()) s.cur = 3; fx('unlock'); keepScroll(renderAmph); }
+function renderAmph2() { const s = E4;
+  modal(`<h3>Qui a porté l’amphore ?</h3><p class="stepno">Étape 2 sur 2 · Le nom gratté sur l’amphore</p>
+  <p class="desc">Il ne reste que Dano. Mais un enquêteur vérifie : sur l’amphore vide, quelqu’un a gratté des lettres grecques.</p>
+  ${etapes4([['Regarde le nom gratté sur l’amphore.', true], ['Sur la tablette de cire, chaque lettre grecque a sa jumelle latine. Fais glisser la bonne sous chaque lettre du nom.', s.nom.every(Boolean)], ['Lis le nom, puis appuie sur <b>Vérifier</b>.', s.solved]])}
+  <div class="amph4"><img src="img/C3-P8-C4.jpg" alt="L’amphore vide, avec les lettres grecques"><div class="grec"><div class="tesson"><div class="nom">${NOM.map((g, i) => `<span class="gl"><b>${g}</b><i data-drop="lettre" data-i="${i}">${s.nom[i] || ''}</i></span>`).join('')}</div></div></div></div>
+  <div class="tab4" role="group" aria-label="La tablette de cire : lettres grecques et latines"><div class="cases">${GRK.map(([g, l]) => `<div class="c">${g}<i class="lat" data-l="${l}">${l}</i></div>`).join('')}</div></div>
   ${fb(s.fb)}
-  ${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e4end()">Au grand feu du départ →</button></div>' : btnRow('<button class="mbtn main" onclick="e4check()">Vérifier</button>', s, 'e4hint', 'Fais-le pour moi')}
-  ${arch(s.solved ? 'Ce n’était pas l’étranger. C’était Dano. Pauvre Cinto.' : 'Sur la tablette, chaque lettre grecque a sa jumelle latine. Fais glisser la bonne sous chaque lettre du nom.')}`, 'wide');
-  document.querySelectorAll('.persos .perso').forEach(el => grab(el, t => { if (t.dataset.drop !== 'lieu') return; s.pos[el.dataset.w] = [t.dataset.l, s.t]; s.fb = null; fx('pick'); keepScroll(renderAmph); }));
-  document.querySelectorAll('.tablette .lat').forEach(el => grab(el, t => { if (t.dataset.drop !== 'lettre') return; s.nom[+t.dataset.i] = el.dataset.l; s.fb = null; fx('pick'); keepScroll(renderAmph); }));
+  ${s.solved ? '<div class="nav4"><span></span><button class="mbtn main" onclick="e4end()">Au grand feu du départ →</button></div>'
+    : `<div class="nav4"><button class="mbtn" onclick="E4.step=1;E4.fb=null;fx('tap');renderAmph()">‹ Retour</button>` + btnRow('<button class="mbtn main" onclick="e4check2()">Vérifier</button>', { hint: s.hint - 1 }, 'e4hint', 'Fais-le pour moi') + '</div>'}
+  ${arch(s.solved ? 'DANO. Il a signé. Un voleur se cache… Lui croyait bien faire. Allons au feu du départ.' : 'Beaucoup de lettres grecques ressemblent aux nôtres. Sauf une ! Cherche-la sur la tablette.')}`, 'wide');
+  document.querySelectorAll('.tab4 .lat').forEach(el => grab(el, t => { if (t.dataset.drop !== 'lettre') return; s.nom[+t.dataset.i] = el.dataset.l; s.fb = null; fx('pick'); keepScroll(renderAmph); }));
 }
-function e4check() { const s = E4, P = s.pos;
-  if (P.Lucius && (P.Lucius[0] === 'cellier' || P.Lucius[1] === 'minuit')) s.fb = { t: 'Lucius en ville cette nuit ? Il serait passé à travers une porte fermée ?' };
-  else if (WHO.some(w => !P[w])) s.fb = { t: 'Place chacun sur le plan : Lucius, Dano et Matu.' };
-  else if (new Set(WHO.map(w => P[w][0])).size < 3 || new Set(WHO.map(w => P[w][1])).size < 3) s.fb = { t: 'Deux personnes au même endroit, ou au même moment ? Chacun n’était qu’à un endroit, à un moment.' };
-  else if (!WHO.every(w => P[w][0] === SOL4[w][0] && P[w][1] === SOL4[w][1])) { const w = WHO.find(x => P[x][0] !== SOL4[x][0] || P[x][1] !== SOL4[x][1]); s.fb = { t: `${w} n’est pas à sa place. Relis les indices un par un : où, et à quel moment ?` }; }
-  else if (s.nom.join('') !== 'DANO') s.fb = { t: s.nom.some(Boolean) ? 'Le nom n’est pas encore juste. Cherche chaque lettre grecque sur la tablette.' : 'Le nom gratté sur l’amphore n’est pas encore lu !' };
-  else { s.solved = true; s.fb = { t: 'Lucius au gué au coucher du soleil, Matu à son atelier à l’aube… et Dano au cellier, à minuit. ΔΑΝΟ, c’est DANO.', ok: true }; fx('unlock'); return keepScroll(renderAmph); }
-  fx('deny'); keepScroll(renderAmph); }
+function e4check2() { const s = E4;
+  if (s.nom.join('') !== 'DANO') { s.fb = { t: s.nom.some(Boolean) ? 'Le nom n’est pas encore juste. Cherche chaque lettre grecque sur la tablette.' : 'Fais glisser une lettre latine sous chaque lettre grecque.' }; fx('deny'); return keepScroll(renderAmph); }
+  s.solved = true; s.fb = { t: 'ΔΑΝΟ, c’est DANO. C’est bien lui qui a porté l’amphore.', ok: true }; fx('unlock'); keepScroll(renderAmph); }
 function e4hint() { const s = E4;
-  if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Commence par ce qui est sûr : Lucius sort au coucher du soleil et ses traces finissent au gué. Matu est à son atelier à l’aube.', 'Lis le nom lettre par lettre avec la tablette : Δ = D, Α = A…'][s.hint], ok: true }; s.hint++; return keepScroll(renderAmph); }
-  WHO.forEach(w => { s.pos[w] = SOL4[w].slice(); }); s.nom = ['D', 'A', 'N', 'O']; e4check(); }
-function e4end() { S.e4 = true; note('Qui a pris l’amphore ? Dano, au cellier, à minuit. Pas Lucius, l’étranger.', true); delete $('#genBox').dataset.lock; closeModal(); FLOW.FEU(); }
+  if (s.step === 1 && !s.ok1) {
+    if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Qui, dans l’oppidum, passe ses soirées près du feu et du fer ? Relis ton carnet.', 'Goban est forgeron. Et quelqu’un t’a dit avoir attisé son feu hier soir… Pour les abeilles, regarde bien les mains.'][s.hint], ok: true }; s.hint++; return keepScroll(renderAmph); }
+    SUS4.forEach(w => { s.a[w] = SOL4[w].map(x => x[0]); }); return e4check1(); }
+  if (s.hint < 3) { s.fb = { t: 'Indice : Δ, c’est D. Α, Ν et Ο ressemblent à nos lettres.', ok: true }; s.hint = 3; return keepScroll(renderAmph); }
+  s.nom = ['D', 'A', 'N', 'O']; e4check2(); }
+const etapes4 = l => { const c = l.findIndex(([, f]) => !f); return `<ol class="etapes">${l.map(([t, f], i) => `<li${f ? ' class="fait"' : i === c ? ' class="cur"' : ''}>${t}</li>`).join('')}</ol>`; };
+function e4end() { S.e4 = true; note('Qui a porté l’amphore ? Dano : il sentait la forge, les abeilles l’ont piqué, et il a gravé son nom. Pas Lucius, l’étranger.', true); delete $('#genBox').dataset.lock; closeModal(); FLOW.FEU(); }
 
 /* =====================================================================
    Avant / maintenant : un rideau entre 52 av. J.-C. et aujourd'hui,
