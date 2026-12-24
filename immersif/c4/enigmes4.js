@@ -73,39 +73,47 @@ function e1end() { S.e1 = true; frag(1); note('Dans la couche la plus profonde, 
   delete $('#genBox').dataset.lock; closeModal(); goRoom('fouille'); setTimeout(() => say('Regarde la gravure du soleil, sur la pierre : elle brille ! Touche-la.'), 900); }
 
 /* =====================================================================
-   Énigme 2 : les bâtons de comptage. On fait courir le doigt sur les encoches
-   (une grande entaille compte tout son groupe de cinq), puis on partage la
-   réserve entre les six maisons, une lune après l'autre.
+   Énigme 2 : les bâtons de comptage. Étape 1 : compter les encoches du bâton
+   (une grande entaille compte tout son groupe de cinq). Étape 2 : combien de
+   paniers pour une lune, puis distribuer la réserve aux six maisons, lune après
+   lune, et comparer avec la moisson.
    ===================================================================== */
 const NB = 38;
-const E2 = { ph: 'compter', marks: [], n: 0, st: 0, v: [0, 0, 0], rep: null, tas: false, pris: 0, hint: 0, fb: null, solved: false };
-function batons() { Object.assign(E2, { ph: 'compter', marks: Array(NB).fill(false), n: 0, st: 0, v: [0, 0, 0], rep: null, tas: false, pris: 0, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderBatons(); }
+const E2 = {};
+function batons() { Object.assign(E2, { ph: 'compter', marks: Array(NB).fill(false), n: 0, q: 0, qok: false, lunes: 0, fini: false, rep: null, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderBatons(); }
+const etapes4 = l => { const c = l.findIndex(([, f]) => !f); return `<ol class="etapes">${l.map(([t, f], i) => `<li${f ? ' class="fait"' : i === c ? ' class="cur"' : ''}>${t}</li>`).join('')}</ol>`; };
+const savoir = (t, x) => `<div class="savoir"><b>${t}</b>${x}</div>`;
+const panier = n => '<img src="img/I-PANIER.jpg" alt="">'.repeat(n);
 function renderBatons() {
   const s = E2; let h = '<h3>Les bâtons de comptage</h3>';
   if (s.ph === 'compter') {
     const groups = [...Array(7)].filter((_, g) => s.marks.slice(g * 5, g * 5 + 5).every(Boolean)).length, seul = s.marks.filter(Boolean).length - groups * 5;
-    h += `<p class="desc">Chaque encoche, c’est un panier de la réserve : farine et noisettes. <b>Fais courir le doigt sur les encoches</b> pour les compter. Une grande entaille compte tout son groupe de cinq.</p>
+    h += `<p class="stepno">Étape 1 sur 2 · Compter les paniers</p>
+    ${savoir('À quoi sert un bâton de comptage ?', 'Bien avant l’écriture, on comptait avec des encoches. Chaque fois qu’il rangeait un panier dans la réserve, le grand-père d’Ama faisait une encoche dans le bois. Tous les cinq paniers, il faisait une encoche plus longue : comme une main de cinq doigts.')}
+    ${etapes4([['Fais glisser le doigt le long du bâton : chaque encoche touchée devient rouge.', s.marks.every(Boolean)], ['Compte les mains (les groupes de cinq), puis les encoches seules.', s.n > 0], ['Règle le nombre de paniers, puis appuie sur <b>Vérifier</b>.', false]])}
     <div class="baton" id="baton">${s.marks.map((m, i) => `<i class="${i % 5 === 4 ? 'g' : ''}${m ? ' on' : ''}" data-i="${i}"></i>`).join('')}</div>
     <p class="mains" aria-live="polite">${groups ? '✋'.repeat(groups) : ''}${seul ? ' <span>' + '|'.repeat(seul) + '</span>' : ''}${!groups && !seul ? '<em>Une main pour chaque groupe de cinq…</em>' : ''}</p>
     <div class="nombre"><span>Combien de paniers ?</span><button class="mbtn" onclick="e2n(-5)">−5</button><button class="mbtn" onclick="e2n(-1)">−1</button><b>${s.n}</b><button class="mbtn" onclick="e2n(1)">+1</button><button class="mbtn" onclick="e2n(5)">+5</button></div>
     ${fb(s.fb)}${btnRow('<button class="mbtn main" onclick="e2check()">Vérifier</button>', s, 'e2hint')}
-    ${arch('Les entailles longues, c’est pour compter plus vite. Cinq par cinq, comme les doigts de la main !')}`;
+    ${arch(groups || seul ? `${groups} main${groups > 1 ? 's' : ''} de cinq${seul ? ` et ${seul} encoche${seul > 1 ? 's' : ''}` : ''} : ${groups} × 5${seul ? ' + ' + seul : ''}.${s.marks.every(Boolean) ? '' : ' Continue jusqu’au bout du bâton !'}` : 'Les entailles longues, c’est pour compter plus vite. Cinq par cinq, comme les doigts de la main !')}`;
   } else {
-    const st = s.st, L = [
-      { q: 'Chaque lune, chaque maison mange un panier. Pour les six maisons, il faut', u: 'paniers par lune.' },
-      { q: 'Avec 38 paniers, le village peut manger pendant', u: 'lunes entières,' },
-      { q: 'et il restera', u: 'paniers.' }];
-    h += `<div class="reserve-decor"><img src="img/E2-RESERVE.jpg" alt="La réserve de Nella : des paniers de farine et de noisettes"><span class="tag38">38 paniers</span></div>
-    <p class="desc">Ama : « La moisson, c’est dans <b>cinq lunes</b>. Est-ce que la réserve tiendra jusque-là ? » <b>Fais le calcul toi-même</b>, ligne après ligne.</p>
-    <div class="calcul">${L.map((l, k) => k > st ? '' : `<div class="cl${k < st ? ' ok' : ''}"><span>${l.q}</span>${k < st ? `<b>${s.v[k]}</b>` : `<span class="nombre"><button class="mbtn" onclick="e2v(-1)" aria-label="moins un">−</button><b>${s.v[k]}</b><button class="mbtn" onclick="e2v(1)" aria-label="plus un">+</button></span>`}<span>${l.u}</span>${k < st ? '<i>✓</i>' : ''}</div>`).join('')}
-    ${st === 3 ? `<div class="cl"><span>La moisson est dans cinq lunes. La réserve suffit-elle ?</span><span class="ouinon"><button class="mbtn${s.rep === 'oui' ? ' main' : ''}" onclick="e2rep('oui')">Oui</button><button class="mbtn${s.rep === 'non' ? ' main' : ''}" onclick="e2rep('non')">Non</button></span></div>` : ''}</div>
-    ${s.tas ? `<div class="tas"><p>Le brouillon d’Ama : <b>mets de côté six paniers</b> pour chaque lune.</p><div class="reserve" aria-label="La réserve : ${NB - s.pris * 6} paniers">${[...Array(NB - s.pris * 6)].map(() => '<i></i>').join('')}</div>
-      <div class="piles">${[...Array(s.pris)].map((_, k) => `<div class="pile6"><div>${'<i></i>'.repeat(6)}</div><span>lune ${k + 1}</span></div>`).join('')}</div>
-      <div style="text-align:center"><button class="mbtn" onclick="e2tas()">Mettre six paniers de côté</button></div></div>` : ''}
-    ${fb(s.fb)}
-    ${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Dénouer le fagot →</button></div>'
-      : btnRow(st < 3 ? '<button class="mbtn main" onclick="e2calc()">Vérifier</button>' : '<button class="mbtn main" onclick="e2calc()">Vérifier</button>', s, 'e2hint')}
-    ${arch(s.solved ? 'Six lunes, et deux paniers de reste. La moisson est dans cinq lunes : le village mangera jusque-là.' : ['Une maison, un panier. Six maisons…', 'Combien de fois peut-on prendre six paniers dans trente-huit ?', 'Ce qu’on a mangé en six lunes, ôté de ce qu’on avait…', 'Six lunes de vivres, cinq lunes d’attente…'][st])}`;
+    const reste = NB - s.lunes * 6;
+    h += `<p class="stepno">Étape 2 sur 2 · Partager la réserve</p>
+    <p class="desc">Ama : « La moisson, c’est dans <b>cinq lunes</b>. Est-ce que nos 38 paniers tiendront jusque-là ? » Chaque lune, <b>chaque maison mange un panier</b>, et il y a <b>six maisons</b>.</p>
+    ${etapes4([['Compter les paniers : il y en a 38.', true], ['Combien de paniers faut-il pour nourrir le village pendant une lune ?', s.qok], ['Appuie sur <b>Distribuer une lune</b> : un panier part dans chaque maison. Recommence tant qu’il reste assez de paniers.', s.fini], ['Compare avec la moisson, puis réponds.', s.solved]])}`;
+    if (!s.qok) h += `<div class="cl"><span>Pour une lune, il faut</span><span class="nombre"><button class="mbtn" onclick="e2q(-1)" aria-label="moins un">−</button><b>${s.q}</b><button class="mbtn" onclick="e2q(1)" aria-label="plus un">+</button></span><span>paniers.</span></div>`;
+    else {
+      h += `<div class="maisons">${[...Array(6)].map((_, k) => `<div class="mai"><img src="img/I-MAISON.jpg" alt="Maison ${k + 1}"><div class="pn">${panier(s.lunes)}</div></div>`).join('')}</div>
+      <div class="lunes"><span>Lunes nourries :</span>${[...Array(7)].map((_, k) => `<i class="${k < s.lunes ? 'on' : ''}">${k + 1}</i>`).join('')}</div>
+      <p class="resl">Dans la réserve : <b>${reste} panier${reste > 1 ? 's' : ''}</b>${s.fini ? ', pas assez pour une lune de plus.' : ''}</p><div class="res" aria-label="La réserve : ${reste} paniers">${panier(reste)}</div>`;
+      if (!s.fini) h += `<div style="text-align:center;margin:8px 0"><button class="mbtn main" onclick="e2dist()">Distribuer une lune (6 paniers)</button></div>`;
+      else h += `<div class="recap">38 paniers = 6 lunes × 6 paniers + 2 paniers de reste</div>
+      <div class="frise"><span>Nos vivres</span>${'<span class="c v"></span>'.repeat(6)}<span></span><span>La moisson arrive</span>${'<span class="c m"></span>'.repeat(5)}<span class="ble">🌾</span><span></span></div>
+      <div class="cl"><span>La réserve tiendra-t-elle jusqu’à la moisson ?</span><span class="ouinon"><button class="mbtn${s.rep === 'oui' ? ' main' : ''}" onclick="e2rep('oui')">Oui</button><button class="mbtn${s.rep === 'non' ? ' main' : ''}" onclick="e2rep('non')">Non</button></span></div>`;
+    }
+    const main = s.solved ? '' : !s.qok ? '<button class="mbtn main" onclick="e2qok()">Vérifier</button>' : s.fini ? '<button class="mbtn main" onclick="e2fin()">Vérifier</button>' : '';
+    h += fb(s.fb) + (s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Dénouer le fagot →</button></div>' : btnRow(main, s, 'e2hint'));
+    h += arch(s.solved ? 'Six lunes de vivres, et la moisson dans cinq : le village mangera jusque-là.' : !s.qok ? 'Une maison, un panier. Six maisons…' : !s.fini ? (s.lunes ? `${s.lunes} lune${s.lunes > 1 ? 's' : ''} : ${s.lunes} × 6 = ${s.lunes * 6} paniers mangés. 38 − ${s.lunes * 6} = ${reste} dans la réserve.` : 'Une lune, six paniers : un pour chaque maison.') : 'Compare les deux bandes : laquelle est la plus longue ?');
   }
   modal(h, 'wide'); if (s.ph === 'compter') compter();
 }
@@ -113,7 +121,8 @@ function compter() { const b = $('#baton'); if (!b) return; b.style.touchAction 
   const apply = (i, v) => { let ch = false; const ks = i % 5 === 4 ? [i - 4, i - 3, i - 2, i - 1, i] : [i]; ks.forEach(k => { if (E2.marks[k] !== v) { E2.marks[k] = v; ch = true; } }); if (ch) fx(i % 5 === 4 ? 'tap' : 'wheel'); };
   const paint = () => { b.querySelectorAll('i').forEach(el => el.classList.toggle('on', E2.marks[+el.dataset.i]));
     const groups = [...Array(7)].filter((_, g) => E2.marks.slice(g * 5, g * 5 + 5).every(Boolean)).length, seul = E2.marks.filter(Boolean).length - groups * 5; const m = $('.mains');
-    if (m) m.innerHTML = (groups ? '✋'.repeat(groups) : '') + (seul ? ' <span>' + '|'.repeat(seul) + '</span>' : '') || '<em>Une main pour chaque groupe de cinq…</em>'; };
+    if (m) m.innerHTML = (groups ? '✋'.repeat(groups) : '') + (seul ? ' <span>' + '|'.repeat(seul) + '</span>' : '') || '<em>Une main pour chaque groupe de cinq…</em>';
+    const a = $('.arch span'); if (a) a.textContent = groups || seul ? `${groups} main${groups > 1 ? 's' : ''} de cinq${seul ? ` et ${seul} encoche${seul > 1 ? 's' : ''}` : ''} : ${groups} × 5${seul ? ' + ' + seul : ''}.${E2.marks.every(Boolean) ? '' : ' Continue jusqu’au bout du bâton !'}` : ''; };
   const at = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest('#baton i'); };
   b.onpointerdown = e => { e.preventDefault(); on = true; moved = false; first = at(e); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
   b.onpointermove = e => { if (!on) return; const el = at(e); if (!el || el === first && !moved) return; if (!moved) { moved = true; if (first) apply(+first.dataset.i, true); } apply(+el.dataset.i, true); paint(); };
@@ -121,100 +130,101 @@ function compter() { const b = $('#baton'); if (!b) return; b.style.touchAction 
 }
 function e2n(d) { E2.n = Math.max(0, Math.min(99, E2.n + d)); E2.fb = null; fx('wheel'); keepScroll(renderBatons); }
 function e2check() { const n = E2.n;
-  if (n === NB) { E2.ph = 'partager'; E2.hint = 0; E2.fb = { t: '38 paniers : sept groupes de cinq, et trois de plus. Maintenant, fais le calcul.', ok: true }; fx('unlock'); return keepScroll(renderBatons); }
+  if (n === NB) { E2.ph = 'partager'; E2.hint = 0; E2.fb = { t: '38 paniers : sept groupes de cinq, et trois de plus. Maintenant, partageons la réserve.', ok: true }; fx('unlock'); return keepScroll(renderBatons); }
   E2.fb = { t: n === 45 ? 'Les entailles longues comptent dans leur groupe, pas en plus !' : n === 0 ? 'Compte d’abord les encoches, puis règle le nombre.' : n + ' ? Recompte : combien de groupes de cinq, et combien d’encoches après le dernier groupe ?' }; fx('deny'); keepScroll(renderBatons); }
-const BON2 = [6, 6, 2];
-function e2v(d) { const s = E2; s.v[s.st] = Math.max(0, Math.min(50, s.v[s.st] + d)); s.fb = null; fx('wheel'); keepScroll(renderBatons); }
+function e2q(d) { E2.q = Math.max(0, Math.min(20, E2.q + d)); E2.fb = null; fx('wheel'); keepScroll(renderBatons); }
+function e2qok() { const s = E2;
+  if (s.q === 6) { s.qok = true; s.hint = 0; s.fb = { t: 'Six paniers par lune : un pour chaque maison. Distribue la réserve, lune après lune.', ok: true }; fx('unlock'); return keepScroll(renderBatons); }
+  s.fb = { t: s.q === 1 ? 'Un panier, c’est pour une seule maison. Il y en a six !' : s.q === 38 ? '38, c’est toute la réserve ! On cherche ce qu’on mange en une seule lune.' : 'Chaque maison mange un panier par lune. Combien de maisons y a-t-il ?' }; fx('deny'); keepScroll(renderBatons); }
+function e2dist() { const s = E2;
+  if (NB - s.lunes * 6 < 6) { s.fini = true; s.fb = { t: 'Il ne reste que ' + (NB - s.lunes * 6) + ' paniers : pas assez pour nourrir les six maisons une lune de plus.' }; fx('deny'); return keepScroll(renderBatons); }
+  s.lunes++; s.fb = null; fx('pick'); keepScroll(renderBatons); }
 function e2rep(r) { E2.rep = r; E2.fb = null; fx('tap'); keepScroll(renderBatons); }
-function e2calc() { const s = E2, k = s.st, v = s.v[k]; let t = null;
-  if (k < 3 && v === BON2[k]) { s.st++; s.fb = { t: ['Six paniers par lune : un par maison.', 'Six lunes entières : 6 × 6 = 36 paniers. Une septième lune en demanderait 42 : trop !', '38 − 36 = 2 paniers de reste.'][k], ok: true }; fx('unlock'); return keepScroll(renderBatons); }
-  if (k === 0) t = v === 1 ? 'Un panier, c’est pour une seule maison. Il y en a six !' : 'Une maison mange un panier par lune. Et il y a six maisons…';
-  else if (k === 1) t = v > 6 ? v + ' lunes × 6 paniers = ' + v * 6 + ' : c’est plus que nos 38 paniers !' : v === 0 ? 'Combien de fois peut-on prendre six paniers dans la réserve ?' : v + ' lunes × 6 paniers = ' + v * 6 + '. Il en resterait ' + (NB - v * 6) + ' : assez pour une lune de plus !';
-  else if (k === 2) t = 'En six lunes, on mange 6 × 6 paniers. Ôte-les des 38.';
-  else { if (!s.rep) t = 'Réponds par oui ou par non.';
-    else if (s.rep === 'oui') { s.solved = true; s.fb = { t: 'Six lunes de vivres pour cinq lunes d’attente : ça tient ! Ama : « On ne manquera pas de quoi manger. Mais on ne sème pas de la farine ! Il nous faut des graines. »', ok: true }; fx('unlock'); return keepScroll(renderBatons); }
-    else t = 'La réserve tient six lunes, et la moisson arrive dans cinq. Laquelle arrive en premier ?'; }
-  s.fb = { t }; fx('deny'); keepScroll(renderBatons); }
-function e2tas() { const s = E2; if (NB - s.pris * 6 < 6) { s.fb = { t: 'Il ne reste que ' + (NB - s.pris * 6) + ' paniers : pas assez pour une lune de plus.' }; fx('deny'); return keepScroll(renderBatons); } s.pris++; s.fb = null; fx('pick'); keepScroll(renderBatons); }
+function e2fin() { const s = E2;
+  if (!s.rep) { s.fb = { t: 'Réponds par oui ou par non.' }; fx('deny'); return keepScroll(renderBatons); }
+  if (s.rep === 'oui') { s.solved = true; s.fb = { t: 'Six lunes de vivres pour cinq lunes d’attente : ça tient ! Ama : « On ne manquera pas de quoi manger. Mais on ne sème pas de la farine ! Il nous faut des graines. »', ok: true }; fx('unlock'); return keepScroll(renderBatons); }
+  s.fb = { t: 'La réserve tient six lunes, et la moisson arrive dans cinq. Laquelle arrive en premier ?' }; fx('deny'); keepScroll(renderBatons); }
 function e2hint() { const s = E2;
   if (s.ph === 'compter') { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Les entailles longues regroupent les encoches cinq par cinq : chaque main, c’est cinq paniers.', 'Sept mains de cinq, plus trois encoches seules : 7 × 5 + 3.'][s.hint], ok: true }; s.hint++; return keepScroll(renderBatons); } s.marks = Array(NB).fill(true); s.n = NB; return e2check(); }
-  if (s.hint === 0) { s.fb = { t: 'Indice : ' + ['Une lune, six maisons, un panier chacune.', 'Pour chaque lune, il faut six paniers. Combien de fois peut-on prendre six dans trente-huit ?', 'Six lunes mangent 36 paniers. Il en reste 38 − 36.', 'Compare : la réserve tient six lunes, la moisson est dans cinq.'][s.st], ok: true }; s.hint++; return keepScroll(renderBatons); }
-  if (s.hint === 1 && !s.tas) { s.tas = true; s.hint++; s.fb = { t: 'Indice : fais-le avec de vrais paniers, sur le brouillon d’Ama, juste en dessous.', ok: true }; return keepScroll(renderBatons); }
-  s.v = BON2.slice(); s.st = 3; s.rep = 'oui'; e2calc(); }
+  if (!s.qok) { if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Une lune, six maisons, un panier chacune.', '1 + 1 + 1 + 1 + 1 + 1…'][s.hint], ok: true }; s.hint++; return keepScroll(renderBatons); } s.q = 6; return e2qok(); }
+  if (!s.fini) { s.fb = { t: 'Indice : appuie sur « Distribuer une lune » jusqu’à ce que la réserve soit presque vide.', ok: true }; return keepScroll(renderBatons); }
+  if (s.hint < 1) { s.fb = { t: 'Indice : la bande des vivres est plus longue que celle de l’attente.', ok: true }; s.hint = 1; return keepScroll(renderBatons); }
+  s.rep = 'oui'; e2fin(); }
 function e2end() { S.e2 = true; frag(2); note('La réserve : 38 paniers de farine et de noisettes, de quoi nourrir le village 6 lunes. Ce sont les semences qui manquent. Dans le fagot, le deuxième fragment.', true);
   delete $('#genBox').dataset.lock; closeModal(); FLOW.SAUVE(); }
 
 /* =====================================================================
-   Énigme 3 : l'expérience des graines. Une comparaison à la fois, dans l'ordre :
-   A, où tout a poussé, avec B, puis C, D, E, F. On touche la ligne qui change.
+   Énigme 3 : pourquoi les graines sont-elles mortes ? Une démarche scientifique.
+   Étape 1 : chaque coupelle ne change qu'une chose par rapport à A ; on la glisse
+   sur ce qu'elle nous apprend. Étape 2 : on teste les hypothèses du village,
+   chacune avec la coupelle qui permet de la vérifier.
    ===================================================================== */
-const CA = { graines: 'de Nella', terre: 'humide', endroit: 'près du feu' };
 const CUPS4 = [
-  { id: 'B', graines: 'de Nella', terre: 'sèche', endroit: 'près du feu', res: 'rien', ans: 'terre', lesson: 'B : sans eau, les graines ne germent pas.' },
-  { id: 'C', graines: 'de Nella', terre: 'humide', endroit: 'dehors, nuits de gel', res: 'rien', ans: 'endroit', lesson: 'C : dans le froid, rien ne germe. Il faut de la chaleur.' },
-  { id: 'D', graines: 'de Nella', terre: 'sous l’eau', endroit: 'près du feu', res: 'rien', ans: 'terre', lesson: 'D : noyées sous l’eau, les graines étouffent. Il leur faut de l’air.' },
-  { id: 'E', graines: 'de Nella', terre: 'humide', endroit: 'près du feu, sous un pot retourné', res: 'germées, toutes pâles', ans: 'endroit', lesson: 'E : dans le noir, elles germent quand même. La lumière n’est pas nécessaire pour germer.' },
-  { id: 'F', graines: 'de la fosse', terre: 'humide', endroit: 'près du feu', res: 'rien, de la moisissure', ans: 'graines', lesson: 'F : seules les graines changent. Celles de la fosse sont abîmées : elles ont moisi.' }];
-const CAUSES4 = [
-  { id: 'pierre', t: 'la colère de la pierre', why: 'Une colère qui ne touche que les graines de la fosse, et pas celles de Nella ?' },
-  { id: 'froid', t: 'le froid de l’hiver', why: 'La fosse ne gèle pas, elle déborde. Et F était près du feu, comme A.' },
-  { id: 'chevres', t: 'les chèvres', why: 'Kel a surveillé les coupelles toute la semaine : F a moisi toute seule, près du feu.' },
-  { id: 'fosse', t: 'la fosse trop humide' }];
-const BOWL4 = '<path d="M4 18 Q35 50 66 18 Z" fill="#8A5A34" stroke="#2A1A0E" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="35" cy="18" rx="31" ry="5" fill="#5A3A22" stroke="#2A1A0E" stroke-width="1.4"/>';
-const TOP4 = {
-  A: '<path d="M24 17 Q22 6 25 -4 M31 17 Q31 4 29 -8 M38 17 Q39 5 42 -5 M45 17 Q47 8 48 0" fill="none" stroke="#4E8A2E" stroke-width="2.6" stroke-linecap="round"/>',
-  B: '<path d="M14 18 L22 16 L28 19 M40 16 L46 19 L54 17" fill="none" stroke="#C8A47A" stroke-width="1.4"/><ellipse cx="35" cy="18" rx="27" ry="3.4" fill="#9C7A55" opacity="0.8"/>',
-  C: '<ellipse cx="35" cy="17.5" rx="28" ry="4" fill="#E9F2F7" stroke="#9BB6C6" stroke-width="1"/><path d="M18 16 l3 2 M30 15 l2 3 M44 16 l3 2" stroke="#9BB6C6" stroke-width="1"/>',
-  D: '<ellipse cx="35" cy="17.5" rx="28" ry="4" fill="#6E9EC0" stroke="#3E6A8A" stroke-width="1"/><path d="M20 17 q4 -2 8 0 M38 18 q4 -2 8 0" fill="none" stroke="#DCEBF5" stroke-width="1"/>',
-  E: '<path d="M25 17 Q23 7 26 -2 M32 17 Q32 5 30 -6 M39 17 Q40 6 43 -3" fill="none" stroke="#E8DDA8" stroke-width="2.6" stroke-linecap="round"/>',
-  F: '<circle cx="25" cy="15" r="5" fill="#F4F4EC" stroke="#A8A898"/><circle cx="35" cy="14" r="6" fill="#F7F7F0" stroke="#A8A898"/><circle cx="45" cy="15" r="5" fill="#F4F4EC" stroke="#A8A898"/>' };
-const cupSvg = (id, pot) => `<svg viewBox="0 -12 70 52" aria-hidden="true">${BOWL4}${pot ? '<path d="M6 19 Q8 -12 35 -12 Q62 -12 64 19 Z" fill="#3A2A1C" stroke="#120A04" stroke-width="1.6"/><ellipse cx="35" cy="-11" rx="9" ry="2.4" fill="#2A1C10"/>' : TOP4[id]}</svg>`;
-const E3 = { k: 0, wrong: null, pot: true, cause: null, hint: 0, fb: null, solved: false };
-function graines() { Object.assign(E3, { k: 0, wrong: null, pot: true, cause: null, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderGraines(); }
-/* le banc de Nella, dessiné : six coupelles posées sur la planche, près du feu.
-   A, le témoin, est cerclée d'or ; la coupelle qu'on compare avec elle brille. */
+  { id: 'B', cond: 'terre sèche', res: 'rien', ans: 'eau', lesson: 'B : sans eau, les graines ne germent pas.' },
+  { id: 'C', cond: 'dehors, nuits de gel', res: 'rien', ans: 'chaleur', lesson: 'C : dans le froid, rien ne germe. Il faut de la chaleur.' },
+  { id: 'D', cond: 'noyées sous l’eau', res: 'rien', ans: 'air', lesson: 'D : noyées sous l’eau, les graines étouffent. Il leur faut de l’air.' },
+  { id: 'E', cond: 'sous un pot retourné, dans le noir', res: 'germées, toutes pâles', ans: 'lumiere', lesson: 'E : dans le noir, elles germent quand même. La lumière n’est pas nécessaire pour germer.' }];
+const BESOINS = [['eau', 'Il faut de l’eau'], ['chaleur', 'Il faut de la chaleur'], ['air', 'Il faut de l’air'], ['lumiere', 'Pas besoin de lumière pour germer']];
+const PREUVES = { A: 'graines de Nella, terre humide, près du feu : ont poussé', D: 'graines de Nella noyées : rien', F: 'graines de la fosse, près du feu : rien, de la moisissure' };
+const HYP4 = [
+  { id: 'pierre', t: 'La colère de la pierre', img: 'S4-PIERRE', ok: ['A'], v: 'ecartee', why: { A: 'Si la pierre était en colère, les graines de Nella n’auraient pas poussé non plus. Or A a poussé.' } },
+  { id: 'froid', t: 'Le froid de l’hiver', img: 'S4-FROID', ok: ['F'], v: 'ecartee', why: { F: 'F est restée près du feu, bien au chaud, et rien n’a poussé : ce n’est pas le froid.' } },
+  { id: 'chevres', t: 'Les chèvres de Kel', img: 'S4-CHEVRES', ok: ['F'], v: 'ecartee', why: { F: 'Kel a surveillé les coupelles : aucune chèvre n’a touché F, et ses graines ont moisi quand même.' } },
+  { id: 'eau', t: 'L’eau de la fosse', img: 'S4-EAU', ok: ['F', 'D'], v: 'confirmee', why: { F: 'F a moisi, comme le fond de la fosse inondé par la source : l’humidité a pourri les graines.', D: 'Noyées, les graines ne germent pas. Et la fosse est pleine d’eau.' } }];
+const E3 = {};
+function graines() { Object.assign(E3, { step: 1, pot: true, bes: {}, hyp: {}, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderGraines(); }
 const BANC = { A: 18.2, B: 30.9, C: 43.5, D: 56.4, E: 69.1, F: 81.6 };
-function banc(cur) { const s = E3, done = CUPS4.slice(0, s.k).map(x => x.id);
+function banc() { const s = E3;
   return `<div class="banc"><div class="banc-in"><img src="img/E3-BANC.jpg" alt="Le banc de Nella : six coupelles posées près du feu">
   <img class="ouvert${s.pot ? '' : ' on'}" src="img/E3-E-OUVERT.jpg" alt="">
-  ${Object.entries(BANC).map(([id, x]) => `<span class="anneau${id === 'A' ? ' temoin' : ''}${id === cur ? ' cur' : ''}${done.includes(id) ? ' fait' : ''}" style="left:${x}%"></span>`).join('')}
-  ${Object.entries(BANC).map(([id, x]) => `<button class="etiq${id === 'A' || id === cur ? ' vue' : ''}${done.includes(id) ? ' fait' : ''}" style="left:${x}%" onclick="e3cup('${id}')" aria-label="Coupelle ${id}">${id}${done.includes(id) ? ' ✓' : ''}</button>`).join('')}
-  ${cur === 'E' && s.pot ? '<button class="soulever" style="left:69.1%" onclick="e3cup(\'E\')" aria-label="Soulever le pot retourné"><span>Soulève le pot</span></button>' : ''}</div></div>`; }
-function e3cup(id) { const s = E3, c = CUPS4[s.k];
-  if (c && id === 'E' && c.id === 'E' && s.pot) { s.pot = false; s.fb = { t: 'Sous le pot, les graines ont germé quand même… mais toutes pâles.', ok: true }; fx('pick'); return keepScroll(renderGraines); }
-  if (!c || id === 'A' || id === c.id) return;
-  s.fb = { t: CUPS4.findIndex(x => x.id === id) < s.k ? 'Celle-là, on l’a déjà comparée avec A.' : 'Dans l’ordre, enquêteur : d’abord A avec ' + c.id + '.' }; fx('tap'); keepScroll(renderGraines); }
+  ${Object.entries(BANC).map(([id, x]) => `<span class="etiq vue" style="left:${x}%">${id}</span>`).join('')}
+  ${s.step === 1 && s.pot ? '<button class="soulever" style="left:69.1%" onclick="e3pot()" aria-label="Soulever le pot retourné"><span>Soulève le pot</span></button>' : ''}</div></div>`; }
+const chip4 = (id, txt, used) => `<span class="chip4${used ? ' used' : ''}" data-c="${id}"><b>${id}</b> ${txt}</span>`;
 function renderGraines() {
-  const s = E3, c = CUPS4[s.k]; let h = '<h3>L’expérience des graines</h3>';
-  if (c && !s.solved) {
-    h += `<p class="desc"><b>Comparaison ${s.k + 1} sur 5.</b> A, où tout a poussé, et ${c.id}. Une seule chose change : <b>touche la ligne qui est différente</b>.</p>
-    ${banc(c.id)}
-    <div class="lignes"><div class="ligne tete"><i></i><span>A · germées</span><span>${c.id} · ${c.id === 'E' && s.pot ? '?' : c.res}</span></div>${['graines', 'terre', 'endroit'].map(r => `<button class="ligne${s.wrong === r ? ' faux' : ''}" onclick="e3row('${r}')"><i>${r}</i><span>${CA[r]}</span><span>${c[r]}</span></button>`).join('')}</div>`;
-  } else if (!s.solved) {
-    h += `<p class="desc"><b>Les cinq comparaisons sont faites.</b> Alors, pourquoi les graines de la fosse ne lèvent-elles pas ?</p><div class="choix">${CAUSES4.map(x => `<button class="mbtn${s.cause === x.id ? ' main' : ''}" onclick="E3.cause='${x.id}';E3.fb=null;keepScroll(renderGraines)">${x.t}</button>`).join('')}</div>`;
-  } else h += `<p class="desc"><b>La réponse : la fosse trop humide.</b> A et F ne diffèrent que par les graines. Celles de la fosse ont passé l’hiver dans l’eau de la source, qui déborde : trop humides, elles ont pourri, d’où la moisissure blanche. Les graines de Nella, gardées au sec dans ses pots, sont vivantes. Ni la pierre, ni le froid, ni les chèvres n’y sont pour rien.</p>`;
-  h += `<div class="appris"><b>Ce qu’on a appris</b>${s.k ? '<ul>' + CUPS4.slice(0, s.k).map(x => `<li>${x.lesson}</li>`).join('') + '</ul>' : '<p>Rien encore : commence par comparer A et B.</p>'}</div>${fb(s.fb)}`;
-  h += s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3end()">Montrer les coupelles au village →</button></div>'
-    : btnRow(!c ? '<button class="mbtn main" onclick="e3check()">Vérifier</button>' : '', s, 'e3hint', 'Montre-moi');
-  h += arch(s.solved ? 'Une graine, ça se mesure. Une colère, non. Ama court déjà le dire à Brann.' : 'On ne change qu’une chose à la fois. Sinon, on ne sait plus de quoi on parle.');
+  const s = E3; let h = '<h3>Pourquoi les graines sont-elles mortes ?</h3>';
+  if (s.step === 1) {
+    const placed = Object.keys(s.bes);
+    h += `<p class="stepno">Étape 1 sur 2 · Ce dont une graine a besoin</p>
+    <p class="desc">Une semaine plus tard. Dans la coupelle <b>A</b>, tout a poussé : graines de Nella, terre humide, près du feu. Chaque autre coupelle change <b>une seule chose</b> par rapport à A.</p>
+    ${etapes4([['Compare chaque coupelle avec A : qu’est-ce qui change ? A-t-elle poussé ?', placed.length > 0], ['Fais glisser chaque coupelle sur ce qu’elle nous apprend (ou touche-la, puis touche la case).', placed.length === 4]])}
+    ${banc()}
+    <div class="chips4">${CUPS4.filter(c => !s.bes[c.id]).map(c => chip4(c.id, `${c.cond} → ${c.id === 'E' && s.pot ? '?' : c.res}`)).join('') || '<em>Toutes les coupelles sont rangées.</em>'}</div>
+    <div class="drop4">${BESOINS.map(([k, t]) => { const c = CUPS4.find(x => s.bes[x.id] === k); return `<div class="dz4${c ? ' ok' : ''}" data-drop="${k}"><b>${t}</b>${c ? chip4(c.id, `${c.cond} → ${c.res}`) : ''}</div>`; }).join('')}</div>
+    <div class="appris"><b>Ce qu’on a appris</b>${placed.length ? '<ul>' + CUPS4.filter(c => s.bes[c.id]).map(c => `<li>${c.lesson}</li>`).join('') + '</ul>' : '<p>Rien encore : commence par comparer A et B.</p>'}</div>
+    ${fb(s.fb)}${placed.length === 4 ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E3.step=2;E3.hint=0;E3.fb=null;fx(\'tap\');renderGraines()">Tester les hypothèses du village →</button></div>' : btnRow('', s, 'e3hint', 'Montre-moi')}
+    ${arch(placed.length === 4 ? 'De l’eau, de la chaleur, de l’air. Maintenant, on peut tester les explications du village.' : 'On ne change qu’une chose à la fois. Sinon, on ne sait pas laquelle compte.')}`;
+  } else {
+    const done = HYP4.filter(x => s.hyp[x.id]).length;
+    h += `<p class="stepno">Étape 2 sur 2 · Tester les hypothèses</p>
+    <p class="desc">Au village, chacun a son explication : ce sont des <b>hypothèses</b>. Un scientifique ne les croit pas sur parole : il les teste par une expérience. <b>Pour chaque hypothèse, fais glisser la coupelle qui permet de la tester.</b> Une même coupelle peut servir plusieurs fois.</p>
+    ${etapes4([['Ce dont une graine a besoin : de l’eau, de la chaleur, de l’air.', true], ['Pour chaque hypothèse, trouve la coupelle qui la teste.', done === 4], ['Conclus : pourquoi les graines de la fosse sont-elles mortes ?', s.solved]])}
+    <div class="chips4">${Object.entries(PREUVES).map(([id, t]) => chip4(id, t)).join('')}</div>
+    <div class="hyp4">${HYP4.map(x => { const c = s.hyp[x.id]; return `<div class="hc" data-drop="${x.id}"><img class="p" src="img/${x.img}.jpg" alt="">${c ? `<em class="${x.v}">${x.v === 'ecartee' ? 'Hypothèse écartée' : 'Hypothèse confirmée'}</em>` : ''}<h4>${x.t}</h4><div class="slot${c ? ' full' : ''}">${c ? `<b>${c}</b> : ${x.why[c]}` : 'Dépose ici la coupelle qui teste cette hypothèse'}</div></div>`; }).join('')}</div>
+    ${fb(s.fb)}${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3end()">Montrer les coupelles au village →</button></div>' : btnRow('', s, 'e3hint', 'Montre-moi')}
+    ${arch(s.solved ? 'Une graine, ça se mesure. Une colère, non. Ama court déjà le dire à Brann.' : 'Une hypothèse, ça se vérifie par une expérience. Laquelle de nos coupelles parle de celle-là ?')}`;
+  }
   modal(h, 'wide');
+  document.querySelectorAll('#genBox .chips4 .chip4').forEach(el => grab(el, t => (E3.step === 1 ? e3bes : e3hyp)(el.dataset.c, t.dataset.drop)));
 }
-function e3row(r) { const s = E3, c = CUPS4[s.k]; if (!c) return;
-  if (c.id === 'E' && s.pot) { s.fb = { t: 'Soulève d’abord le pot retourné, pour voir ce qu’il cache.' }; fx('deny'); return keepScroll(renderGraines); }
-  if (r === c.ans) { s.k++; s.wrong = null; s.fb = { t: c.lesson, ok: true }; if (!C.appris.includes(c.lesson)) { C.appris.push(c.lesson); bump('Noté dans ton carnet'); } fx('unlock'); return keepScroll(renderGraines); }
-  s.wrong = r; s.fb = { t: 'Pour la ligne « ' + r + ' », A et ' + c.id + ' disent la même chose. Cherche la ligne qui est différente.' }; fx('deny'); keepScroll(renderGraines); }
-function e3check() { const s = E3;
-  if (!s.cause) { s.fb = { t: 'Choisis la cause du malheur parmi les quatre réponses.' }; fx('deny'); return keepScroll(renderGraines); }
-  if (s.cause === 'fosse') { s.solved = true; s.fb = { t: 'Ama : « Ce n’est pas la pierre. C’est l’eau de la source. Les graines de ma mère sont vivantes ! »', ok: true }; fx('unlock'); return keepScroll(renderGraines); }
-  s.fb = { t: CAUSES4.find(x => x.id === s.cause).why }; fx('deny'); keepScroll(renderGraines); }
+function e3pot() { E3.pot = false; E3.fb = { t: 'Sous le pot, les graines ont germé quand même… mais toutes pâles.', ok: true }; fx('pick'); keepScroll(renderGraines); }
+function e3bes(id, k) { const s = E3, c = CUPS4.find(x => x.id === id); if (!c || !BESOINS.some(b => b[0] === k)) return;
+  if (id === 'E' && s.pot) { s.fb = { t: 'Soulève d’abord le pot retourné, pour voir ce qu’il cache.' }; fx('deny'); return keepScroll(renderGraines); }
+  if (c.ans === k) { s.bes[id] = k; s.fb = { t: c.lesson, ok: true }; if (!C.appris.includes(c.lesson)) { C.appris.push(c.lesson); bump('Noté dans ton carnet'); } fx('unlock'); return keepScroll(renderGraines); }
+  s.fb = { t: `Compare ${id} avec A : une seule chose change, ${c.cond}. Et ${c.res === 'rien' ? 'rien n’a poussé' : 'elles ont poussé'}. Qu’est-ce que ça prouve ?` }; fx('deny'); keepScroll(renderGraines); }
+function e3hyp(id, k) { const s = E3, x = HYP4.find(h => h.id === k); if (!x) return;
+  if (x.ok.includes(id)) { s.hyp[k] = id; const all = HYP4.every(h => s.hyp[h.id]);
+    s.fb = all ? { t: 'Trois hypothèses écartées, une confirmée : les graines de la fosse ont pourri dans l’humidité de la source. Ama : « Ce n’est pas la pierre. Les graines de ma mère sont vivantes ! »', ok: true } : { t: x.why[id] + (x.v === 'ecartee' ? ' Hypothèse écartée.' : ' Hypothèse confirmée !'), ok: true };
+    if (all) s.solved = true; fx('unlock'); return keepScroll(renderGraines); }
+  s.fb = { t: id === 'A' ? 'A a poussé : elle ne dit rien sur ce qui a tué les graines de la fosse. Sauf pour la pierre…' : k === 'pierre' ? 'Pour tester la colère de la pierre, il faut des graines qui n’ont jamais été dans la fosse.' : 'Cette coupelle ne permet pas de tester cette hypothèse. Cherche celle qui parle des graines de la fosse.' }; fx('deny'); keepScroll(renderGraines); }
 function e3hint() { const s = E3;
-  if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Compare toujours avec la coupelle A, celle où tout a poussé : une seule ligne est différente.', 'Souviens-toi de ce qu’il y avait au fond de la fosse : de l’eau, et une odeur de moisi.'][s.hint], ok: true }; s.hint++; return keepScroll(renderGraines); }
-  CUPS4.forEach(c => { if (!C.appris.includes(c.lesson)) C.appris.push(c.lesson); }); s.k = CUPS4.length; s.cause = 'fosse'; e3check(); }
-function e3end() { S.e3 = true; note('Les graines de la fosse ont pourri dans l’humidité. Ce n’est pas la colère de la pierre.', true); delete $('#genBox').dataset.lock; closeModal(); FLOW.CONSEIL(); }
+  if (s.hint < 2) { s.fb = { t: 'Indice : ' + (s.step === 1 ? ['Compare chaque coupelle avec A : une seule chose change. Si rien n’a poussé, c’est que cette chose manquait.', 'B : la terre sèche → l’eau. C : le gel → la chaleur. D : noyées → l’air. E : le noir → la lumière.'] : ['A, ce sont les graines de Nella : elles servent à tester la pierre. F, ce sont celles de la fosse.', 'F était au chaud, surveillée, et a moisi : ni le froid ni les chèvres. L’eau de la fosse, si.'])[s.hint], ok: true }; s.hint++; return keepScroll(renderGraines); }
+  if (s.step === 1) { s.pot = false; CUPS4.forEach(c => { s.bes[c.id] = c.ans; if (!C.appris.includes(c.lesson)) C.appris.push(c.lesson); }); s.fb = null; return keepScroll(renderGraines); }
+  HYP4.forEach(x => { s.hyp[x.id] = x.ok[0]; }); s.solved = true; s.fb = { t: 'Trois hypothèses écartées, une confirmée : les graines de la fosse ont pourri dans l’humidité de la source.', ok: true }; keepScroll(renderGraines); }
+function e3end() { S.e3 = true; note('Les graines de la fosse ont pourri dans l’humidité de la source. Ce n’est pas la colère de la pierre.', true); delete $('#genBox').dataset.lock; closeModal(); FLOW.CONSEIL(); }
 
 /* =====================================================================
    Énigme 4 : le calendrier de la pierre. Les huit dessins de la planche, un par un :
-   on fait rouler le soleil sur l'horizon jusqu'à son repère. Puis les demi-tours,
+   on fait glisser le soleil de chaque dessin jusqu'à son repère de l'horizon. Puis les demi-tours,
    les deux dessins du milieu, et celui où les jours grandissent.
    ===================================================================== */
 const REP = [15, 32.5, 50, 67.5, 85], SX = [50, 67.5, 85, 67.5, 50, 32.5, 15, 32.5];
@@ -223,30 +233,32 @@ function calendrier() { Object.assign(E4, { ph: 'placer', i: 0, pos: [], x: 50, 
 function tileSvg(x) { const t = x / 100, cy = 44 - 32 * t * (1 - t) - 7, cx = x * .8;
   return `<svg viewBox="0 0 80 52" aria-hidden="true"><path d="M0 44 Q40 28 80 44" fill="none" stroke="#2A1A0E" stroke-width="1.6"/>${REP.map(r => { const u = r / 100; return `<path d="M${(r * .8).toFixed(1)} ${(44 - 32 * u * (1 - u) - 2.5).toFixed(1)} v5" stroke="#2A1A0E" stroke-width="1.3"/>`; }).join('')}<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="none" stroke="#2A1A0E" stroke-width="1.5"/><path d="M${cx.toFixed(1)} ${(cy - 10).toFixed(1)} v4 M${(cx - 7).toFixed(1)} ${(cy - 7).toFixed(1)} l2.5 3 M${(cx + 7).toFixed(1)} ${(cy - 7).toFixed(1)} l-2.5 3" stroke="#2A1A0E" stroke-width="1.3"/></svg>`; }
 function renderCal() {
-  const s = E4;
-  const desc = { placer: `Le lendemain, à l’aube. Ama a apporté la planche du père de Brann. <b>Dessin ${s.i + 1} sur 8</b> : regarde où se lève le soleil sur ce dessin, puis <b>touche le même repère rouge sur l’horizon</b> (ou fais-y glisser le soleil numéroté).`,
-    tours: 'Suis le trait de 1 à 8. <b>Touche les deux soleils où le lever fait demi-tour.</b>', milieu: 'Le milieu entre les deux demi-tours, c’est plein est. <b>Touche sur la planche les deux dessins qui y tombent.</b>',
-    jour: 'Entre le cœur de l’hiver et le cœur de l’été, les jours grandissent. <b>Lequel des deux dessins du milieu tombe à ce moment-là ?</b>' }[s.ph];
+  const s = E4, PH = ['placer', 'tours', 'milieu', 'jour'], k = PH.indexOf(s.ph);
+  const desc = { placer: `Le lendemain, à l’aube. Ama a apporté la planche du père de Brann. <b>Dessin ${s.i + 1} sur 8</b> : regarde où se lève le soleil sur ce dessin, puis <b>fais glisser son soleil doré jusqu’au repère rouge de l’horizon</b> où il se lève (ou touche le soleil, puis le repère).`,
+    tours: 'Les huit levers sont sur l’horizon. Suis le trait de 1 à 8. <b>Touche les deux soleils où le lever fait demi-tour</b> : là où il s’arrête d’avancer et repart dans l’autre sens.', milieu: 'Le milieu entre les deux demi-tours, c’est plein est. <b>Touche sur la planche les deux dessins qui y tombent.</b>',
+    jour: 'Entre le cœur de l’hiver et le cœur de l’été, les jours grandissent : c’est le printemps. <b>Touche celui des deux dessins du milieu qui tombe à ce moment-là.</b>' }[s.ph];
   const tiles = SX.map((x, i) => { const sel = (s.ph === 'milieu' && s.mids.includes(i)) || (s.ph === 'jour' && s.sow === i) || (s.solved && i === 4); const cap = s.ph === 'milieu' || s.ph === 'jour' || s.solved ? (i === 2 ? 'hiver' : i === 6 ? 'été' : '') : '';
     return `<button style="left:${(6.69 + 11.29 * i).toFixed(2)}%" class="tuile${sel ? ' sel' : ''}${s.ph === 'placer' && i === s.i ? ' cur' : ''}${s.ph === 'placer' && i > s.i ? ' cache' : ''}" onclick="e4tile(${i})" aria-label="Dessin ${i + 1}"><i>${i + 1}</i>${s.ph === 'placer' && i > s.i ? '' : tileSvg(x)}${cap ? `<em>${cap}</em>` : ''}</button>`; }).join('');
-  const ys = []; const suns = s.pos.map((x, i) => { const k = s.pos.slice(0, i).filter(p => p === x).length; ys.push(48.6 - k * 18); const turn = s.turns.includes(i);
-    return `<button class="soleil${turn ? ' tour' : ''}" style="left:${x}%;top:${48.6 - k * 18}%" onclick="e4sun(${i})" aria-label="Soleil du dessin ${i + 1}">${i + 1}</button>`; }).join('');
+  const ys = []; const suns = s.pos.map((x, i) => { const n = s.pos.slice(0, i).filter(p => p === x).length; ys.push(48.6 - n * 18); const turn = s.turns.includes(i);
+    return `<button class="soleil${turn ? ' tour' : ''}" style="left:${x}%;top:${48.6 - n * 18}%${s.ph === 'placer' ? ';pointer-events:none' : ''}" onclick="e4sun(${i})" aria-label="Soleil du dessin ${i + 1}">${i + 1}</button>`; }).join('');
   const trail = s.pos.length === 8 ? `<svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${s.pos.map((x, i) => x + ',' + ys[i]).join(' ')}" fill="none" stroke="#2A1A0E" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></svg>` : '';
-  const curSun = s.ph === 'placer' ? `<div class="soleil cur" id="curSun" style="left:${s.x}%;top:48.6%" aria-label="Le soleil du dessin ${s.i + 1}">${s.i + 1}</div>` : '';
-  modal(`<h3>Le calendrier de la pierre</h3><p class="desc">${desc}</p><div class="planche bois"><img src="img/E4-PLANCHE.jpg" alt="La planche gravée du père de Brann">${tiles}</div>
-  <div class="horizon" id="horizon"><img src="img/E4-HORIZON-C.jpg" alt="L’horizon à l’est du village"><div class="hligne"></div>${REP.map(r => `<span class="rep" style="left:${r}%"></span>`).join('')}<span class="nord">← nord</span><span class="sud">sud →</span>${s.ph !== 'placer' ? '<span class="est">plein est</span>' : ''}${trail}${suns}${curSun}</div>
+  const zones = s.ph === 'placer' ? REP.map(r => `<span class="repz" data-drop="rep" data-x="${r}" style="left:${r}%"></span>`).join('') : '';
+  const token = s.ph === 'placer' ? `<span class="soleil cur" id="curSun" aria-label="Le soleil du dessin ${s.i + 1} : fais-le glisser sur l’horizon">${s.i + 1}</span>` : '';
+  modal(`<h3>Le calendrier de la pierre</h3><p class="stepno">Étape ${k + 1} sur 4 · ${['Reporter les levers du soleil', 'Les deux demi-tours', 'Le milieu, plein est', 'Le jour des semailles'][k]}</p>
+  ${s.ph === 'placer' ? savoir('Le soleil ne se lève pas toujours au même endroit', 'En été, il se lève vers le nord-est ; en hiver, vers le sud-est. Puis il repart dans l’autre sens. Tout au long de l’année, le père de Brann dessinait sur sa planche l’endroit où il se levait, derrière la colline.') : ''}
+  ${etapes4([['Reporte les huit levers du soleil sur l’horizon.', k > 0], ['Trouve les deux dessins où le soleil fait demi-tour.', k > 1], ['Trouve le milieu, plein est.', k > 2], ['Choisis le jour des semailles.', s.solved]])}
+  <p class="desc">${desc}</p><div class="planche-sc"><div class="planche bois"><img src="img/E4-PLANCHE.jpg" alt="La planche gravée du père de Brann">${tiles}${token}</div></div>
+  <div class="horizon" id="horizon"><img src="img/E4-HORIZON-C.jpg" alt="L’horizon à l’est du village"><div class="hligne"></div>${REP.map(r => `<span class="rep" style="left:${r}%"></span>`).join('')}${zones}<span class="nord">← nord</span><span class="sud">sud →</span>${s.ph !== 'placer' ? '<span class="est">plein est</span>' : ''}${trail}${suns}</div>
   <p class="regle">La règle gravée sous la planche, traduite par Ama : <i>« On sème quand le soleil se lève juste entre ses deux demi-tours, quand les jours grandissent. »</i></p>
   ${fb(s.fb)}${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e4end()">Deux jours plus tard →</button></div>' : btnRow(s.ph === 'placer' ? '' : '<button class="mbtn main" onclick="e4check()">Vérifier</button>', s, 'e4hint')}
-  ${arch(s.solved ? 'Le dessin 5 : le printemps ! La pierre écoute le soleil, et toi aussi.' : { placer: 'Le soleil ne se lève pas toujours au même endroit. Regarde bien chaque dessin.', tours: 'Le soleil aussi fait demi-tour, enquêteur. Suis le trait…', milieu: 'Le milieu, c’est plein est. Mais il y a deux soleils au milieu…', jour: 'Après le cœur de l’hiver, les jours grandissent jusqu’au cœur de l’été.' }[s.ph])}`, 'wide');
-  if (s.ph === 'placer') rouler();
+  ${arch(s.solved ? 'Le dessin 5 : le printemps ! La pierre écoute le soleil, et toi aussi.' : { placer: s.i ? 'Le soleil ne se lève pas toujours au même endroit. Regarde bien chaque dessin.' : 'Sur le dessin 1, le soleil se lève juste au milieu, derrière la colline.', tours: 'Le soleil aussi fait demi-tour, enquêteur. Suis le trait…', milieu: 'Le milieu, c’est plein est. Mais il y a deux soleils au milieu…', jour: 'Après le cœur de l’hiver, les jours grandissent jusqu’au cœur de l’été.' }[s.ph])}`, 'wide');
+  if (s.ph === 'placer') poserJeton();
 }
-/* le soleil glisse le long de l'horizon ; lâché, il s'aimante au repère le plus proche */
-function rouler() { const hz = $('#horizon'), sun = $('#curSun'); if (!hz || !sun) return; hz.style.touchAction = 'none'; let on = false;
-  const px = e => { const r = hz.getBoundingClientRect(); return Math.max(5, Math.min(95, (e.clientX - r.left) / r.width * 100)); };
-  hz.onpointerdown = e => { if (e.target.closest('.soleil:not(.cur)')) return; on = true; e.preventDefault(); try { hz.setPointerCapture(e.pointerId); } catch (_) {} E4.x = px(e); sun.style.left = E4.x + '%'; };
-  hz.onpointermove = e => { if (!on) return; E4.x = px(e); sun.style.left = E4.x + '%'; };
-  hz.ondragstart = e => e.preventDefault();
-  hz.onpointerup = hz.onpointercancel = hz.onlostpointercapture = () => { if (!on) return; on = false; const x = REP.reduce((a, r) => Math.abs(r - E4.x) < Math.abs(a - E4.x) ? r : a, REP[0]); e4place(x); }; }
+/* le soleil doré se pose sur le soleil du dessin en cours, puis se glisse jusqu'à un repère de l'horizon */
+function poserJeton() { const t = $('#curSun'), pl = $('.planche.bois'), im = pl && pl.querySelector('img'); if (!t || !pl) return;
+  const place = () => { const c = pl.querySelector('.tuile.cur circle'); if (!c) return; const a = c.getBoundingClientRect(), b = pl.getBoundingClientRect(); t.style.left = (a.left + a.width / 2 - b.left) + 'px'; t.style.top = (a.top + a.height / 2 - b.top) + 'px'; const sc = pl.parentElement; if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, a.left + a.width / 2 - b.left - sc.clientWidth / 2); };
+  if (!im.complete) im.onload = place; place();
+  grab(t, z => { if (z.dataset.drop === 'rep') e4place(+z.dataset.x); }); }
 function e4place(x) { const s = E4, want = SX[s.i];
   if (x !== want) { s.x = x; s.fb = { t: 'Compare avec le dessin ' + (s.i + 1) + ' : le soleil s’y lève ' + (want > x ? 'plus à droite, vers le sud.' : 'plus à gauche, vers le nord.') }; fx('deny'); return keepScroll(renderCal); }
   s.pos.push(x); s.i++; s.x = 50; s.fb = null; fx('pick');
