@@ -12,18 +12,18 @@ const LAYERS = [
 ];
 const OBJ = [
   { id: 'canette', name: 'une canette', ans: 'auj', w: 62 },
-  { id: 'clou', name: 'un clou forgé', ans: 'ma', w: 72 },
-  { id: 'tesson', name: 'un tesson vernissé', ans: 'ma', w: 72 },
+  { id: 'carreau', name: 'un carreau d\'arbalète', ans: 'ma', w: 72 },
   { id: 'piece', name: 'une pièce romaine', ans: 'rome', w: 66 },
-  { id: 'perle', name: 'une perle de verre', ans: 'gaul', w: 58 },
-  { id: 'hache', name: 'une hache de pierre polie', ans: 'neo', w: 70 }
+  { id: 'fibule', name: 'une fibule de bronze', ans: 'gaul', w: 66 },
+  { id: 'silex', name: 'une pointe de flèche en silex', ans: 'neo', w: 64 },
+  { id: 'meule', name: 'une meule à grain en pierre', ans: 'neo', w: 72 }
 ];
 const HINTS = [
   'Plus un objet est profond, plus il est ancien… en principe.',
   'Remets les époques des chapitres précédents dans l\'ordre : Rome, les Gaulois, puis encore avant.',
   'Regarde le trou rond dans la paroi : un animal a creusé jusqu\'au fond.'
 ];
-const START = { canette: 'neo', clou: null, tesson: null, piece: null, perle: null, hache: null };
+const START = { canette: 'neo', carreau: null, piece: null, fibule: null, silex: null, meule: null };
 const SOLVED = Object.fromEntries(OBJ.map(o => [o.id, o.ans]));
 const depth = id => LAYERS.findIndex(l => l.id === id);
 
@@ -58,7 +58,7 @@ class Component extends DCLogic {
     const tray = OBJ.filter(o => !s.place[o.id]).map(o => obj(o, false));
     let archi = 'Remets chaque objet dans sa couche. Et regarde bien ce trou rond qui descend jusqu\'au fond…';
     if (s.msg) archi = s.msg;
-    if (s.solved) archi = s.revealed ? 'La canette en haut : c\'est le lapin qui l\'a fait descendre ! Le clou et le tesson ensemble, au Moyen Âge.' : 'Bravo, enquêteur ! Un lapin ne fait pas un archéologue.';
+    if (s.solved) archi = s.revealed ? 'La canette en haut : c\'est le lapin qui l\'a fait descendre ! Le carreau d\'arbalète au Moyen Âge, la fibule chez les Gaulois, la pointe de flèche et la meule tout au fond.' : 'Bravo, enquêteur ! Un lapin ne fait pas un archéologue.';
     return {
       archi, layers, tray, trayEmpty: !tray.length,
       bacheClick: () => { if (s.sel) this.put(s.sel, null); },
@@ -81,9 +81,10 @@ class Component extends DCLogic {
     if (left) { this.setState({ msg: 'Il reste ' + left + (left > 1 ? ' objets' : ' objet') + ' sur la bâche.' }); return; }
     if (OBJ.every(o => p[o.id] === o.ans)) { this.setState({ solved: true, sel: null, msg: null }); return; }
     if (depth(p.canette) >= depth('rome')) { this.setState({ msg: 'Les hommes du Néolithique buvaient-ils du soda ?' }); return; }
-    if (depth(p.piece) > depth(p.perle)) { this.setState({ msg: 'Les Gaulois avant Rome, enquêteur. Tu y étais !' }); return; }
+    if (depth(p.piece) > depth(p.fibule)) { this.setState({ msg: 'Les Gaulois avant Rome, enquêteur. Tu y étais !' }); return; }
     if (p.canette !== 'auj') { this.setState({ msg: 'Une canette, c\'est d\'aujourd\'hui. Où se trouve la terre d\'aujourd\'hui ?' }); return; }
-    if (p.hache !== 'neo') { this.setState({ msg: 'Une hache de pierre polie, sans aucun métal… c\'est l\'objet le plus ancien de tous.' }); return; }
+    if (p.silex !== 'neo' || p.meule !== 'neo') { this.setState({ msg: 'Une pointe de flèche en silex, une meule en pierre… sans aucun métal : ce sont les objets les plus anciens de tous.' }); return; }
+    if (p.fibule !== 'gaul') { this.setState({ msg: 'Cette fibule de bronze… tu l\'as vue couler à la forge de Goban !' }); return; }
     const bad = OBJ.filter(o => p[o.id] !== o.ans).length;
     this.setState({ msg: bad + (bad > 1 ? ' objets ne sont pas' : ' objet n\'est pas') + ' dans la bonne couche. Deux objets peuvent partager la même époque.' });
   }
