@@ -209,8 +209,8 @@ const SEQ = {
   p6: mk(P.p6.slice(1), i => ({ amb: 'place', fx: ['swoop', 'shake', 'push', null][i], at: i === 2 ? [45, 42] : null, snd: i === 1 ? 'foule_colere' : null })),
   p7: mk(P.p7, i => ({ amb: i === 1 || i === 2 ? 'frisson' : 'rempart', fx: ['sun', 'frisson', 'froid', 'push', null][i], at: [[75, 0], null, null, [55, 55], null][i], mus: i === 1 || i === 2 ? 'silence' : null })),
   p8: mk(P.p8.slice(1), i => ({ amb: 'tonnellerie', fx: ['flash', null, 'push', null][i], at: [[72, 80], null, [40, 55], null][i] })),
-  /* au feu du départ, Dano reprend la parole après le chef : son nom gravé, et les abeilles de Matu (case de Dano reprise, sans le récitatif) */
-  p9: mk([P.p9[0], P.p9[1], Object.assign({}, P.p9[0], { items: P.p9[0].items.filter(x => !x.startsWith('<p class="parch"')).map(x => x.replace(/(<p style="margin: 0;[^>]*>)[^<]*(<\/p>)/, (m, a, b) => a + 'J’ai gravé mon nom pour qu’on sache qui s’en était occupé. Et les abeilles de Matu m’ont bien puni !' + b)) }), P.p9[2], P.p9[3], P.p9[4]],
+  /* au feu du départ : le récitatif d'abord, puis Dano ; Dano reprend la parole après le chef : son nom gravé, et les abeilles de Matu (case de Dano reprise, sans le récitatif) */
+  p9: mk([Object.assign({}, P.p9[0], { items: P.p9[0].items.filter(x => x.startsWith('<p class="parch"')).concat(P.p9[0].items.filter(x => !x.startsWith('<p class="parch"'))) }), P.p9[1], Object.assign({}, P.p9[0], { items: P.p9[0].items.filter(x => !x.startsWith('<p class="parch"')).map(x => x.replace(/(<p style="margin: 0;[^>]*>)[^<]*(<\/p>)/, (m, a, b) => a + 'J’ai gravé mon nom pour qu’on sache qui s’en était occupé. Et les abeilles de Matu m’ont bien puni !' + b)) }), P.p9[2], P.p9[3], P.p9[4]],
     i => ({ amb: 'feu', give: i === 4 ? '4' : i === 5 ? 'fibule' : null, fx: ['flicker', 'flicker', 'push', 'push', 'spark', 'glow'][i], at: [[45, 60], [45, 60], [40, 45], [50, 50], [85, 75], [56, 44]][i] })),
   p10: mk(P.p10.slice(0, 2), i => ({ amb: 'auj', ev: i === 0 ? 'bascule2' : null, era: 'auj', fx: i === 1 ? 'push' : null, at: [68, 55] })),
   p11: mk(P.p11, { amb: 'museum' })
