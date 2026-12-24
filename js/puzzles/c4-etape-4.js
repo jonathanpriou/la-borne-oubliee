@@ -13,10 +13,10 @@ const HINTS = [
   'Deux dessins sont au milieu. Lequel vient après le cœur de l\'hiver, quand les jours grandissent ?'
 ];
 const STAGE = [
-  'Palier 1 : glisse chaque soleil de la planche sur le repère qui correspond à son dessin.',
-  'Palier 2 : touche sur l\'horizon les deux soleils où le lever fait demi-tour.',
-  'Palier 3 : touche sur la planche les deux dessins pile au milieu des deux demi-tours.',
-  'Palier 4 : entre l\'hiver et l\'été, les jours grandissent. Lequel des deux dessins du milieu tombe à ce moment-là ?'
+  'Étape 1 sur 4 · glisse chaque soleil de la planche sur le repère qui correspond à son dessin.',
+  'Étape 2 sur 4 · touche sur l\'horizon les deux soleils où le lever fait demi-tour.',
+  'Étape 3 sur 4 · touche sur la planche les deux dessins pile au milieu des deux demi-tours.',
+  'Étape 4 sur 4 · entre l\'hiver et l\'été, les jours grandissent. Lequel des deux dessins du milieu tombe à ce moment-là ?'
 ];
 const snap = fx => MARKS.reduce((a, m) => (Math.abs(m - fx * 100) < Math.abs(a - fx * 100) ? m : a), MARKS[0]);
 const hillY = x => { const t = x / 100; return 44 - 32 * t * (1 - t); };
@@ -62,7 +62,7 @@ class Component extends DCLogic {
         click: e => { e.stopPropagation(); this.sun(i); }
       });
     });
-    let archi = ['Le soleil ne se lève pas toujours au même endroit. Reporte bien chaque dessin sur son repère…',
+    let archi = ['Regarde où est le soleil sur chaque dessin, et reporte bien chaque dessin sur son repère…',
       'Suis le trait de 1 à 8 : le soleil aussi fait demi-tour, enquêteur !',
       'Le milieu entre les deux demi-tours, c\'est plein est. Quels dessins y tombent ?',
       'Après le cœur de l\'hiver, les jours grandissent jusqu\'au cœur de l\'été. Lequel des deux tombe entre les deux ?'][s.stage];

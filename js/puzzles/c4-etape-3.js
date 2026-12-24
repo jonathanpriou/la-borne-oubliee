@@ -1,76 +1,62 @@
-// Chapitre 4, étape 3 — L'expérience des graines : ne changer qu'une chose à la fois (conditions de la germination).
-// On compare A (où tout a poussé) avec B, C, D, E puis F, une à une : l'enfant touche la ligne qui change,
-// la conclusion rejoint la liste « Ce qu'on a appris », puis on désigne la cause du malheur.
+// Chapitre 4, étape 3 — Pourquoi les graines sont-elles mortes ? Une démarche scientifique.
+// 1. Chaque coupelle ne change qu'une chose par rapport à A : on la range sur ce qu'elle prouve (eau, chaleur, air, lumière).
+// 2. On teste les hypothèses du village : pour chacune, la coupelle qui permet de la vérifier.
 import { DCLogic } from '../dc-lite.js';
+import { glisse } from './glisse.js';
 
-const ROWS = [
-  { id: 'graines', name: 'graines' },
-  { id: 'terre', name: 'terre' },
-  { id: 'endroit', name: 'endroit' }
-];
-const A = { graines: 'de Nella', terre: 'humide', endroit: 'près du feu' };
 const CUPS = [
-  { id: 'B', graines: 'de Nella', terre: 'sèche', endroit: 'près du feu', result: 'rien', ans: 'terre',
-    lesson: 'B : sans eau, les graines ne germent pas.' },
-  { id: 'C', graines: 'de Nella', terre: 'humide', endroit: 'dehors, nuits de gel', result: 'rien', ans: 'endroit',
-    lesson: 'C : dans le froid, rien ne germe. Il faut de la chaleur.' },
-  { id: 'D', graines: 'de Nella', terre: 'sous l\'eau', endroit: 'près du feu', result: 'rien', ans: 'terre',
-    lesson: 'D : noyées sous l\'eau, les graines étouffent. Il leur faut de l\'air.' },
-  { id: 'E', graines: 'de Nella', terre: 'humide', endroit: 'près du feu, sous un pot retourné (dans le noir)', result: 'germées, toutes pâles', ans: 'endroit',
-    lesson: 'E : dans le noir, elles germent quand même. La lumière n\'est pas nécessaire pour germer.' },
-  { id: 'F', graines: 'de la fosse', terre: 'humide', endroit: 'près du feu', result: 'rien, de la moisissure', ans: 'graines',
-    lesson: 'F : seules les graines changent. Celles de la fosse sont abîmées : elles ont moisi.' }
+  { id: 'B', cond: 'terre sèche', res: 'rien', ans: 'eau', lesson: 'B : sans eau, les graines ne germent pas.' },
+  { id: 'C', cond: 'dehors, nuits de gel', res: 'rien', ans: 'chaleur', lesson: 'C : dans le froid, rien ne germe. Il faut de la chaleur.' },
+  { id: 'D', cond: 'noyées sous l\'eau', res: 'rien', ans: 'air', lesson: 'D : noyées sous l\'eau, les graines étouffent. Il leur faut de l\'air.' },
+  { id: 'E', cond: 'dans le noir, sous un pot', res: 'germées, toutes pâles', ans: 'lumiere', lesson: 'E : dans le noir, elles germent quand même. La lumière n\'est pas nécessaire pour germer.' }
 ];
-const CAUSES = [
-  { id: 'pierre', text: 'la colère de la pierre', why: 'Une colère qui ne touche que les graines de la fosse, et pas celles de Nella ?' },
-  { id: 'froid', text: 'le froid de l\'hiver', why: 'La fosse ne gèle pas, elle déborde. Et F était près du feu, comme A.' },
-  { id: 'chevres', text: 'les chèvres', why: 'Les chèvres n\'ont pas touché aux coupelles : F a moisi toute seule, près du feu.' },
-  { id: 'fosse', text: 'la fosse trop humide' }
-];
-const HINTS = [
-  'Compare toujours avec la coupelle A, celle où tout a poussé : une seule ligne est différente.',
-  'Entre A et F, la terre, l\'eau et l\'endroit sont les mêmes. Qu\'est-ce qui change ?',
-  'Souviens-toi de ce qu\'il y avait au fond de la fosse.'
+const NEEDS = [['eau', 'Il faut de l\'eau'], ['chaleur', 'Il faut de la chaleur'], ['air', 'Il faut de l\'air'], ['lumiere', 'Pas besoin de lumière pour germer']];
+const PROOFS = [['A', 'graines de Nella : ont poussé'], ['D', 'noyées : rien'], ['F', 'graines de la fosse, au chaud : moisies']];
+const HYP = [
+  { id: 'pierre', t: 'La colère de la pierre', img: 'S4-PIERRE', ok: ['A'], v: 'écartée', why: { A: 'Si la pierre était en colère, les graines de Nella n\'auraient pas poussé non plus. Or A a poussé : hypothèse écartée.' } },
+  { id: 'froid', t: 'Le froid de l\'hiver', img: 'S4-FROID', ok: ['F'], v: 'écartée', why: { F: 'F est restée près du feu, bien au chaud, et rien n\'a poussé : ce n\'est pas le froid. Hypothèse écartée.' } },
+  { id: 'chevres', t: 'Les chèvres de Kel', img: 'S4-CHEVRES', ok: ['F'], v: 'écartée', why: { F: 'Aucune chèvre n\'a touché F, et ses graines ont moisi quand même. Hypothèse écartée.' } },
+  { id: 'eau', t: 'L\'eau de la fosse', img: 'S4-EAU', ok: ['F', 'D'], v: 'confirmée', why: { F: 'F a moisi, comme le fond de la fosse inondé par la source : l\'humidité a pourri les graines. Hypothèse confirmée !', D: 'Noyées, les graines ne germent pas, et la fosse est pleine d\'eau. Hypothèse confirmée !' } }
 ];
 const RESULT = { A: 'germées', B: 'rien', C: 'rien', D: 'rien', E: 'germées, toutes pâles', F: 'rien, de la moisissure' };
+const HINTS = [
+  'Compare chaque coupelle avec A : une seule chose change. Si rien n\'a poussé, c\'est que cette chose manquait.',
+  'A, ce sont les graines de Nella : elles servent à tester la pierre. F, ce sont celles de la fosse.',
+  'F était au chaud, et aucune chèvre n\'y a touché. Pourtant elle a moisi.'
+];
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { k: 0, wrong: null, cause: null, hint: 0, solved: false, revealed: false, msg: null };
+    this.state = { step: 1, needs: {}, hyp: {}, sel: null, hint: 0, solved: false, revealed: false, msg: null };
   }
   renderVals() {
     const s = this.state;
-    const c = CUPS[s.k];
-    const cups = ['A', 'B', 'C', 'D', 'E', 'F'].map(id => {
-      const on = id === 'A' || (c && id === c.id && !s.solved);
-      return {
-        id, isA: id === 'A', isB: id === 'B', isC: id === 'C', isD: id === 'D', isE: id === 'E', isF: id === 'F',
-        bg: on ? 'rgba(240,185,90,0.18)' : 'transparent', border: on ? '#F0B95A' : 'transparent',
-        label: 'Coupelle ' + id + ' : ' + RESULT[id]
-      };
+    const chip = (id, text, zoneFn) => ({
+      id, text, border: s.sel === id ? '#F0B95A' : '#2A1A0E', pressed: s.sel === id ? 'true' : 'false',
+      label: 'Coupelle ' + id + ' : ' + text + (s.sel === id ? ' (choisie)' : ''),
+      down: e => { if (!s.solved) glisse(e, { onDrop: z => zoneFn(id, z) }); },
+      click: () => { if (!s.solved) this.setState({ sel: s.sel === id ? null : id, msg: null }); }
     });
-    const rows = c ? ROWS.map(r => ({
-      name: r.name, a: A[r.id], x: c[r.id],
-      bg: s.wrong === r.id ? '#F1D3C8' : '#FBF4E2', border: s.wrong === r.id ? '#8E2A21' : '#5A3A1C',
-      pressed: s.wrong === r.id ? 'true' : 'false',
-      label: r.name + ' : A ' + A[r.id] + ', ' + c.id + ' ' + c[r.id],
-      pick: () => this.pickRow(r.id)
-    })) : [];
-    const causes = CAUSES.map(f => ({
-      text: f.text, pressed: s.cause === f.id ? 'true' : 'false',
-      bg: s.cause === f.id ? '#22385A' : '#FBF4E2', fg: s.cause === f.id ? '#EDE2C6' : '#2A1A0E',
-      pick: () => { if (!s.solved) this.setState({ cause: f.id, msg: null }); }
-    }));
-    let archi = c ? 'On ne change qu\'une chose à la fois. Entre A et ' + c.id + ', quelle ligne est différente ?'
-      : 'Relis ce qu\'on a appris : qu\'est-ce qui empêche les graines de la fosse de lever ?';
+    const cupChips = CUPS.filter(c => !s.needs[c.id]).map(c => chip(c.id, c.cond + ' → ' + c.res, (id, z) => this.putNeed(id, z)));
+    const needs = NEEDS.map(([k, t]) => { const c = CUPS.find(x => s.needs[x.id] === k);
+      return { k, t, done: !!c, empty: !c, chip: c ? c.id + ' · ' + c.cond : '', bg: c ? '#E3EDD3' : '#FBF4E2', border: c ? '#4E7A2E' : '#A8916A',
+        label: t + (c ? ' : coupelle ' + c.id : s.sel ? ' : toucher pour y poser la coupelle choisie' : ''), click: () => { if (s.sel) this.putNeed(s.sel, k); } }; });
+    const proofChips = PROOFS.map(([id, t]) => chip(id, t, (i, z) => this.putHyp(i, z)));
+    const hyps = HYP.map(h => { const c = s.hyp[h.id];
+      return { k: h.id, t: h.t, img: 'assets/bd/c4/' + h.img + '.jpg', done: !!c, empty: !c, stamp: c ? 'Hypothèse ' + h.v : '', stampColor: h.v === 'confirmée' ? '#4E7A2E' : '#6A5A40', slot: c ? 'Coupelle ' + c : 'Dépose la coupelle qui la teste',
+        border: c ? '#5A3A1C' : '#A8916A', label: 'Hypothèse : ' + h.t + (c ? ', ' + h.v : s.sel ? ' : toucher pour y poser la coupelle choisie' : ''), click: () => { if (s.sel) this.putHyp(s.sel, h.id); } }; });
+    let archi = s.step === 1 ? 'On ne change qu\'une chose à la fois. Sinon, on ne sait pas laquelle compte.' : 'Au village, chacun a son explication : ce sont des hypothèses. Une hypothèse, ça se vérifie par une expérience.';
     if (s.msg) archi = s.msg;
     if (s.solved) archi = s.revealed ? 'L\'eau de la source a envahi la fosse : les graines ont pourri. La pierre n\'y est pour rien !' : 'Une graine, ça se mesure. Une colère, non. Bravo, enquêteur !';
+    const placed = CUPS.filter(c => s.needs[c.id]);
+    const cups = ['A', 'B', 'C', 'D', 'E', 'F'].map(id => ({ id, isA: id === 'A', isB: id === 'B', isC: id === 'C', isD: id === 'D', isE: id === 'E', isF: id === 'F',
+      bg: id === 'A' ? 'rgba(240,185,90,0.18)' : 'transparent', border: id === 'A' ? '#F0B95A' : 'transparent', label: 'Coupelle ' + id + ' : ' + RESULT[id] }));
     return {
-      archi, cups, rows, causes,
-      num: s.k + 1, other: c ? c.id : '', otherResult: c ? c.result : '',
-      comparing: !!c && !s.solved, asking: !c && !s.solved,
-      learned: CUPS.slice(0, s.k).map(x => x.lesson), nothingYet: s.k === 0,
+      archi, cups, step1: s.step === 1, step2: s.step === 2, cupChips, needs, proofChips, hyps,
+      allCups: !cupChips.length,
+      stepTxt: s.step === 1 ? 'Étape 1 sur 2 · Ce dont une graine a besoin. Dans A, tout a poussé. Chaque autre coupelle change une seule chose : glisse-la sur ce qu\'elle prouve.' : 'Étape 2 sur 2 · Tester les hypothèses. Pour chacune, glisse la coupelle qui permet de la tester. Une coupelle peut servir plusieurs fois.',
+      learned: placed.map(x => x.lesson), nothingYet: !placed.length,
       solved: s.solved, notSolved: !s.solved,
       hints: HINTS.slice(0, s.hint).map((t, i) => ({ label: 'Indice ' + (i + 1), text: t })),
       hintLabel: s.solved ? 'Affaire classée, enquêteur.' : (s.hint < 3 ? 'Demander un indice (' + s.hint + ' sur 3)' : 'Voir la solution'),
@@ -78,20 +64,28 @@ class Component extends DCLogic {
       check: () => this.check()
     };
   }
-  pickRow(r) {
-    const s = this.state, c = CUPS[s.k];
-    if (!c || s.solved) return;
-    if (r === c.ans) { this.setState({ k: s.k + 1, wrong: null, msg: c.lesson }); return; }
-    this.setState({ wrong: r, msg: 'Pour la ligne « ' + r + ' », A et ' + c.id + ' disent la même chose. Cherche la ligne qui est différente.' });
+  putNeed(id, k) {
+    const c = CUPS.find(x => x.id === id); if (!c || !NEEDS.some(n => n[0] === k)) return;
+    if (c.ans === k) { this.setState({ needs: Object.assign({}, this.state.needs, { [id]: k }), sel: null, msg: c.lesson }); return; }
+    this.setState({ sel: null, msg: 'Compare ' + id + ' avec A : une seule chose change, ' + c.cond + '. Et ' + (c.res === 'rien' ? 'rien n\'a poussé' : 'elles ont poussé') + '. Qu\'est-ce que ça prouve ?' });
+  }
+  putHyp(id, k) {
+    const h = HYP.find(x => x.id === k); if (!h) return;
+    if (h.ok.includes(id)) {
+      const hyp = Object.assign({}, this.state.hyp, { [k]: id }); const all = HYP.every(x => hyp[x.id]);
+      this.setState({ hyp, sel: null, solved: all, msg: all ? null : h.why[id] }); return;
+    }
+    this.setState({ sel: null, msg: id === 'A' ? 'A a poussé : elle ne dit rien sur ce qui a tué les graines de la fosse. Sauf pour la pierre…' : k === 'pierre' ? 'Pour tester la colère de la pierre, il faut des graines qui n\'ont jamais été dans la fosse.' : 'Cette coupelle ne permet pas de tester cette hypothèse. Cherche celle qui parle des graines de la fosse.' });
   }
   check() {
     const s = this.state;
-    if (s.k < CUPS.length) { this.setState({ msg: 'Touche d\'abord la ligne qui change entre A et ' + CUPS[s.k].id + '.' }); return; }
-    if (!s.cause) { this.setState({ msg: 'Choisis la cause du malheur parmi les quatre réponses.' }); return; }
-    if (s.cause === 'fosse') { this.setState({ solved: true, msg: null }); return; }
-    this.setState({ msg: CAUSES.find(c => c.id === s.cause).why });
+    if (s.step === 1) {
+      if (CUPS.every(c => s.needs[c.id])) { this.setState({ step: 2, sel: null, msg: 'De l\'eau, de la chaleur, de l\'air. Maintenant, testons les explications du village.' }); return; }
+      this.setState({ msg: 'Range d\'abord les quatre coupelles B, C, D et E.' }); return;
+    }
+    this.setState({ msg: 'Il reste des hypothèses à tester : glisse une coupelle sur chacune.' });
   }
-  alreadySolved() { return { k: CUPS.length, wrong: null, cause: 'fosse', solved: true }; }
+  alreadySolved() { return { step: 2, needs: Object.fromEntries(CUPS.map(c => [c.id, c.ans])), hyp: Object.fromEntries(HYP.map(h => [h.id, h.ok[0]])), sel: null, solved: true }; }
   hintClick() {
     if (this.state.solved) return;
     if (this.state.hint < 3) { this.setState({ hint: this.state.hint + 1 }); return; }
