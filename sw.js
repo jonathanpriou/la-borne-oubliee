@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = '71a7ad497c5b';
+const VERSION = '8f426ed6f28e';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -227,6 +227,8 @@ const FILES = [
  "assets/bd/c4/E2-BATONS.jpg",
  "assets/bd/c4/E3-BANC.jpg",
  "assets/bd/c4/E4-HORIZON.jpg",
+ "assets/bd/c4/I-MAISON.jpg",
+ "assets/bd/c4/I-PANIER.jpg",
  "assets/bd/c4/O-canette.jpg",
  "assets/bd/c4/O-carreau.jpg",
  "assets/bd/c4/O-clou.jpg",
@@ -237,6 +239,10 @@ const FILES = [
  "assets/bd/c4/O-piece.jpg",
  "assets/bd/c4/O-silex.jpg",
  "assets/bd/c4/O-tesson.jpg",
+ "assets/bd/c4/S4-CHEVRES.jpg",
+ "assets/bd/c4/S4-EAU.jpg",
+ "assets/bd/c4/S4-FROID.jpg",
+ "assets/bd/c4/S4-PIERRE.jpg",
  "assets/fonts/im-fell-english-latin-400-italic.woff2",
  "assets/fonts/im-fell-english-latin-400-normal.woff2",
  "assets/fonts/im-fell-english-sc-latin-400-normal.woff2",
@@ -258,10 +264,16 @@ const FILES = [
  "icons/icon-512.png",
  "icons/icon-maskable-512.png",
  "icons/icon.svg",
+ "immersif/acoustique.js",
+ "immersif/app.js",
+ "immersif/audio.js",
  "immersif/carte3.txt",
  "immersif/chapitre1.js",
  "immersif/index.html",
+ "immersif/musique.js",
  "immersif/panels.js",
+ "immersif/sons-extra.js",
+ "immersif/sons-reels.js",
  "immersif/sons1.js",
  "immersif/c2/chapitre2.css",
  "immersif/c2/chapitre2.js",
@@ -582,6 +594,13 @@ const FILES = [
  "immersif/c4/snd/mus_mystere.mp3",
  "immersif/c4/snd/mus_neo.mp3",
  "immersif/c4/snd/sting_ombre.mp3",
+ "immersif/fonts/im-fell-english-latin-400-italic.woff2",
+ "immersif/fonts/im-fell-english-latin-400-normal.woff2",
+ "immersif/fonts/im-fell-english-sc-latin-400-normal.woff2",
+ "immersif/fonts/kalam-latin-400-normal.woff2",
+ "immersif/fonts/libre-baskerville-latin-400-italic.woff2",
+ "immersif/fonts/libre-baskerville-latin-400-normal.woff2",
+ "immersif/fonts/patrick-hand-sc-latin-400-normal.woff2",
  "immersif/img/B1.jpg",
  "immersif/img/B2.jpg",
  "immersif/img/B3.jpg",
@@ -633,6 +652,7 @@ const FILES = [
  "immersif/img/X-SEUIL.jpg",
  "immersif/img/X-VITRINE.jpg",
  "immersif/img/archi.jpg",
+ "immersif/img/parchment.jpg",
  "immersif/moteur/acoustique.js",
  "immersif/moteur/audio.js",
  "immersif/moteur/lecteur.js",
