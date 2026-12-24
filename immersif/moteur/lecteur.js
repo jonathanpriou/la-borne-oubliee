@@ -23,7 +23,8 @@ $('#mGen').onclick = e => { if (e.target.id === 'mGen' && !$('#genBox').dataset.
 /* ---------------- Lecture case par case ---------------- */
 const P = window.PANELS;
 const R = { seq: null, i: 0, r: 0, done: null, idle: null };
-function startSeq(seq, done, where) { if (typeof clearGhosts === 'function') clearGhosts(); R.seq = seq; R.i = 0; R.done = done; R.hold = Date.now() + 600; /* le toucher qui lance la séquence ne doit pas la faire défiler */ show('reader'); if (where) $('#where').textContent = where; $('#bNext').style.visibility = $('#bPrev').style.visibility = 'visible'; $('#stage').onclick = next; renderPanel(); }
+/* R.back : la séquence qui vient de finir, quand celle-ci l'enchaîne directement (pour que « ‹ » puisse y revenir) */
+function startSeq(seq, done, where) { if (typeof clearGhosts === 'function') clearGhosts(); R.back = R.ending || null; R.ending = null; R.seq = seq; R.i = 0; R.done = done; R.hold = Date.now() + 600; /* le toucher qui lance la séquence ne doit pas la faire défiler */ show('reader'); if (where) $('#where').textContent = where; $('#bNext').style.visibility = $('#bPrev').style.visibility = 'visible'; $('#stage').onclick = next; renderPanel(); }
 function layout(p) { const st = $('#stage'); const aw = st.clientWidth - 16, ah = st.clientHeight - 16; const s0 = Math.min(aw / p.w, ah / p.h, 2.4);
   return { s: s0, s0, cam: s0 < 0.87, aw, ah, bw: s0 < 0.87 ? aw : p.w * s0, bh: s0 < 0.87 ? ah : p.h * s0 }; }
 /* cadre d'une étape : la bulle entière (pointe comprise) ou le récitatif */
@@ -59,7 +60,7 @@ function mergeChained(items) {
       if (cx > bb.x && cx < bb.x + bb.width && cy > bb.y && cy < bb.y + bb.height) { [...o.childNodes].forEach(n => it.appendChild(n)); o.dataset.merged = 1; } }); });
   return items.filter(o => !o.dataset.merged || (o.remove(), false));
 }
-function renderPanel() {
+function renderPanel() { prevState();
   const p = R.seq[R.i]; const st = $('#stage'); st.innerHTML = ''; if (p.where) $('#where').textContent = p.where; R.r = 0; R.torch = null; clearTimeout(R.idle); clearTimeout(R.camT); $('#tapHint').classList.remove('show');
   $('#dots').innerHTML = R.seq.map((_, k) => `<i class="${k === R.i ? 'on' : ''}"></i>`).join('');
   if (!(R.shifting > Date.now()) && !/bascule/.test(p.ev || '')) { A.musicOverride = p.mus || null; ambience(p.amb); if (A.ctx && !A.musicHold) music(p.mus || MUSIC_OF[p.amb]); }
@@ -92,8 +93,9 @@ function renderPanel() {
 /* p.solo : chaque récitatif remplace le précédent (sinon ils restent tous à l'écran sur ordinateur) */
 function reveal() { if (R.r < R.items.length) { const it = R.items[R.r]; if (R.seq[R.i] && R.seq[R.i].solo) R.items.slice(0, R.r).forEach(x => x.classList.add('read')); it.classList.add('show'); R.cur = it; R.r++; if (R.cam) camTo(itemBox(it)); } armIdle(); }
 function armIdle() { clearTimeout(R.idle); $('#tapHint').classList.remove('show'); R.idle = setTimeout(() => { $('#tapHint').textContent = R.torch && !R.torch.off ? 'Promène la lampe du doigt, puis touche pour continuer' : 'Touche l\u2019image pour continuer'; $('#tapHint').classList.add('show'); }, R.torch ? 2200 : 3500); }
-function next() { if (R.hold && Date.now() < R.hold) return; fx('tap'); if (R.asmDone) { const d = R.asmDone; R.asmDone = null; d(); if (R.r === 0) { reveal(); return; } } if (R.torch && !R.torch.off && R.torch.moved > 6) { R.torch.lift(); return; } if (R.items && R.r < R.items.length) { reveal(); return; } if (R.i < R.seq.length - 1) { R.i++; renderPanel(); } else { clearTimeout(R.idle); R.done && R.done(); } }
-function prev() { if (R.i > 0) { R.i--; renderPanel(); } }
+function next() { if (R.hold && Date.now() < R.hold) return; fx('tap'); if (R.asmDone) { const d = R.asmDone; R.asmDone = null; d(); if (R.r === 0) { reveal(); return; } } if (R.torch && !R.torch.off && R.torch.moved > 6) { R.torch.lift(); return; } if (R.items && R.r < R.items.length) { reveal(); return; } if (R.i < R.seq.length - 1) { R.i++; renderPanel(); } else { clearTimeout(R.idle); const d = R.done; R.ending = { seq: R.seq, done: R.done, where: $('#where').textContent, back: R.back }; d && d(); R.ending = null; } }
+function prev() { if (R.i > 0) { R.i--; renderPanel(); return; } const b = R.back; if (!b) return; fx('tap'); R.seq = b.seq; R.done = b.done; R.back = b.back; R.i = b.seq.length - 1; $('#where').textContent = b.where; renderPanel(); }
+function prevState() { const b = $('#bPrev'); if (b) b.classList.toggle('off', !(R.i > 0 || R.back)); }
 $('#stage').onclick = next; $('#bNext').onclick = () => { if (R.torch) R.torch.moved = 99; next(); }; $('#bPrev').onclick = prev;
 function particles(fr, color) {
   const c = document.createElement('canvas'); c.className = 'fx'; c.width = 600; c.height = 500; fr.appendChild(c); const g = c.getContext('2d');
@@ -236,3 +238,15 @@ $('#bLoupe').onclick = () => { fx('tap'); const sc = $('#scene'); sc.classList.a
 (() => { try { const sw = navigator.serviceWorker; if (!sw || !sw.controller || window.self !== window.top) return;
   sw.addEventListener('controllerchange', () => { const r = $('#reader'); if (!S.room && !(r && r.classList.contains('on'))) location.reload(); });
 } catch (e) { /* navigateur sans ce mode */ } })();
+/* mkBulle : une bulle de BD dessinée sur mesure (contour plein, pointe vers la bouche), pour une case existante.
+   x, y, w, h : le cadre de la bulle, en pixels de la case ; tx, ty : le bout de la pointe ; fs : taille du texte */
+function mkBulle(x, y, w, h, tx, ty, txt, fs, W = 555, H = 312) {
+  const a = w / 2, b = h / 2, cx = x + a, cy = y + b, n = 4, sg = v => v < 0 ? -1 : 1;
+  const pt = t => { const c = Math.cos(t), s = Math.sin(t); return [cx + a * sg(c) * Math.pow(Math.abs(c), 2 / n), cy + b * sg(s) * Math.pow(Math.abs(s), 2 / n)]; };
+  const t0 = Math.atan2((ty - cy) / b, (tx - cx) / a), d = 0.16, N = 90, P = [];
+  for (let k = 0; k <= N; k++) P.push(pt(t0 + d + (2 * Math.PI - 2 * d) * k / N));
+  const [x1, y1] = P[P.length - 1], [x0, y0] = P[0], f = v => v.toFixed(1);
+  const m1 = [(x1 + tx) / 2 + (cx - tx) * 0.08, (y1 + ty) / 2 + (cy - ty) * 0.08], m0 = [(x0 + tx) / 2 + (cx - tx) * 0.08, (y0 + ty) / 2 + (cy - ty) * 0.08];
+  const dP = 'M' + P.map(p => f(p[0]) + ' ' + f(p[1])).join(' L') + ` Q${f(m1[0])} ${f(m1[1])} ${f(tx)} ${f(ty)} Q${f(m0[0])} ${f(m0[1])} ${f(x0)} ${f(y0)}Z`;
+  return `<svg aria-hidden="true" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none"><path d="${dP}" fill="#F6F1E4" stroke="#05080F" stroke-width="1.6" stroke-linejoin="round"/></svg><div data-bub="mk" style="z-index: 2; position: absolute; left: ${x}px; top: ${y}px; width: ${w}px; height: ${h}px; box-sizing: border-box; padding: ${Math.round(h * .12)}px ${Math.round(w * .1)}px; display: flex; align-items: center; justify-content: center; color: #1A1A1A"><p style="margin: 0; font-family: 'Patrick Hand SC', cursive; font-size: ${fs || 15}px; line-height: 1.2; text-align: center">${txt}</p></div>`;
+}
