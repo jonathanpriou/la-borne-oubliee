@@ -7,7 +7,7 @@ Object.assign(C, { appris: [] });
 Object.assign(S, { e1: false, e2: false, e3: false, e4: false, bascule: false });
 
 /* ---------------- Carnet ---------------- */
-const OBJ4 = [['frag1', 'Le premier fragment', 'Dans la couche la plus profonde de la fouille, près de la hache de pierre.'],
+const OBJ4 = [['frag1', 'Le premier fragment', 'Dans la couche la plus profonde de la fouille, sous la meule à grain.'],
   ['frag2', 'Le deuxième fragment', 'Serré dans le fagot des bâtons de comptage.'],
   ['frag3', 'Le troisième fragment', 'Dans le pot de graines de Nella. Ama te l’a tendu sans un mot.'],
   ['frag4', 'Le quatrième fragment', 'Au pied de la pierre debout, roussi sur un bord.'],
@@ -139,7 +139,8 @@ const SEQ = {
   p4b: mk(P.p4.slice(3), { amb: 'maison', fx: 'flicker', at: [40, 40] }),
   p5a: mk(P.p5.slice(0, 1), { amb: 'source', fx: 'pan' }),
   p5b: mk(P.p5.slice(1), i => ({ amb: 'source', fx: ['push', 'shake', 'push'][i], at: [[45, 70], null, [40, 50]][i] })),
-  p6a: mk(P.p6.slice(0, 3), i => ({ amb: 'maison', fx: ['flicker', 'push', 'glow'][i], at: [[55, 70], [40, 40], [45, 65]][i], give: i === 2 ? '3' : null })),
+  /* chez Nella : après « Prenez-en une poignée », Ama explique l'expérience (sa bulle remplace celle de sa mère) */
+  p6a: mk([Object.assign({}, P.p6[0], { solo: true, items: P.p6[0].items.concat(mkBulle(8, 6, 280, 120, 188, 162, 'Six coupelles de graines. Dans chacune, on change une seule chose : la terre sèche, le froid, l’eau, le noir… ou les graines de la fosse !', 14)) }), P.p6[1], P.p6[2]], i => ({ amb: 'maison', fx: ['flicker', 'push', 'glow'][i], at: [[55, 70], [40, 40], [45, 65]][i], give: i === 2 ? '3' : null })),
   semaine: [{ card: '<div class="jours"><b>Une semaine plus tard.</b><div class="defile">' + '☀︎☾'.repeat(7).split('').map((c, i) => `<i style="animation-delay:${i * .28}s">${c}</i>`).join('') + '</div><span class="note">Chaque jour, Ama arrose les coupelles qui doivent l’être, et Kel les surveille.</span></div>', amb: 'village' }],
   p6b: mk(P.p6.slice(3), { amb: 'village', fx: 'bounce' }),
   p7: mk(P.p7, i => ({ amb: 'soir', fx: ['flicker', 'push', 'push', 'pan'][i], at: [[50, 60], [60, 40], [40, 55], null][i], give: i === 2 ? 'planche' : null })),

@@ -12,8 +12,9 @@ const COUCHES = [
   { id: 'auj', top: 22, h: 14, lab: 'la couche du haut, sous l’herbe' }, { id: 'ma', top: 36, h: 14, lab: 'la couche ocre' },
   { id: 'rome', top: 50, h: 17, lab: 'la couche rouge' }, { id: 'gaul', top: 67, h: 16, lab: 'la couche grise' }, { id: 'neo', top: 83, h: 17, lab: 'la couche noire, tout au fond' }];
 const OBJETS = [
-  { id: 'canette', nom: 'une canette', ans: 'auj' }, { id: 'clou', nom: 'un clou forgé', ans: 'ma' }, { id: 'tesson', nom: 'un tesson vernissé', ans: 'ma' },
-  { id: 'piece', nom: 'une pièce romaine', ans: 'rome' }, { id: 'perle', nom: 'une perle de verre', ans: 'gaul' }, { id: 'hache', nom: 'une hache de pierre polie', ans: 'neo' }];
+  { id: 'canette', nom: 'une canette', ans: 'auj' }, { id: 'carreau', nom: 'un carreau d’arbalète', ans: 'ma' },
+  { id: 'piece', nom: 'une pièce romaine', ans: 'rome' }, { id: 'fibule', nom: 'une fibule de bronze', ans: 'gaul' },
+  { id: 'silex', nom: 'une pointe de flèche en silex', ans: 'neo' }, { id: 'meule', nom: 'une meule à grain en pierre', ans: 'neo' }];
 const cIdx = id => COUCHES.findIndex(c => c.id === id);
 const E1 = { ph: 'gratter', place: {}, hint: 0, fb: null, solved: false };
 function fouille() { Object.assign(E1, { ph: 'gratter', place: { canette: 'neo' }, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderFouille(); }
@@ -27,7 +28,7 @@ function renderFouille() {
   const bache = s.ph === 'gratter' ? '' : `<div class="bache" data-drop="bache"><span>Sur la bâche :</span>${OBJETS.filter(o => !P[o.id]).map(o => objEl(o)).join('') || '<em>Tout est rangé dans la paroi.</em>'}</div>`;
   const btns = s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e1end()">Tirer le coin de papier →</button></div>'
     : s.ph === 'gratter' ? btnRow('', s, 'e1hint', 'Gratte pour moi') : btnRow('<button class="mbtn main" onclick="e1check()">Vérifier</button>', s, 'e1hint');
-  const ar = s.solved ? 'Sami recolle ses étiquettes en sifflotant. Et là, sous la hache, dans la couche noire… un coin de papier tout neuf !'
+  const ar = s.solved ? 'Sami recolle ses étiquettes en sifflotant. Et là, sous la meule, dans la couche noire… un coin de papier tout neuf !'
     : s.ph === 'gratter' ? 'Doucement, avec la truelle. Un archéologue gratte, il ne creuse pas comme un chien.' : 'Plus c’est profond, plus c’est vieux… en principe. Et regarde bien ce trou rond qui descend jusqu’au fond.';
   modal(`<h3>La fouille</h3><p class="desc">${desc}</p><div class="paroi${s.solved ? ' done' : ''}" id="paroi"><img src="img/E1-TRANCHEE.jpg" alt="La paroi de la tranchée, cinq couches de terre">${zones}${tag}${s.ph === 'gratter' ? '<canvas id="terre"></canvas>' : ''}</div>${bache}${fb(s.fb)}${btns}${arch(ar)}`, 'wide');
   if (s.ph === 'gratter') gratter(); else if (!s.solved) document.querySelectorAll('.obj').forEach(el => grab(el, t => e1put(el.dataset.o, t.dataset.drop)));
@@ -54,12 +55,13 @@ function e1put(id, zone) { if (E1.solved) return; E1.place[id] = zone === 'bache
 function e1check() {
   const P = E1.place, left = OBJETS.filter(o => !P[o.id]).length;
   if (left) { E1.fb = { t: 'Il reste ' + left + (left > 1 ? ' objets' : ' objet') + ' sur la bâche.' }; fx('deny'); return keepScroll(renderFouille); }
-  if (OBJETS.every(o => P[o.id] === o.ans)) { E1.solved = true; E1.fb = { t: 'La canette en haut : c’est le lapin qui l’a fait descendre ! Le clou et le tesson ensemble au Moyen Âge, puis Rome, les Gaulois, et la hache tout au fond.', ok: true }; fx('unlock'); return keepScroll(renderFouille); }
+  if (OBJETS.every(o => P[o.id] === o.ans)) { E1.solved = true; E1.fb = { t: 'La canette en haut : c’est le lapin qui l’a fait descendre ! Le carreau d’arbalète au Moyen Âge, la pièce chez les Romains, la fibule chez les Gaulois. Et tout au fond, la pointe de flèche et la meule : ni métal ni écriture, c’est le Néolithique.', ok: true }; fx('unlock'); return keepScroll(renderFouille); }
   let t;
   if (cIdx(P.canette) >= cIdx('rome')) t = 'Les hommes du Néolithique buvaient-ils du soda ? Cette canette n’est pas à sa place : elle se déplace, elle aussi !';
-  else if (cIdx(P.piece) > cIdx(P.perle)) t = 'Les Gaulois avant Rome, enquêteur. Tu y étais !';
+  else if (cIdx(P.piece) > cIdx(P.fibule)) t = 'Les Gaulois avant Rome, enquêteur. Tu y étais !';
   else if (P.canette !== 'auj') t = 'Une canette, c’est d’aujourd’hui. Où se trouve la terre d’aujourd’hui ?';
-  else if (P.hache !== 'neo') t = 'Une hache de pierre polie, sans aucun métal… c’est l’objet le plus ancien de tous.';
+  else if (P.silex !== 'neo' || P.meule !== 'neo') t = 'Une pointe de flèche taillée dans le silex, une meule en pierre… sans aucun métal : ce sont les objets les plus anciens de tous.';
+  else if (P.fibule !== 'gaul') t = 'Cette fibule de bronze… tu l’as vue couler à la forge de Goban !';
   else { const bad = OBJETS.filter(o => P[o.id] !== o.ans).length; t = bad + (bad > 1 ? ' objets ne sont pas' : ' objet n’est pas') + ' dans la bonne couche. Deux objets peuvent partager la même époque.'; }
   E1.fb = { t }; fx('deny'); keepScroll(renderFouille);
 }
@@ -67,7 +69,7 @@ function e1hint() { const s = E1;
   if (s.ph === 'gratter') { if (s.hint < 2) { s.fb = { t: 'Indice : appuie et fais glisser le doigt sur toute la paroi, comme pour effacer un tableau.', ok: true }; s.hint++; const m = $('.b3msg'); if (m) m.remove(); $('#paroi').insertAdjacentHTML('afterend', fb(s.fb)); return; } return propre(); }
   if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Remets les époques des chapitres précédents dans l’ordre : Rome, les Gaulois, puis encore avant.', 'Regarde le trou rond dans la paroi : un animal a creusé jusqu’au fond.'][s.hint], ok: true }; s.hint++; return keepScroll(renderFouille); }
   OBJETS.forEach(o => { s.place[o.id] = o.ans; }); e1check(); }
-function e1end() { S.e1 = true; frag(1); note('Dans la couche la plus profonde, sous la hache : le premier fragment. Sami n’en revient pas : du papier tout neuf dans une couche de cinq mille ans.', true);
+function e1end() { S.e1 = true; frag(1); note('Dans la couche la plus profonde, sous la meule à grain : le premier fragment. Sami n’en revient pas : du papier tout neuf dans une couche de cinq mille ans.', true);
   delete $('#genBox').dataset.lock; closeModal(); goRoom('fouille'); setTimeout(() => say('Regarde la gravure du soleil, sur la pierre : elle brille ! Touche-la.'), 900); }
 
 /* =====================================================================
