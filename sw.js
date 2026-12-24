@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = '20e28f7e0c70';
+const VERSION = 'a03d2afabca4';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -228,10 +228,14 @@ const FILES = [
  "assets/bd/c4/E3-BANC.jpg",
  "assets/bd/c4/E4-HORIZON.jpg",
  "assets/bd/c4/O-canette.jpg",
+ "assets/bd/c4/O-carreau.jpg",
  "assets/bd/c4/O-clou.jpg",
+ "assets/bd/c4/O-fibule.jpg",
  "assets/bd/c4/O-hache.jpg",
+ "assets/bd/c4/O-meule.jpg",
  "assets/bd/c4/O-perle.jpg",
  "assets/bd/c4/O-piece.jpg",
+ "assets/bd/c4/O-silex.jpg",
  "assets/bd/c4/O-tesson.jpg",
  "assets/fonts/im-fell-english-latin-400-italic.woff2",
  "assets/fonts/im-fell-english-latin-400-normal.woff2",
@@ -537,10 +541,14 @@ const FILES = [
  "immersif/c4/img/E5-DRESSE-2.jpg",
  "immersif/c4/img/E5-DRESSE-3.jpg",
  "immersif/c4/img/O-canette.jpg",
+ "immersif/c4/img/O-carreau.jpg",
  "immersif/c4/img/O-clou.jpg",
+ "immersif/c4/img/O-fibule.jpg",
  "immersif/c4/img/O-hache.jpg",
+ "immersif/c4/img/O-meule.jpg",
  "immersif/c4/img/O-perle.jpg",
  "immersif/c4/img/O-piece.jpg",
+ "immersif/c4/img/O-silex.jpg",
  "immersif/c4/img/O-tesson.jpg",
  "immersif/c4/img/P-AMA.jpg",
  "immersif/c4/img/P-BRANN.jpg",
