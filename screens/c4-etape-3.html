@@ -30,8 +30,8 @@
 
 <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <div>
-<h1 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #EDE2C6">L'expérience des graines</h1>
-<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">Six coupelles de la même terre, une semaine plus tard. On compare A, où tout a poussé, avec chacune des autres.</p>
+<h1 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #EDE2C6">Pourquoi les graines sont-elles mortes ?</h1>
+<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">{{stepTxt}}</p>
 </div>
 <section aria-label="Les six coupelles sur le banc de Kel" style="position: relative; height: 200px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #8A7454">
 <img src="assets/bd/c4/E3-BANC.jpg" alt="" aria-hidden="true" width="786" height="196" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%">
@@ -45,33 +45,24 @@
 </div>
 </section>
 <div style="display: flex; gap: 12px; align-items: stretch">
-<section aria-label="La comparaison" style="flex: 1; min-width: 0; box-sizing: border-box; padding: 10px 14px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; display: flex; flex-direction: column; gap: 6px; font-family: 'Kalam', cursive">
-<sc-if value="{{comparing}}">
-<p style="margin: 0; font-size: 17px"><b>Comparaison {{num}} sur 5 :</b> A et {{other}}. Une seule ligne change : touche-la.</p>
-<div style="display: grid; grid-template-columns: 82px 1fr 1fr; gap: 4px; font-size: 15px">
-<span></span><span style="text-align: center; font-weight: 700">Coupelle A</span><span style="text-align: center; font-weight: 700">Coupelle {{other}}</span>
+<section aria-label="L'expérience" style="flex: 1; min-width: 0; box-sizing: border-box; padding: 10px 12px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; display: flex; flex-direction: column; gap: 8px; font-family: 'Kalam', cursive">
+<sc-if value="{{step1}}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px"><sc-for list="{{cupChips}}" as="c"><button type="button" onPointerdown="{{c.down}}" onClick="{{c.click}}" aria-label="{{c.label}}" aria-pressed="{{c.pressed}}" style="min-height: 36px; padding: 2px 10px; background: #F4E8C8; color: #2A1A0E; border: 2px solid {{c.border}}; box-shadow: 1px 2px 0 rgba(0,0,0,0.3); font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.15; cursor: grab; touch-action: none"><b style="font-family: 'IM Fell English SC', serif; font-size: 18px">{{c.id}}</b> {{c.text}}</button></sc-for><sc-if value="{{allCups}}"><span style="font-size: 15px; color: #4E7A2E">Toutes les coupelles sont rangées : appuie sur Vérifier.</span></sc-if></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+<sc-for list="{{needs}}" as="n"><div data-zone="{{n.k}}" onClick="{{n.click}}" aria-label="{{n.label}}" style="min-height: 62px; padding: 4px 6px; box-sizing: border-box; background: {{n.bg}}; border: 2px dashed {{n.border}}; text-align: center"><b style="display: block; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 16px">{{n.t}}</b><sc-if value="{{n.done}}"><span style="font-size: 14px">{{n.chip}}</span></sc-if></div></sc-for>
 </div>
-<sc-for list="{{rows}}" as="r">
-<button type="button" onClick="{{r.pick}}" aria-label="{{r.label}}" aria-pressed="{{r.pressed}}" style="display: grid; grid-template-columns: 82px 1fr 1fr; gap: 4px; align-items: center; min-height: 36px; padding: 2px 0; background: {{r.bg}}; color: #2A1A0E; border: 1.5px solid {{r.border}}; font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.15; text-align: center; cursor: pointer"><span style="text-align: right; padding-right: 6px; color: #5A4428">{{r.name}}</span><span>{{r.a}}</span><span>{{r.x}}</span></button>
-</sc-for>
-<div style="display: grid; grid-template-columns: 82px 1fr 1fr; gap: 4px; font-size: 15px; color: #8E2A21; text-align: center"><span style="text-align: right; padding-right: 6px">résultat</span><span>germées</span><span>{{otherResult}}</span></div>
 </sc-if>
-<sc-if value="{{asking}}">
-<p style="margin: 0; font-size: 18px"><b>Les cinq comparaisons sont faites.</b> Alors, pourquoi les graines de la fosse ne lèvent-elles pas ?</p>
-<div role="group" aria-label="La cause du malheur" style="display: flex; flex-wrap: wrap; gap: 8px">
-<sc-for list="{{causes}}" as="f"><button type="button" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height: 40px; padding: 0 14px; background: {{f.bg}}; color: {{f.fg}}; border: 1.5px solid #2A1A0E; font-family: 'Kalam', cursive; font-size: 17px">{{f.text}}</button></sc-for>
+<sc-if value="{{step2}}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{proofChips}}" as="c"><button type="button" onPointerdown="{{c.down}}" onClick="{{c.click}}" aria-label="{{c.label}}" aria-pressed="{{c.pressed}}" style="min-height: 36px; padding: 2px 10px; background: #F4E8C8; color: #2A1A0E; border: 2px solid {{c.border}}; box-shadow: 1px 2px 0 rgba(0,0,0,0.3); font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.15; cursor: grab; touch-action: none"><b style="font-family: 'IM Fell English SC', serif; font-size: 18px">{{c.id}}</b> {{c.text}}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px">
+<sc-for list="{{hyps}}" as="h"><div data-zone="{{h.k}}" onClick="{{h.click}}" aria-label="{{h.label}}" style="position: relative; padding: 4px; box-sizing: border-box; background: #F4E8C8; border: 1px solid #2A1A0E; box-shadow: 1px 2px 0 rgba(0,0,0,0.3); text-align: center"><img src="{{h.img}}" alt="" width="96" height="96" decoding="async" style="display: block; width: 100%; height: 96px; object-fit: cover; border: 1px solid #5A3A1C"><sc-if value="{{h.done}}"><span style="position: absolute; left: 50%; top: 44px; transform: translateX(-50%) rotate(-10deg); padding: 1px 6px; background: rgba(244,232,200,0.92); color: {{h.stampColor}}; border: 2px solid {{h.stampColor}}; font-family: 'IM Fell English SC', serif; font-size: 13px; white-space: nowrap">{{h.stamp}}</span></sc-if><b style="display: block; margin: 3px 0 2px; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 14px; line-height: 1.1">{{h.t}}</b><span style="display: block; padding: 2px; border: 1.5px dashed {{h.border}}; font-size: 12.5px; line-height: 1.15">{{h.slot}}</span></div></sc-for>
 </div>
-<p style="margin: 0; font-size: 15px; color: #5A4428">Relis ce que tu as appris, à droite.</p>
-</sc-if>
-<sc-if value="{{solved}}">
-<p style="margin: 0; font-size: 18px"><b>La réponse : la fosse trop humide.</b></p>
-<p style="margin: 0; font-size: 16px; line-height: 1.3">A et F ne diffèrent que par les graines. Celles de la fosse ont passé l'hiver dans l'eau de la source, qui déborde : trop humides, elles ont pourri, d'où la moisissure blanche. Les graines de Nella, gardées au sec dans ses pots, sont vivantes. Ni la pierre, ni le froid, ni les chèvres n'y sont pour rien.</p>
 </sc-if>
 </section>
-<section aria-label="Ce qu'on a appris" style="width: 290px; flex-shrink: 0; box-sizing: border-box; padding: 10px 14px; background: #F6EEDA; color: #1E1A12; border: 1px solid #5A3A1C; box-shadow: 0 3px 6px rgba(0,0,0,0.45); font-family: 'Kalam', cursive">
+<section aria-label="Ce qu'on a appris" style="width: 250px; flex-shrink: 0; box-sizing: border-box; padding: 10px 12px; background: #F6EEDA; color: #1E1A12; border: 1px solid #5A3A1C; box-shadow: 0 3px 6px rgba(0,0,0,0.45); font-family: 'Kalam', cursive">
 <h2 style="margin: 0 0 4px; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 19px">Ce qu'on a appris</h2>
 <sc-if value="{{nothingYet}}"><p style="margin: 0; font-size: 15px; color: #6A5A40">Rien encore : commence par comparer A et B.</p></sc-if>
-<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 14.5px; line-height: 1.25">
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.22">
 <sc-for list="{{learned}}" as="l"><li>{{l}}</li></sc-for>
 </ul>
 </section>
@@ -81,7 +72,7 @@
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <style>@keyframes nudgeA { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } } @keyframes nudgeB { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }</style>
 <sc-if value="{{alertOn}}"><p role="alert" style="align-self: flex-start; margin: 0; padding: 5px 12px; background: {{alertBg}}; color: #F6EEDA; border: 1px solid #05080F; outline: 1px solid {{alertLine}}; font-family: 'Kalam', cursive; font-size: 17px; line-height: 1.2; animation: {{alertAnim}} 0.45s ease-out">{{alertTxt}}</p></sc-if>
-<p style="margin: 0; font-size: 15px; color: #D8CCAE">Trouve la ligne qui change à chaque comparaison, puis désigne la cause du malheur.</p>
+<p style="margin: 0; font-size: 15px; color: #D8CCAE">Glisse les coupelles (ou touche une coupelle, puis la case), puis vérifie.</p>
 </div>
 <button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
 </div>
