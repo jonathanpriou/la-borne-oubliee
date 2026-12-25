@@ -52,6 +52,9 @@ class Component extends DCLogic {
     if (s.solved) archi = 'À Athènes, le peuple décide. Mais « le peuple », ce sont seulement les citoyens : ni les femmes, ni les étrangers, ni les esclaves.';
     return {
       archi, people, inside, outside, allPlaced: !people.length, step1: s.step === 1, step2: s.step === 2,
+      stepTitle: s.step === 1 ? 'Étape 1 sur 2 · Qui peut voter ?' : 'Étape 2 sur 2 · La question de Nikias',
+      stepItems: s.step === 1 ? ['Lis la fiche de chaque personne, sous son portrait.', 'Vérifie les quatre conditions de la règle : homme, adulte, libre, parents athéniens.', 'Glisse la personne dans l\'enclos si elle peut voter, dehors sinon. Puis appuie sur « Vérifier ».']
+        : ['Lis la question de Nikias.', 'Relis sa fiche et celle de son père : qu\'est-ce qui leur manque ?', 'Choisis une réponse, puis appuie sur « Vérifier ».'],
       inLabel: 'Dans l\'enclos : ' + (inside.map(p => p.name).join(', ') || 'personne') + (s.sel ? '. Toucher pour y mettre la personne choisie.' : ''),
       outLabel: 'Dehors : ' + (outside.map(p => p.name).join(', ') || 'personne') + (s.sel ? '. Toucher pour y mettre la personne choisie.' : ''),
       inBorder: s.sel ? '#F0B95A' : 'rgba(246,238,218,0.7)', outBorder: s.sel ? '#F0B95A' : 'rgba(246,238,218,0.45)',

@@ -7,7 +7,7 @@ import { glisse } from './glisse.js';
 
 const IMG = { o: 'assets/bd/c5/O5-OBOLE.png', d: 'assets/bd/c5/O5-DRACHME.png' };
 const SIZE = { o: 30, d: 42 };
-const CUPS = [[22, 15], [33, 15], [44, 15], [55.5, 15], [66.5, 15], [77, 15], [27, 33.5], [38, 33.5], [49, 33.5], [60, 33.5], [71, 33.5], [82, 33.5]];
+const CUPS = [[22, 11], [33, 11], [44, 11], [55.5, 11], [66.5, 11], [77, 11], [27, 32], [38, 32], [49, 32], [60, 32], [71, 32], [82, 32]];
 const HINTS = [
   'Compte d\'abord en oboles : une par coupe.',
   'Fais des paquets de six oboles : chaque paquet, c\'est une drachme.',
@@ -44,6 +44,9 @@ class Component extends DCLogic {
     if (s.solved) archi = s.revealed ? '12 oboles, soit 2 drachmes. On rend 2 drachmes : 1 drachme et 6 oboles.' : 'Une chouette sur l\'argent… Et un corbeau, jamais ? Glaukè ferme lentement les yeux.';
     return {
       archi, cups, step1: s.step === 1, step2: s.step === 2,
+      stepTitle: s.step === 1 ? 'Étape 1 sur 2 · Combien coûtent les 12 coupes ?' : 'Étape 2 sur 2 · Rendre la monnaie à Démarètos',
+      stepItems: s.step === 1 ? ['Touche chaque coupe : tu poses 1 obole dessus (' + s.onCups.length + ' sur 12).', 'Appuie sur « Échanger 6 oboles contre 1 drachme » autant de fois que tu peux.', 'Écris le prix en drachmes, puis appuie sur « Vérifier ».']
+        : ['Démarètos donne une chouette (4 drachmes). Les coupes coûtent 2 drachmes : combien faut-il lui rendre ?', 'Glisse cette somme de la boîte de Philon jusqu\'à sa main (ou touche une pièce, puis sa main).', 'Il n\'y a qu\'une drachme dans la boîte : complète avec des oboles. Puis appuie sur « Vérifier ».'],
       tray: s.tray.map(m => tok(m, 'tray')), trayEmpty: !s.tray.length,
       fuse: () => this.fuse('tray'), noFuse: nTrayO < 6 || s.solved, fuseOpacity: nTrayO < 6 ? 0.45 : 1,
       price: s.price, setPrice: e => this.setState({ price: e.target.value.replace(/\D/g, ''), msg: null }),

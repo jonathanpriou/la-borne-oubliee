@@ -131,6 +131,9 @@ class Component extends DCLogic {
     if (s.solved) archi = s.revealed ? 'Trois mains A, B et C pour les neuf tessons du panier, et trois votants honnêtes.' : 'Un vote ne vaut que si chacun décide pour lui-même. Et une même écriture, c\'est une même main.';
     return {
       archi, heap, piles, loupe, noLoupe: !L.length, loupeTxt,
+      stepTitle: s.step === 1 ? 'Étape 1 sur 2 · Trier les tessons par écriture' : 'Étape 2 sur 2 · Combien de mains ?',
+      stepItems: s.step === 1 ? ['Touche deux tessons : la loupe les compare et entoure la lettre qui change.', 'Regarde surtout le Σ (la dernière lettre), puis le Π (la première) et le Ε (la deuxième).', 'Glisse ensemble les tessons écrits de la même façon : un tas par main. Ceux qui ne ressemblent à aucun autre vont dans « Votes seuls ». Puis « Vérifier ».']
+        : ['Les neuf tessons du panier sont rangés en tas : un tas, c\'est une main.', 'Combien de mains les ont écrits ? Choisis le nombre, puis appuie sur « Vérifier ».'],
       askHands: s.step === 2 && !s.solved,
       handsAns: [1, 3, 9].map(n => ({ t: String(n), on: s.hands === n ? 'true' : 'false', bg: s.hands === n ? '#F3E0B0' : '#FBF4E2', border: s.hands === n ? '#8E2A21' : '#A8916A',
         click: () => { if (!s.solved) this.setState({ hands: n, msg: null }); } })),
