@@ -3,7 +3,7 @@
    ouvrir l'enclos, trier les tessons), plus la page de Léonie. Outils communs : ../moteur/outils.js */
 
 const AS = '../../assets/bd/c5/';
-const btnRow = (main, s, hintFn, lastLbl) => `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${main || ''}<button class="mbtn" onclick="${hintFn}()">${s.hint < 2 ? 'Un indice' : lastLbl || 'Fais-le pour moi'}</button></div>`;
+const btnRow = (main, s, hintFn, lastLbl) => `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${main || ''}<button class="mbtn" onclick="${hintFn}()">${s.hint < 2 ? '💡 Un indice' : '💡 ' + (lastLbl || 'Fais-le pour moi')}</button></div>`;
 const etapes5 = l => { const c = l.findIndex(([, f]) => !f); return `<ol class="etapes">${l.map(([t, f], i) => `<li${f ? ' class="fait"' : i === c ? ' class="cur"' : ''}>${t}</li>`).join('')}</ol>`; };
 const savoir = (t, x) => `<div class="savoir"><b>${t}</b>${x}</div>`;
 
@@ -26,40 +26,37 @@ const RATE5 = { 'cratere>boire': 'On ne boit pas dans un cratère, on y mélange
   'lecythe>bateau': 'Avec ce goulot minuscule ? Il faudrait mille ans pour remplir un navire.' };
 const E1 = {};
 function vases() { Object.assign(E1, { ok: {}, ph: 'servir', pick: null, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderVases(); }
+const ORDRE5 = ['amphore', 'hydrie', 'cratere', 'lecythe', 'skyphos'];
 function renderVases() {
   const s = E1, done = VASES5.filter(v => s.ok[v.id]).length;
-  let h = '<h3>Les vases et leurs noms</h3>';
+  let h = '<h3>Les vases et leurs noms</h3>' + savoir('À savoir', 'Un vase grec se reconnaît à sa forme, et sa forme dit à quoi il sert.');
+  const cols = ORDRE5.map(k => { const v = VASES5.find(x => x.id === k), ok = s.ok[k];
+    return `<div class="col5" data-drop="${k}"><div class="socle5">${ok ? `<img class="${s.ph === 'oiseau' ? 'pick5' + (s.pick === k ? ' on' : '') : ''}" ${s.ph === 'oiseau' ? `onclick="e1pick('${k}')"` : ''} src="${AS}${v.img}.png" alt="${v.nom}">` : '<em>socle vide</em>'}<i></i></div><div class="lab5${ok ? ' ok' : ''}">${ok ? '<b>' + v.nom + '</b>' : ''}${v.lab}</div></div>`; }).join('');
   if (s.ph === 'servir') {
-    h += `<p class="stepno">Étape 1 sur 2 · Se servir de chaque vase</p>
-    ${savoir('Une forme, un usage', 'À Athènes, chaque vase a sa forme, et sa forme dit à quoi il sert. Sers-toi de chacun comme un Athénien : le bon geste retourne son étiquette.')}
-    <div class="sc5"><img src="${AS}E5-1-FOND.jpg" alt="Une fontaine, un bateau à quai et une table de banquet">
-      <div class="z" data-drop="fontaine" style="left:1%;top:22%;width:30%;height:62%"><span>la fontaine</span></div>
-      <div class="z" data-drop="bateau" style="left:33%;top:22%;width:30%;height:62%"><span>le bateau</span></div>
-      <div class="z" data-drop="banquet" style="left:68%;top:22%;width:31%;height:62%"><span>la table du banquet</span></div>
-      ${VASES5.filter(v => s.ok[v.id] && v.pose).map(v => `<img class="pose" src="${AS}${v.img}.png" alt="" style="left:${v.pose[0]}%;top:${v.pose[1]}%">`).join('')}
-    </div>
-    <div class="gzrow5"><div class="gz5" data-drop="goutte">${s.ok.lecythe ? '<img src="' + AS + 'O5-LECYTHE.png" alt="" style="height:54px;transform:rotate(-55deg)"><i class="goutte"></i><i class="goutte" style="animation-delay:.4s"></i>' : '💧'} Verser goutte à goutte</div>
-      <div class="gz5" data-drop="boire">${s.ok.skyphos ? '<img src="' + AS + 'O5-SKYPHOS.png" alt="" style="height:40px">' : '👄'} Porter à la bouche</div></div>
-    <div class="vases5">${VASES5.filter(v => !s.ok[v.id]).map(v => `<img class="vase5" data-v="${v.id}" src="${AS}${v.img}.png" alt="Un vase sans étiquette" title="Un vase sans étiquette">`).join('') || '<em style="color:#F3E9D2">Tous les vases ont servi.</em>'}</div>
-    <div class="labs5">${VASES5.map(v => `<div class="lab5${s.ok[v.id] ? ' ok' : ''}">${s.ok[v.id] ? '<b>' + v.nom + '</b>' : ''}${v.lab}${s.ok[v.id] ? '<br><i style="font-size:13px;color:#5A4428">' + v.forme + '</i>' : ''}</div>`).join('')}</div>
+    h += `<p class="stepno">Étape 1 sur 2 · Remettre chaque vase sur son socle (${done} sur 5)</p>
+    ${etapes5([['Lis les cinq étiquettes : chacune dit à quoi sert un vase.', false], ['Regarde la forme de chaque vase : combien d’anses ? Une ouverture large ou étroite ?', false], ['Glisse chaque vase sur le socle de la bonne étiquette (ou touche le vase, puis le socle).', false]])}
+    <div class="vases5">${VASES5.filter(v => !s.ok[v.id]).map(v => `<img class="vase5" data-v="${v.id}" src="${AS}${v.img}.png" alt="Un vase sans étiquette" title="Un vase sans étiquette">`).join('') || '<em style="color:#F3E9D2">Tous les vases sont sur leur socle.</em>'}</div>
+    <div class="cols5">${cols}</div>
     ${fb(s.fb)}${btnRow('', s, 'e1hint')}
-    ${arch(done ? done + ' étiquette' + (done > 1 ? 's' : '') + ' sur 5 retournée' + (done > 1 ? 's' : '') + '. Regarde bien les anses !' : 'Glisse un vase là où il sert (ou touche-le, puis touche l’endroit). Compte les anses : elles disent comment on le tient.')}`;
+    ${arch(done ? 'Regarde bien les anses !' : 'Compte les anses : elles disent comment on tient le vase.')}`;
   } else {
-    h += `<p class="stepno">Étape 2 sur 2 · La coupe où veille un oiseau de nuit</p>
-    <p class="desc">Deux vases portent un oiseau. <b>Touche la coupe où veille un oiseau de nuit</b>, puis vérifie.</p>
-    <div class="vases5">${VASES5.map(v => `<img class="pick5${s.pick === v.id ? ' on' : ''}" onclick="e1pick('${v.id}')" src="${AS}${v.img}.png" alt="${v.nom}" title="${v.nom}" style="height:110px">`).join('')}</div>
+    h += `<p class="stepno">Étape 2 sur 2 · Trouver la coupe où veille un oiseau de nuit</p>
+    ${etapes5([['Deux vases portent un oiseau : lequel est un oiseau de nuit ?', false], ['Lequel est une coupe, pour boire ?', false], ['Touche ce vase sur son socle, puis appuie sur « Vérifier ».', false]])}
+    <div class="cols5">${cols}</div>
     ${fb(s.fb)}${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e1end()">Soulever le skyphos →</button></div>' : btnRow('<button class="mbtn main" onclick="e1check()">Vérifier</button>', s, 'e1hint')}
     ${arch(s.solved ? 'Le skyphos : une coupe pour boire, et une chouette, l’oiseau de nuit d’Athéna. Mme Ferrand soulève la coupe… un coin de papier dépasse du socle !' : 'Un coq, une chouette. Lequel veille la nuit ? Et dans lequel boit-on ?')}`;
   }
   modal(h, 'wide');
   if (s.ph === 'servir') document.querySelectorAll('.vase5').forEach(el => grab(el, t => e1serve(el.dataset.v, t.dataset.drop)));
 }
-function e1serve(id, k) { const s = E1, v = VASES5.find(x => x.id === id); if (!v || s.ok[id] || !GESTES[k]) return;
-  if (v.usage === k) { s.ok[id] = true; playSnd('vase', .8); fx('pick'); const all = VASES5.every(x => s.ok[x.id]);
-    s.fb = { t: all ? 'Cinq vases, cinq noms ! Mme Ferrand recolle les étiquettes.' : 'L’étiquette se retourne : ' + v.nom + ' !', ok: true };
-    if (all) { s.ph = 'oiseau'; s.fb = null; appris('Un vase grec se reconnaît à sa forme : amphore, hydrie, cratère, lécythe, skyphos.'); }
+function e1serve(id, k) { const s = E1, v = VASES5.find(x => x.id === id); if (!v || s.ok[id] || !ORDRE5.includes(k)) return;
+  if (s.ok[k]) { s.fb = { t: 'Ce socle a déjà son vase.' }; return keepScroll(renderVases); }
+  if (id === k) { s.ok[id] = true; playSnd('vase', .8); fx('pick'); const all = VASES5.every(x => s.ok[x.id]);
+    s.fb = { t: 'L’étiquette se retourne : ' + v.nom + ' !', ok: true };
+    if (all) { s.ph = 'oiseau'; s.fb = { t: 'Cinq vases, cinq noms !', ok: true }; appris('Un vase grec se reconnaît à sa forme : amphore, hydrie, cratère, lécythe, skyphos.'); }
     return keepScroll(renderVases); }
-  s.fb = { t: RATE5[id + '>' + k] || 'Ce vase-là ne sert pas ' + GESTES[k] + '. Regarde sa forme : combien d’anses ? Quelle ouverture ?' }; fx('deny'); keepScroll(renderVases); }
+  const usage = { amphore: 'bateau', hydrie: 'fontaine', cratere: 'banquet', lecythe: 'goutte', skyphos: 'boire' };
+  s.fb = { t: RATE5[id + '>' + usage[k]] || 'Ce vase-là ne sert pas à ça. Regarde sa forme : combien d’anses ? Quelle ouverture ?' }; fx('deny'); keepScroll(renderVases); }
 function e1pick(id) { if (E1.solved) return; E1.pick = id; E1.fb = null; fx('tap'); keepScroll(renderVases); }
 function e1check() { const s = E1;
   if (!s.pick) { s.fb = { t: 'Touche d’abord un vase.' }; return keepScroll(renderVases); }
@@ -85,27 +82,27 @@ function monnaie() { Object.assign(E2, { ph: 'prix', cups: [], tray: [], prix: 0
 const coinEl = (m, where) => `<span class="coin5 ${m.k}" data-m="${m.id}" data-w="${where}" role="img" aria-label="${m.k === 'd' ? 'une drachme' : 'une obole'}"></span>`;
 function renderMonnaie() {
   const s = E2; let h = '<h3>Les chouettes</h3>';
-  const memo = savoir('L’aide-mémoire de Nikias', '6 oboles = 1 drachme · la grosse pièce d’argent, « la chouette », vaut 4 drachmes · une coupe à la chouette coûte 1 obole. (Un artisan gagne à peu près une drachme par jour.)');
+  const memo = savoir('À savoir', '1 coupe coûte 1 obole · 6 oboles valent 1 drachme · la grosse pièce d’argent, la « chouette », vaut 4 drachmes. (Un artisan gagne à peu près une drachme par jour.)');
   if (s.ph === 'prix') {
     const nO = s.tray.filter(m => m.k === 'o').length;
     h += `<p class="stepno">Étape 1 sur 2 · Le prix des douze coupes</p>${memo}
-    ${etapes5([['Touche chaque coupe pour y poser son obole.', s.cups.length === 12], ['Pince six oboles ensemble : elles fondent en une drachme.', s.tray.some(m => m.k === 'd')], ['Règle le prix en drachmes, puis vérifie.', false]])}
+    ${etapes5([['Touche chaque coupe : tu poses 1 obole dessus (' + s.cups.length + ' sur 12).', s.cups.length === 12], ['Appuie sur « Échanger 6 oboles contre 1 drachme » autant de fois que tu peux.', s.tray.some(m => m.k === 'd') && s.tray.filter(m => m.k === 'o').length < 6], ['Règle le prix en drachmes, puis appuie sur « Vérifier ».', false]])}
     <div class="sc5"><img src="${AS}E5-2-FOND.jpg" alt="La table de l’atelier, douze coupes">${CUPS5.map(([x, y], i) => `<button class="cup5" style="left:${x}%;top:${y + 6}%" onclick="e2cup(${i})" aria-label="Coupe ${i + 1}">${s.cups.includes(i) ? '<span class="coin5 o"></span>' : ''}</button>`).join('')}</div>
     <div class="tray5" aria-label="Le compte">${s.tray.map(m => `<span class="coin5 ${m.k}" ${m.k === 'd' ? `onclick="e2split('tray','${m.id}')" title="Touche : la drachme éclate en six oboles"` : ''}></span>`).join('') || '<em>Les oboles des coupes arrivent ici.</em>'}
-      <button class="mbtn" style="margin-left:auto" onclick="e2fuse('tray')" ${nO < 6 ? 'disabled style="margin-left:auto;opacity:.5"' : ''}>🤏 Pincer six oboles</button></div>
+      <button class="mbtn" style="margin-left:auto" onclick="e2fuse('tray')" ${nO < 6 ? 'disabled style="margin-left:auto;opacity:.5"' : ''}>Échanger 6 oboles contre 1 drachme</button></div>
     <div class="nombre"><span>Douze coupes coûtent</span><button class="mbtn" onclick="e2p(-1)">−1</button><b>${s.prix}</b><button class="mbtn" onclick="e2p(1)">+1</button><span>drachme${s.prix > 1 ? 's' : ''}</span></div>
     ${fb(s.fb)}${btnRow('<button class="mbtn main" onclick="e2check()">Vérifier</button>', s, 'e2hint')}
     ${arch('Ici, on compte en six : six oboles dans une drachme. Et regarde l’oiseau qu’ils mettent sur leur argent…')}`;
   } else {
     const nO = s.hand.filter(m => m.k === 'o').length;
     h += `<p class="stepno">Étape 2 sur 2 · Rendre la monnaie</p>${memo}
-    <p class="desc">Démarètos paie avec une <b>chouette</b> (4 drachmes). <b>Glisse la monnaie de la boîte de Philon jusqu’à sa main.</b> Une drachme peut éclater en six oboles ; touche une pièce dans sa main pour la reprendre.</p>
+    ${etapes5([['Démarètos donne une chouette (4 drachmes). Les coupes coûtent 2 drachmes : combien faut-il lui rendre ?', false], ['Glisse cette somme de la boîte de Philon jusqu’à sa main (touche une pièce dans sa main pour la reprendre).', false], ['Il n’y a qu’une drachme dans la boîte : complète avec des oboles. Puis appuie sur « Vérifier ».', false]])}
     <div class="sc5"><img src="${AS}E5-2-FOND.jpg" alt="La table de l’atelier, la boîte de Philon et la main de Démarètos">
       <div class="boite5" style="left:6%;top:42%;width:21%;height:40%">${s.box.map(m => coinEl(m, 'box')).join('')}</div>
       <span class="coin5 t" style="position:absolute;right:30%;top:52%" title="La chouette de Démarètos"></span>
       <div class="z main5" data-drop="main" style="right:0;top:40%;width:27%;height:44%">${s.hand.map(m => coinEl(m, 'hand')).join('')}</div>
       <span class="tag" style="left:auto;right:6px;top:auto;bottom:6px">la main de Démarètos</span><span class="tag" style="top:auto;bottom:6px">la boîte de Philon</span></div>
-    <div class="nombre"><span>Dans sa main : <b>${dit5(s.hand)}</b></span>${nO >= 6 ? '<button class="mbtn" onclick="e2fuse(\'hand\')">🤏 Pincer six oboles</button>' : ''}${s.box.some(m => m.k === 'd') && !s.solved ? '<button class="mbtn" onclick="e2split(\'box\', E2.box.find(m => m.k === \'d\').id)">💥 Faire éclater la drachme de la boîte</button>' : ''}</div>
+    <div class="nombre"><span>Dans sa main : <b>${dit5(s.hand)}</b></span>${nO >= 6 ? '<button class="mbtn" onclick="e2fuse(\'hand\')">Échanger 6 oboles contre 1 drachme</button>' : ''}${s.box.some(m => m.k === 'd') && !s.solved ? '<button class="mbtn" onclick="e2split(\'box\', E2.box.find(m => m.k === \'d\').id)">💥 Faire éclater la drachme de la boîte</button>' : ''}</div>
     ${fb(s.fb)}${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e2end()">Le compte est bon →</button></div>' : btnRow('<button class="mbtn main" onclick="e2check()">Vérifier</button>', s, 'e2hint')}
     ${arch(s.solved ? 'Une chouette sur l’argent… Et un corbeau, jamais ? Glaukè ferme lentement les yeux.' : 'Quatre drachmes données, deux de coupes. Combien faut-il rendre ?')}`;
   }
@@ -161,12 +158,14 @@ function renderEnclos() {
     <p class="regle5">Pour voter : <b>homme</b> · <b>adulte</b> · <b>libre</b> · né de parents <b>athéniens</b></p></div>`;
   if (s.ph === 'trier') {
     const left = GENS5.filter(g => !s.side[g.id]);
-    h += `<p class="stepno">Étape 1 sur 2 · La règle de Démarètos</p>${scene}
+    h += `${savoir('À savoir', 'Pour voter, il faut les quatre conditions à la fois. S’il en manque une seule, on reste dehors.')}<p class="stepno">Étape 1 sur 2 · Qui peut voter ?</p>
+    ${etapes5([['Lis la fiche de chaque personne, sous son portrait.', false], ['Vérifie les quatre conditions de la règle : homme, adulte, libre, parents athéniens.', false], ['Glisse la personne dans l’enclos si elle peut voter, dehors sinon. Puis appuie sur « Vérifier ».', false]])}${scene}
     <div class="gens5" data-drop="file">${left.map(g => `<div class="gen5"><img data-g="${g.id}" src="${figImg(g)}" alt="${g.n}"><b>${g.n}</b>${g.f}</div>`).join('') || '<em>Tout le monde a sa place. Vérifie !</em>'}</div>
     ${fb(s.fb)}${btnRow('<button class="mbtn main" onclick="e3check()">Vérifier</button>', s, 'e3hint')}
     ${arch('Glisse chaque personne dedans ou dehors (ou touche-la, puis touche le bon côté). Lis bien les fiches !')}`;
   } else {
-    h += `<p class="stepno">Étape 2 sur 2 · La question de Nikias</p>${scene}
+    h += `<p class="stepno">Étape 2 sur 2 · La question de Nikias</p>
+    ${etapes5([['Lis la question de Nikias.', false], ['Relis sa fiche et celle de son père : qu’est-ce qui leur manque ?', false], ['Choisis une réponse, puis appuie sur « Vérifier ».', false]])}${scene}
     <p class="desc">Nikias : « Mes parents sont nés à Corinthe. Je vivrai peut-être toute ma vie à Athènes, et je ne voterai jamais. <b>Qu’est-ce qui me manque ?</b> »</p>
     <div class="choix">${[['age', 'Grandir : à 18 ans, il votera'], ['riche', 'Devenir riche, comme Lysis'], ['parents', 'Des parents athéniens']].map(([k, t]) => `<button class="mbtn${s.rep === k ? ' main' : ''}" onclick="e3rep('${k}')">${t}</button>`).join('')}</div>
     ${fb(s.fb)}${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3end()">Le troisième fragment →</button></div>' : btnRow('<button class="mbtn main" onclick="e3check()">Vérifier</button>', s, 'e3hint')}
@@ -241,7 +240,8 @@ function renderTessons() {
   else if (L.length === 1) ronds = `<div class="rond"><img src="${AS}O5-TESSON-${L[0].sh}.png" alt=""><i style="background-image:url('${tessUri(L[0])}')"></i></div>`;
   const heap = TESS5.filter(t => !s.where[t.id]);
   h += `<p class="stepno">${s.ph === 'trier' ? 'Étape 1 sur 2 · Un tas par main' : 'Étape 2 sur 2 · Combien de mains ?'}</p>
-  ${savoir('Pas besoin de lire le grec', 'Douze tessons portent le même nom, ΠΕΡΙΚΛΕΣ (Périclès). Neuf viennent du panier, sur des éclats de coupes à la chouette ; trois ont été ramassés dans l’enclos. Compare la forme des lettres : une même écriture, c’est une même main.')}
+  ${savoir('À savoir', 'Chaque citoyen grave lui-même le nom sur son tesson, et chacun a sa façon d’écrire. Ici, douze tessons portent le nom ΠΕΡΙΚΛΕΣ (Périclès) : neuf viennent du panier, trois de l’enclos. Pas besoin de lire le grec : compare la forme des lettres.')}
+  ${s.ph === 'trier' ? etapes5([['Touche deux tessons : la loupe les compare et entoure la lettre qui change.', false], ['Regarde surtout le Σ (la dernière lettre), puis le Π (la première) et le Ε (la deuxième).', false], ['Glisse ensemble les tessons écrits de la même façon : un tas par main. Ceux qui ne ressemblent à aucun autre vont dans « Votes seuls ». Puis « Vérifier ».', false]]) : etapes5([['Les neuf tessons du panier sont rangés en tas : un tas, c’est une main.', true], ['Combien de mains les ont écrits ? Choisis le nombre, puis appuie sur « Vérifier ».', false]])}
   <div class="heap5" data-drop="tas">${heap.map(t => tessEl(t, s)).join('') || '<em style="color:#5A4428">Tous les tessons sont rangés.</em>'}</div>
   <div class="loupe5">${ronds}<span>${lt}</span></div>
   <div class="tas5row">${[['p1', 'Tas 1'], ['p2', 'Tas 2'], ['p3', 'Tas 3'], ['seuls', 'Votes seuls']].map(([k, n]) => `<div class="tas5" data-drop="${k}"><b>${n}</b>${TESS5.filter(t => s.where[t.id] === k).map(t => tessEl(t, s)).join('')}</div>`).join('')}</div>
