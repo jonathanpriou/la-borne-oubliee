@@ -5,18 +5,8 @@
 import { DCLogic } from '../dc-lite.js';
 import { glisse } from './glisse.js';
 
-// Façons d'écrire. pi : jambes du Π ; e : barres du Ε ; s : traits du Σ ; deep : tracé ; tight : lettres serrées.
-const HANDS = {
-  A: { pi: 'egal', e: 'penche', s: 4, deep: 'profond', tight: false, ink: 'grave' },
-  B: { pi: 'court', e: 'droit', s: 4, deep: 'léger', tight: false, ink: 'grave' },
-  C: { pi: 'egal', e: 'droit', s: 3, deep: 'profond', tight: true, ink: 'grave' },
-  H1: { pi: 'court', e: 'penche', s: 3, deep: 'peint', tight: false, ink: 'peint' },
-  H2: { pi: 'large', e: 'long', s: 4, deep: 'léger', tight: false, ink: 'grave' },
-  H3: { pi: 'egal', e: 'court', s: '3b', deep: 'profond', tight: false, ink: 'grave' }
-};
-const PI_TXT = { egal: 'jambes égales', court: 'jambe droite courte', large: 'barre du haut qui dépasse' };
-const E_TXT = { penche: 'barres penchées', droit: 'barres droites', long: 'barre du milieu longue', court: 'barres courtes' };
-const S_TXT = { 4: 'quatre traits', 3: 'trois traits en zigzag', '3b': 'trois traits, pointe en bas' };
+import { HANDS, describe, compare, compareText, uri as handUri } from './c5-mains.js';
+
 // Les douze tessons : forme de l'éclat (1 à 4 : coupes à la chouette ; 5, 6 : autres pots), main, rotation
 const SHARDS = [
   { id: 't1', shape: 1, hand: 'A', rot: -8 }, { id: 't2', shape: 3, hand: 'B', rot: 6 }, { id: 't3', shape: 2, hand: 'C', rot: -3 },
@@ -26,63 +16,12 @@ const SHARDS = [
 ];
 const PILES = [['p1', 'Tas 1'], ['p2', 'Tas 2'], ['p3', 'Tas 3'], ['seuls', 'Votes seuls']];
 const HINTS = [
-  'Compare une seule lettre à la fois : commence par le Σ, la dernière lettre.',
-  'Les tessons du panier sont des coupes à la chouette. Pourquoi tant de votants auraient-ils les mêmes éclats ?',
-  'Trois traits ou quatre ? Jambes égales ou pas ? Barres droites ou penchées ?'
+  'Regarde d’abord si les lettres sont penchées ou droites, grandes ou petites.',
+  'Trois tessons ont des lettres penchées et un Σ en zigzag ; trois ont de grandes lettres et un Π à chapeau ; trois ont de petites lettres avec un point au bout de chaque trait.',
+  'Les trois autres ne ressemblent à personne : l’un est peint, l’un monte en escalier, l’un a un Σ retourné. Ce sont les votes seuls.'
 ];
 
-// --- Dessin des lettres (SVG, repère 100 x 100 sur l'éclat)
-function rnd(seed) { let x = seed * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280 - 0.5; }; }
-function glyphs(h, seed) {
-  const H = HANDS[h], j = rnd(seed), J = k => (j() * k).toFixed(1) * 1;
-  const w = H.tight ? 8.6 : 10, g = H.tight ? 1.4 : 3, hh = 15;
-  const line = (word, y0) => {
-    let x = 50 - (word.length * w + (word.length - 1) * g) / 2, d = '';
-    for (const c of word) {
-      const X = x + J(1.2), Y = y0 + J(1.2), P = (a, b) => (X + a * w).toFixed(1) + ' ' + (Y + b * hh).toFixed(1);
-      if (c === 'Π') {
-        const r = H.pi === 'court' ? 0.55 : 1, o = H.pi === 'large' ? 0.22 : 0;
-        d += `M${P(0, 1)} L${P(0, 0)} M${P(-o, 0)} L${P(1 + o, 0)} M${P(1, 0)} L${P(1, r)} `;
-      } else if (c === 'Ε') {
-        const t = H.e === 'penche' ? 0.18 : 0, m = H.e === 'long' ? 1 : H.e === 'court' ? 0.55 : 0.75, k = H.e === 'court' ? 0.7 : 1;
-        d += `M${P(k, -t)} L${P(0, 0)} L${P(0, 1)} L${P(k, 1 + t)} M${P(0, 0.5)} L${P(m, 0.5 + t)} `;
-      } else if (c === 'Ρ') {
-        d += `M${P(0, 1)} L${P(0, 0)} L${P(0.6, 0)} Q${P(1.05, 0.25)} ${P(0.6, 0.52)} L${P(0, 0.52)} `;
-      } else if (c === 'Ι') {
-        d += `M${P(0.5, 0)} L${P(0.5, 1)} `;
-      } else if (c === 'Κ') {
-        d += `M${P(0.1, 0)} L${P(0.1, 1)} M${P(0.95, 0)} L${P(0.1, 0.52)} L${P(0.95, 1)} `;
-      } else if (c === 'Λ') {
-        d += `M${P(0, 1)} L${P(0.5, 0)} L${P(1, 1)} `;
-      } else if (c === 'Σ') {
-        if (H.s === 4) d += `M${P(1, 0)} L${P(0, 0)} L${P(0.6, 0.5)} L${P(0, 1)} L${P(1, 1)} `;
-        else if (H.s === 3) d += `M${P(0, 0)} L${P(1, 0.33)} L${P(0, 0.66)} L${P(1, 1)} `;
-        else d += `M${P(1, 0)} L${P(0, 0.3)} L${P(1, 0.62)} L${P(0.2, 1)} `;
-      }
-      x += w + g;
-    }
-    return d;
-  };
-  return line('ΠΕΡΙ', 30) + line('ΚΛΕΣ', 54);
-}
-function uri(sh, ring) {
-  const H = HANDS[sh.hand];
-  const dark = sh.shape <= 4;   // éclat noir verni : le trait gratté fait apparaître l'argile claire
-  const col = H.ink === 'peint' ? '#5A1A10' : dark ? '#F2D2A6' : '#2E1A0C';
-  const sw = H.deep === 'profond' ? 3.4 : H.deep === 'peint' ? 3 : 1.7;
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${glyphs(sh.hand, Number(sh.id.slice(1)))}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="${H.ink === 'peint' ? 'round' : 'butt'}" stroke-linejoin="round" opacity="0.95"/>`;
-  if (ring != null) {
-    const cx = ring.x, cy = ring.y;
-    svg += `<ellipse cx="${cx}" cy="${cy}" rx="9" ry="12" fill="none" stroke="#C0261A" stroke-width="2.2"/>`;
-  }
-  return 'data:image/svg+xml,' + encodeURIComponent(svg + '</svg>').replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
-}
-// Position (repère 100) de la lettre à entourer : Π (1re lettre), Ε (2e), Σ (dernière)
-function spot(sh, which) {
-  const H = HANDS[sh.hand], w = H.tight ? 8.6 : 10, g = H.tight ? 1.4 : 3, x0 = 50 - (4 * w + 3 * g) / 2;
-  const i = which === 'pi' ? 0 : which === 'e' ? 1 : 3, y = which === 'sigma' ? 54 + 7.5 : 30 + 7.5;
-  return { x: x0 + i * (w + g) + w / 2, y };
-}
+const uri = (sh, ring) => handUri(sh.hand, Number(sh.id.slice(1)), sh.shape <= 4, ring || null);
 
 class Component extends DCLogic {
   constructor(props) {
@@ -96,7 +35,7 @@ class Component extends DCLogic {
       return {
         img: 'assets/bd/c5/O5-TESSON-' + sh.shape + '.png', uri: uri(sh), rot: sh.rot, filter: sh.tint ? 'sepia(0.5) brightness(1.15)' : 'none',
         ring: on ? '0 0 0 3px #F0B95A' : 'none', pressed: on ? 'true' : 'false',
-        label: 'Tesson ' + sh.id.slice(1) + ', ' + (sh.shape <= 4 ? 'éclat de coupe à la chouette' : 'éclat d\'un autre pot') + ' : Π aux ' + PI_TXT[HANDS[sh.hand].pi] + ', Ε aux ' + E_TXT[HANDS[sh.hand].e] + ', Σ en ' + S_TXT[HANDS[sh.hand].s] + ', tracé ' + HANDS[sh.hand].deep,
+        label: 'Tesson ' + sh.id.slice(1) + ', ' + (sh.shape <= 4 ? 'éclat de coupe à la chouette' : 'éclat d\'un autre pot') + ' : ' + describe(sh.hand),
         down: e => { if (!s.solved && s.step === 1) glisse(e, { onDrop: z => this.put(sh.id, z), onTap: () => this.tap(sh.id) }); else if (!s.solved) this.tap(sh.id); },
         click: () => {}
       };
@@ -112,18 +51,12 @@ class Component extends DCLogic {
     const L = s.look.map(id => SHARDS.find(x => x.id === id));
     let loupe = [], loupeTxt = '';
     if (L.length === 1) {
-      const H = HANDS[L[0].hand];
       loupe = [{ img: 'assets/bd/c5/O5-TESSON-' + L[0].shape + '.png', uri: uri(L[0]), filter: L[0].tint ? 'sepia(0.5) brightness(1.15)' : 'none' }];
-      loupeTxt = 'Π : ' + PI_TXT[H.pi] + ' · Ε : ' + E_TXT[H.e] + ' · Σ : ' + S_TXT[H.s] + ' · tracé ' + H.deep + (H.tight ? ', lettres serrées' : '') + '.';
+      loupeTxt = 'Ce tesson : ' + describe(L[0].hand) + '.';
     } else if (L.length === 2) {
-      const [a, b] = L.map(x => HANDS[x.hand]);
-      const diff = a.s !== b.s ? 'sigma' : a.pi !== b.pi ? 'pi' : a.e !== b.e ? 'e' : null;
-      loupe = L.map(x => ({ img: 'assets/bd/c5/O5-TESSON-' + x.shape + '.png', uri: uri(x, diff ? spot(x, diff) : null), filter: x.tint ? 'sepia(0.5) brightness(1.15)' : 'none' }));
-      loupeTxt = diff === 'sigma' ? 'Le Σ n\'est pas le même : ' + S_TXT[a.s] + ' contre ' + S_TXT[b.s] + '.'
-        : diff === 'pi' ? 'Le Π n\'est pas le même : ' + PI_TXT[a.pi] + ' contre ' + PI_TXT[b.pi] + '.'
-        : diff === 'e' ? 'Le Ε n\'est pas le même : ' + E_TXT[a.e] + ' contre ' + E_TXT[b.e] + '.'
-        : a.deep !== b.deep || a.tight !== b.tight ? 'Mêmes lettres, mais le tracé diffère : ' + a.deep + (a.tight ? ', serré' : '') + ' contre ' + b.deep + (b.tight ? ', serré' : '') + '.'
-        : 'Les lettres ont la même forme, le même tracé : la même main ?';
+      const { ring } = compare(L[0].hand, L[1].hand);
+      loupe = L.map(x => ({ img: 'assets/bd/c5/O5-TESSON-' + x.shape + '.png', uri: uri(x, ring), filter: x.tint ? 'sepia(0.5) brightness(1.15)' : 'none' }));
+      loupeTxt = compareText(L[0].hand, L[1].hand);
     }
     let archi = 'Écrire pour un voisin, c\'est permis. Mais neuf votes de trois mains seulement…';
     if (s.step === 2) archi = 'Trois tas et des votes seuls. Alors, combien de mains pour le panier ?';
@@ -132,7 +65,7 @@ class Component extends DCLogic {
     return {
       archi, heap, piles, loupe, noLoupe: !L.length, loupeTxt,
       stepTitle: s.step === 1 ? 'Étape 1 sur 2 · Trier les tessons par écriture' : 'Étape 2 sur 2 · Combien de mains ?',
-      stepItems: s.step === 1 ? ['Touche deux tessons : la loupe les compare et entoure la lettre qui change.', 'Regarde surtout le Σ (la dernière lettre), puis le Π (la première) et le Ε (la deuxième).', 'Glisse ensemble les tessons écrits de la même façon : un tas par main. Ceux qui ne ressemblent à aucun autre vont dans « Votes seuls ». Puis « Vérifier ».']
+      stepItems: s.step === 1 ? ['Touche deux tessons : la loupe les compare et entoure la lettre qui change.', 'Regarde : lettres penchées ou droites ? grandes ou petites ? la forme du Σ (dernière lettre) et du Π (première lettre) ? des points au bout des traits ?', 'Glisse ensemble les tessons écrits de la même façon : un tas par main. Ceux qui ne ressemblent à aucun autre vont dans « Votes seuls ». Puis « Vérifier ».']
         : ['Les neuf tessons du panier sont rangés en tas : un tas, c\'est une main.', 'Combien de mains les ont écrits ? Choisis le nombre, puis appuie sur « Vérifier ».'],
       askHands: s.step === 2 && !s.solved,
       handsAns: [1, 3, 9].map(n => ({ t: String(n), on: s.hands === n ? 'true' : 'false', bg: s.hands === n ? '#F3E0B0' : '#FBF4E2', border: s.hands === n ? '#8E2A21' : '#A8916A',
@@ -170,16 +103,15 @@ class Component extends DCLogic {
     if (left.length) { this.setState({ msg: 'Il reste ' + left.length + ' tesson' + (left.length > 1 ? 's' : '') + ' à ranger.' }); return; }
     // Un tesson honnête dans un tas ?
     const honestInPile = SHARDS.find(sh => sh.hand.startsWith('H') && s.where[sh.id] !== 'seuls');
-    if (honestInPile) { this.setState({ msg: 'Nikias : « Regarde son Σ. Personne d\'autre ne l\'écrit comme ça. » Ce tesson-là est un vote seul.' }); return; }
+    if (honestInPile) { this.setState({ msg: 'Nikias : « Celui-là ne ressemble à aucun autre. » Ce tesson-là est un vote seul.' }); return; }
     const forged = SHARDS.find(sh => !sh.hand.startsWith('H') && s.where[sh.id] === 'seuls');
     if (forged) { this.setState({ msg: 'Ce tesson du panier a des jumeaux : cherche les tessons écrits de la même main.' }); return; }
     // Chaque tas : une seule main, et les trois tessons de cette main
     for (const [k] of PILES.slice(0, 3)) {
       const hs = new Set(SHARDS.filter(sh => s.where[sh.id] === k).map(sh => sh.hand));
       if (hs.size > 1) {
-        const mix = [...hs];
-        const sameS = mix.every(h => HANDS[h].s === HANDS[mix[0]].s);
-        this.setState({ msg: sameS ? 'Ce tas mélange deux mains : compare les Π et les Ε, et la profondeur du trait.' : 'Archibald : « Même Σ ? Non. Compte les traits. »' });
+        const mix = [...hs], d = compare(mix[0], mix[1]).diffs[0];
+        this.setState({ msg: 'Ce tas mélange deux mains. Regarde bien : ' + (d ? d[1] + ' contre ' + d[2] : 'compare les lettres') + '.' });
         return;
       }
     }
