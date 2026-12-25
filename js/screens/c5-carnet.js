@@ -7,7 +7,7 @@ const CLUES = [
   [1, 'Un vase grec se reconnaît à sa forme. La coupe pour boire, c\'est le skyphos : c\'est sur lui que veille la chouette.'],
   [2, '6 oboles font une drachme ; la grosse pièce d\'argent, « la chouette », en vaut 4. Douze coupes coûtent 2 drachmes.'],
   [3, 'À Athènes, ne votent que les hommes adultes, libres, nés de parents athéniens : 2 personnes sur 7 dans la foule.'],
-  [4, 'Les tessons du panier venaient de trois mains seulement : des votes fabriqués. Même écriture, même main.']
+  [4, 'Les tessons du panier venaient de trois mains seulement : des votes achetés. Même écriture, même main.']
 ];
 const LAST = 'Archibald a déjà vu l\'écharpe rouge, la nuit, devant les vitrines du musée.';
 const PLACES = [
