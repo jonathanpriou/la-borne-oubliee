@@ -197,58 +197,32 @@ function e3end() { S.e3 = true; frag(3); note('Dans une fente des planches de l�
    Énigme 4 : les tessons. Douze tessons ΠΕΡΙΚΛΕΣ : trois mains pour les neuf
    du panier, trois votants honnêtes. Une loupe compare deux tessons.
    ===================================================================== */
-const MAINS5 = {
-  A: { pi: 'egal', e: 'penche', s: 4, deep: 'profond', tight: false, ink: 'grave' }, B: { pi: 'court', e: 'droit', s: 4, deep: 'léger', tight: false, ink: 'grave' },
-  C: { pi: 'egal', e: 'droit', s: 3, deep: 'profond', tight: true, ink: 'grave' }, H1: { pi: 'court', e: 'penche', s: 3, deep: 'peint', tight: false, ink: 'peint' },
-  H2: { pi: 'large', e: 'long', s: 4, deep: 'léger', tight: false, ink: 'grave' }, H3: { pi: 'egal', e: 'court', s: '3b', deep: 'profond', tight: false, ink: 'grave' } };
-const PI_T = { egal: 'jambes égales', court: 'jambe droite courte', large: 'barre du haut qui dépasse' }, E_T = { penche: 'barres penchées', droit: 'barres droites', long: 'barre du milieu longue', court: 'barres courtes' }, S_T = { 4: 'quatre traits', 3: 'trois traits en zigzag', '3b': 'trois traits, pointe en bas' };
+// Les six écritures viennent de js/puzzles/c5-mains.js, partagé avec la version classique (window.C5M).
 const TESS5 = [{ id: 1, sh: 1, m: 'A', r: -8 }, { id: 2, sh: 3, m: 'B', r: 6 }, { id: 3, sh: 2, m: 'C', r: -3 }, { id: 4, sh: 5, m: 'H1', r: 4 }, { id: 5, sh: 4, m: 'A', r: 10 }, { id: 6, sh: 1, m: 'C', r: 14 },
   { id: 7, sh: 2, m: 'B', r: -12 }, { id: 8, sh: 6, m: 'H2', r: -6 }, { id: 9, sh: 3, m: 'A', r: 2 }, { id: 10, sh: 4, m: 'C', r: -9 }, { id: 11, sh: 1, m: 'B', r: 7 }, { id: 12, sh: 6, m: 'H3', r: 12, tint: true }];
-function rnd5(seed) { let x = seed * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280 - 0.5; }; }
-function lettres5(m, seed, ring) {
-  const H = MAINS5[m], j = rnd5(seed), J = k => +(j() * k).toFixed(1), w = H.tight ? 8.6 : 10, g = H.tight ? 1.4 : 3, hh = 15;
-  const line = (word, y0) => { let x = 50 - (word.length * w + (word.length - 1) * g) / 2, d = '';
-    for (const c of word) { const X = x + J(1.2), Y = y0 + J(1.2), P = (a, b) => (X + a * w).toFixed(1) + ' ' + (Y + b * hh).toFixed(1);
-      if (c === 'Π') { const r = H.pi === 'court' ? .55 : 1, o = H.pi === 'large' ? .22 : 0; d += `M${P(0, 1)} L${P(0, 0)} M${P(-o, 0)} L${P(1 + o, 0)} M${P(1, 0)} L${P(1, r)} `; }
-      else if (c === 'Ε') { const t = H.e === 'penche' ? .18 : 0, mm = H.e === 'long' ? 1 : H.e === 'court' ? .55 : .75, k = H.e === 'court' ? .7 : 1; d += `M${P(k, -t)} L${P(0, 0)} L${P(0, 1)} L${P(k, 1 + t)} M${P(0, .5)} L${P(mm, .5 + t)} `; }
-      else if (c === 'Ρ') d += `M${P(0, 1)} L${P(0, 0)} L${P(.6, 0)} Q${P(1.05, .25)} ${P(.6, .52)} L${P(0, .52)} `;
-      else if (c === 'Ι') d += `M${P(.5, 0)} L${P(.5, 1)} `;
-      else if (c === 'Κ') d += `M${P(.1, 0)} L${P(.1, 1)} M${P(.95, 0)} L${P(.1, .52)} L${P(.95, 1)} `;
-      else if (c === 'Λ') d += `M${P(0, 1)} L${P(.5, 0)} L${P(1, 1)} `;
-      else if (c === 'Σ') d += H.s === 4 ? `M${P(1, 0)} L${P(0, 0)} L${P(.6, .5)} L${P(0, 1)} L${P(1, 1)} ` : H.s === 3 ? `M${P(0, 0)} L${P(1, .33)} L${P(0, .66)} L${P(1, 1)} ` : `M${P(1, 0)} L${P(0, .3)} L${P(1, .62)} L${P(.2, 1)} `;
-      x += w + g; }
-    return d; };
-  return { d: line('ΠΕΡΙ', 30) + line('ΚΛΕΣ', 54), x0: 50 - (4 * w + 3 * g) / 2, w, g };
-}
-function tessUri(t, ring) {
-  const H = MAINS5[t.m], L = lettres5(t.m, t.id), col = H.ink === 'peint' ? '#5A1A10' : t.sh <= 4 ? '#F2D2A6' : '#2E1A0C', sw = H.deep === 'profond' ? 3.4 : H.deep === 'peint' ? 3 : 1.7;
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${L.d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="${H.ink === 'peint' ? 'round' : 'butt'}" stroke-linejoin="round"/>`;
-  if (ring) { const i = ring === 'pi' ? 0 : ring === 'e' ? 1 : 3, y = ring === 'sigma' ? 61.5 : 37.5; svg += `<ellipse cx="${L.x0 + i * (L.w + L.g) + L.w / 2}" cy="${y}" rx="9" ry="12" fill="none" stroke="#C0261A" stroke-width="2.2"/>`; }
-  return 'data:image/svg+xml,' + encodeURIComponent(svg + '</svg>').replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
-}
-const tessEl = (t, s) => `<div class="tess5${s.look.includes(t.id) ? ' sel' : ''}" data-t="${t.id}" role="img" aria-label="Tesson ${t.id} : Π aux ${PI_T[MAINS5[t.m].pi]}, Ε aux ${E_T[MAINS5[t.m].e]}, Σ en ${S_T[MAINS5[t.m].s]}" style="transform:rotate(${t.r}deg)"><img src="${AS}O5-TESSON-${t.sh}.png" alt="" style="${t.tint ? 'filter:sepia(.5) brightness(1.15)' : ''}"><i style="background-image:url('${tessUri(t)}')"></i></div>`;
+const tessUri = (t, ring) => C5M.uri(t.m, t.id, t.sh <= 4, ring || null);
+const tessEl = (t, s) => `<div class="tess5${s.look.includes(t.id) ? ' sel' : ''}" data-t="${t.id}" role="img" aria-label="Tesson ${t.id} : ${C5M.describe(t.m)}" style="transform:rotate(${t.r}deg)"><img src="${AS}O5-TESSON-${t.sh}.png" alt="" style="${t.tint ? 'filter:sepia(.5) brightness(1.15)' : ''}"><i style="background-image:url('${tessUri(t)}')"></i></div>`;
 const E4 = {};
 function tessons() { Object.assign(E4, { where: {}, look: [], ph: 'trier', mains: null, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderTessons(); }
 function renderTessons() {
   const s = E4; let h = '<h3>Les tessons</h3>';
   const L = s.look.map(id => TESS5.find(t => t.id === id));
   let lt = 'Touche un tesson pour le voir en grand ; touches-en deux pour les comparer : la loupe entoure ce qui diffère.', ronds = '';
-  if (L.length === 1) { const H = MAINS5[L[0].m]; lt = 'Π : ' + PI_T[H.pi] + ' · Ε : ' + E_T[H.e] + ' · Σ : ' + S_T[H.s] + ' · tracé ' + H.deep + (H.tight ? ', lettres serrées' : '') + '.'; }
-  if (L.length === 2) { const [a, b] = L.map(t => MAINS5[t.m]), d = a.s !== b.s ? 'sigma' : a.pi !== b.pi ? 'pi' : a.e !== b.e ? 'e' : null;
-    lt = d === 'sigma' ? 'Le Σ diffère : ' + S_T[a.s] + ' contre ' + S_T[b.s] + '.' : d === 'pi' ? 'Le Π diffère : ' + PI_T[a.pi] + ' contre ' + PI_T[b.pi] + '.' : d === 'e' ? 'Le Ε diffère : ' + E_T[a.e] + ' contre ' + E_T[b.e] + '.' : a.deep !== b.deep || a.tight !== b.tight ? 'Mêmes lettres, mais pas le même tracé : ' + a.deep + ' contre ' + b.deep + '.' : 'Même forme de lettres, même tracé : la même main ?';
+  if (L.length === 1) lt = 'Ce tesson : ' + C5M.describe(L[0].m) + '.';
+  if (L.length === 2) { const d = C5M.compare(L[0].m, L[1].m).ring; lt = C5M.compareText(L[0].m, L[1].m);
     ronds = L.map(t => `<div class="rond"><img src="${AS}O5-TESSON-${t.sh}.png" alt=""><i style="background-image:url('${tessUri(t, d)}')"></i></div>`).join(''); }
   else if (L.length === 1) ronds = `<div class="rond"><img src="${AS}O5-TESSON-${L[0].sh}.png" alt=""><i style="background-image:url('${tessUri(L[0])}')"></i></div>`;
   const heap = TESS5.filter(t => !s.where[t.id]);
   h += `<p class="stepno">${s.ph === 'trier' ? 'Étape 1 sur 2 · Un tas par main' : 'Étape 2 sur 2 · Combien de mains ?'}</p>
   ${savoir('À savoir', 'Chaque citoyen grave lui-même le nom sur son tesson, et chacun a sa façon d’écrire. Ici, douze tessons portent le nom ΠΕΡΙΚΛΕΣ (Périclès) : neuf viennent du panier, trois de l’enclos. Pas besoin de lire le grec : compare la forme des lettres.')}
-  ${s.ph === 'trier' ? etapes5([['Touche deux tessons : la loupe les compare et entoure la lettre qui change.', false], ['Regarde surtout le Σ (la dernière lettre), puis le Π (la première) et le Ε (la deuxième).', false], ['Glisse ensemble les tessons écrits de la même façon : un tas par main. Ceux qui ne ressemblent à aucun autre vont dans « Votes seuls ». Puis « Vérifier ».', false]]) : etapes5([['Les neuf tessons du panier sont rangés en tas : un tas, c’est une main.', true], ['Combien de mains les ont écrits ? Choisis le nombre, puis appuie sur « Vérifier ».', false]])}
+  ${s.ph === 'trier' ? etapes5([['Touche deux tessons : la loupe les compare et entoure la lettre qui change.', false], ['Regarde : lettres penchées ou droites ? grandes ou petites ? la forme du Σ (dernière lettre) et du Π (première lettre) ? des points au bout des traits ?', false], ['Glisse ensemble les tessons écrits de la même façon : un tas par main. Ceux qui ne ressemblent à aucun autre vont dans « Votes seuls ». Puis « Vérifier ».', false]]) : etapes5([['Les neuf tessons du panier sont rangés en tas : un tas, c’est une main.', true], ['Combien de mains les ont écrits ? Choisis le nombre, puis appuie sur « Vérifier ».', false]])}
   <div class="heap5" data-drop="tas">${heap.map(t => tessEl(t, s)).join('') || '<em style="color:#5A4428">Tous les tessons sont rangés.</em>'}</div>
   <div class="loupe5">${ronds}<span>${lt}</span></div>
   <div class="tas5row">${[['p1', 'Tas 1'], ['p2', 'Tas 2'], ['p3', 'Tas 3'], ['seuls', 'Votes seuls']].map(([k, n]) => `<div class="tas5" data-drop="${k}"><b>${n}</b>${TESS5.filter(t => s.where[t.id] === k).map(t => tessEl(t, s)).join('')}</div>`).join('')}</div>
   ${s.ph === 'mains' ? `<div class="choix"><span class="desc" style="margin:0">Combien de mains ont écrit les neuf tessons du panier ?</span>${[1, 3, 9].map(n => `<button class="mbtn${s.mains === n ? ' main' : ''}" onclick="e4mains(${n})">${n}</button>`).join('')}</div>` : ''}
   ${s.solved ? savoir('À savoir', 'Ce n’est pas qu’une histoire : à Athènes, les archéologues ont retrouvé dans un puits plus de 190 tessons au nom de Thémistocle, écrits par une poignée de mains seulement, pour l’ostracisme de 472/471 av. J.-C. Des votes préparés d’avance, jamais distribués.') : ''}
   ${fb(s.fb)}${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e4end()">Au fond du panier →</button></div>' : btnRow('<button class="mbtn main" onclick="e4check()">Vérifier</button>', s, 'e4hint')}
-  ${arch(s.solved ? 'Un vote ne vaut que si chacun décide pour lui-même. Et une même écriture, c’est une même main.' : 'Écrire pour un voisin, c’est permis. Mais neuf votes de trois mains seulement… Commence par le Σ !')}`;
+  ${arch(s.solved ? 'Un vote ne vaut que si chacun décide pour lui-même. Et une même écriture, c’est une même main.' : 'Écrire pour un voisin, c’est permis. Mais neuf votes de trois mains seulement… Regarde d’abord si les lettres sont penchées, grandes ou petites !')}`;
   modal(h, 'wide');
   document.querySelectorAll('.tess5').forEach(el => { grab(el, t => e4put(+el.dataset.t, t.dataset.drop)); el.addEventListener('click', () => e4look(+el.dataset.t)); });
 }
@@ -258,16 +232,16 @@ function e4mains(n) { E4.mains = n; E4.fb = null; fx('tap'); keepScroll(renderTe
 function e4check() { const s = E4;
   if (s.ph === 'mains') {
     if (s.mains === 3) { s.solved = true; s.fb = { t: 'Trois mains pour neuf votes : ils ont été fabriqués.', ok: true }; fx('unlock'); appris('Les tessons du panier venaient de trois mains seulement : des votes fabriqués. Une même écriture, c’est une même main.'); return keepScroll(renderTessons); }
-    s.fb = { t: s.mains === 9 ? 'Neuf tessons, mais combien de tas ? Chaque tas, c’est une main.' : s.mains === 1 ? 'Une seule main ? Regarde tes tas : les Σ ne se ressemblent pas tous.' : 'Choisis un nombre.' }; fx('deny'); return keepScroll(renderTessons); }
+    s.fb = { t: s.mains === 9 ? 'Neuf tessons, mais combien de tas ? Chaque tas, c’est une main.' : s.mains === 1 ? 'Une seule main ? Regarde tes tas : les écritures ne se ressemblent pas.' : 'Choisis un nombre.' }; fx('deny'); return keepScroll(renderTessons); }
   const left = TESS5.filter(t => !s.where[t.id]).length;
   if (left) { s.fb = { t: 'Il reste ' + left + ' tesson' + (left > 1 ? 's' : '') + ' à ranger.' }; fx('deny'); return keepScroll(renderTessons); }
-  if (TESS5.some(t => t.m.startsWith('H') && s.where[t.id] !== 'seuls')) { s.fb = { t: 'Nikias : « Regarde son Σ. Personne d’autre ne l’écrit comme ça. » Un tesson de l’enclos s’est glissé dans un tas.' }; fx('deny'); return keepScroll(renderTessons); }
+  if (TESS5.some(t => t.m.startsWith('H') && s.where[t.id] !== 'seuls')) { s.fb = { t: 'Nikias : « Celui-là ne ressemble à aucun autre. » Un tesson de l’enclos s’est glissé dans un tas.' }; fx('deny'); return keepScroll(renderTessons); }
   if (TESS5.some(t => !t.m.startsWith('H') && s.where[t.id] === 'seuls')) { s.fb = { t: 'Ce tesson du panier a des jumeaux : cherche ceux qui sont écrits de la même main.' }; fx('deny'); return keepScroll(renderTessons); }
   for (const k of ['p1', 'p2', 'p3']) { const ms = [...new Set(TESS5.filter(t => s.where[t.id] === k).map(t => t.m))];
-    if (ms.length > 1) { s.fb = { t: ms.every(m => MAINS5[m].s === MAINS5[ms[0]].s) ? 'Ce tas mélange deux mains : compare les Π et les Ε, et la profondeur du trait.' : 'Archibald : « Même Σ ? Non. Compte les traits. »' }; fx('deny'); return keepScroll(renderTessons); } }
+    if (ms.length > 1) { const dd = C5M.compare(ms[0], ms[1]).diffs[0]; s.fb = { t: 'Ce tas mélange deux mains. Regarde bien : ' + (dd ? dd[1] + ' contre ' + dd[2] : 'compare les lettres') + '.' }; fx('deny'); return keepScroll(renderTessons); } }
   s.ph = 'mains'; s.look = []; s.fb = { t: 'Trois tas de trois, et trois votes seuls !', ok: true }; fx('pick'); keepScroll(renderTessons); }
 function e4hint() { const s = E4;
-  if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Compare une seule lettre à la fois : commence par le Σ, la dernière lettre. Trois traits ou quatre ?', 'Les tessons de l’enclos ne sont pas des coupes à la chouette. Et chaque main a sa façon de faire le Π et le Ε.'][s.hint], ok: true }; s.hint++; return keepScroll(renderTessons); }
+  if (s.hint < 2) { s.fb = { t: 'Indice : ' + ['Trois tessons ont des lettres penchées et un Σ en zigzag ; trois ont de grandes lettres et un Π à chapeau ; trois ont de petites lettres avec un point au bout de chaque trait.', 'Les trois autres ne ressemblent à personne : l’un est peint, l’un monte en escalier, l’un a un Σ retourné. Ce sont les votes seuls.'][s.hint], ok: true }; s.hint++; return keepScroll(renderTessons); }
   const pile = { A: 'p1', B: 'p2', C: 'p3' }; TESS5.forEach(t => { s.where[t.id] = pile[t.m] || 'seuls'; }); if (s.ph === 'trier') e4check(); s.mains = 3; e4check(); }
 function e4end() { S.e4 = true; frag(4); note('Démarètos a porté le panier aux magistrats. Au fond, sous la paille, le quatrième fragment : la page est complète. Même écriture, même main.', true);
   delete $('#genBox').dataset.lock; closeModal(); FLOW.SOIR(); }

@@ -101,7 +101,7 @@ const ROOMS = {
 const ACTS = {
   vitrine() { vases(); },
   chouette() { FLOW.BASCULE(); },
-  client() { startSeq(SEQ.p4b, () => monnaie(), 'L’ATELIER DE PHILON'); },
+  client() { startSeq(SEQ.p4b, () => monnaie(), 'LA COMMANDE'); },
   enclos() { enclos(); }
 };
 /* la chouette du skyphos brille une fois les étiquettes remises */
@@ -132,16 +132,16 @@ const SEQ = {
   p1: mk(P.p1, i => ({ amb: 'museum', fx: ['push', 'push', 'bounce', 'pan'][i], at: [[45, 60], [80, 30], [55, 40], null][i] })),
   p2: mk(P.p2, i => ({ amb: 'museum', fx: ['pan', 'push', 'push', 'push'][i], at: [null, [55, 70], [40, 50], [40, 40]][i] })),
   p3: mk(P.p3, i => ({ amb: i < 3 ? 'museum' : 'atelier', ev: [null, 'glow', 'bascule', null][i], era: 'roman', fx: ['push', 'push', null, 'pan'][i], at: [[70, 60], [60, 50], null, null][i] })),
-  p4a: mk(P.p4.slice(0, 3), i => ({ amb: 'atelier', fx: ['push', 'bounce', 'push'][i], at: [[60, 40], [75, 60], [45, 60]][i] })),
-  p4b: mk(P.p4.slice(3), { amb: 'atelier', fx: 'push', at: [30, 50], snd2: 'pieces' }),
-  p5: mk(P.p5, i => ({ amb: 'tessons', fx: ['pan', 'push', 'push', 'pan'][i], at: [null, [60, 50], [45, 40], null][i] })),
-  p6: mk(P.p6, i => ({ amb: 'agora', fx: ['pan', 'pan', 'push', 'push'][i], at: [null, null, [25, 50], [35, 40]][i] })),
-  p7: mk(P.p7, i => ({ amb: 'agora', fx: ['pan', 'push', 'push', 'push'][i], at: [null, [50, 50], [55, 55], [50, 45]][i], snd2: i === 3 ? 'tesson' : null })),
-  p8: mk(P.p8, i => ({ amb: 'agora', fx: ['shake', 'bounce', 'push', 'push'][i], at: [null, null, [65, 45], [55, 45]][i] })),
-  p9: mk(P.p9, i => ({ amb: i < 2 ? 'soir' : 'atelier', fx: ['pan', 'push', 'push', 'push'][i], at: [null, [65, 40], [50, 55], [50, 55]][i], give: i === 3 ? 'obole' : null })),
-  p10a: mk(P.p10.slice(0, 2), i => ({ amb: 'museum', ev: i === 0 ? 'bascule2' : null, era: 'today', fx: [null, 'push'][i], at: [null, [50, 50]][i] })),
-  p10b: mk(P.p10.slice(2), i => ({ amb: 'museum', fx: ['push', 'push'][i], at: [[65, 40], [55, 45]][i] })),
-  p11: mk(P.p11, i => ({ amb: i < 1 ? 'museum' : 'frisson', mus: i >= 2 ? 'silence' : null, fx: ['push', 'push', 'froid', 'push'][i], at: [[45, 45], [50, 45], null, [40, 40]][i], hold: [0, 0, 3200, 0][i], coeur: [0, 0, 4, 0][i], sting: i === 2 }))
+  p4a: mk(P.p4, i => ({ amb: 'atelier', fx: ['push', 'bounce', 'push', 'push'][i], at: [[60, 40], [75, 60], [45, 60], [40, 45]][i] })),
+  p4b: mk(P.p5, i => ({ amb: 'atelier', fx: ['push', 'push', 'push', 'push'][i], at: [[45, 50], [55, 45], [55, 45], [30, 50]][i], snd2: i === 3 ? 'pieces' : null })),
+  p5: mk(P.p6, i => ({ amb: 'tessons', fx: ['pan', 'push', 'push', 'pan'][i], at: [null, [60, 50], [45, 40], null][i] })),
+  p6: mk(P.p7, i => ({ amb: 'agora', fx: ['pan', 'pan', 'push', 'push'][i], at: [null, null, [25, 50], [35, 40]][i] })),
+  p7: mk(P.p8, i => ({ amb: 'agora', fx: ['pan', 'push', 'push', 'push'][i], at: [null, [50, 50], [55, 55], [50, 45]][i], snd2: i === 3 ? 'tesson' : null })),
+  p8: mk(P.p9, i => ({ amb: 'agora', fx: ['shake', 'bounce', 'push', 'push'][i], at: [null, null, [65, 45], [55, 45]][i] })),
+  p9: mk(P.p10, i => ({ amb: i < 2 ? 'soir' : 'atelier', fx: ['pan', 'push', 'push', 'push'][i], at: [null, [65, 40], [50, 55], [50, 55]][i], give: i === 3 ? 'obole' : null })),
+  p10a: mk(P.p11.slice(0, 2), i => ({ amb: 'museum', ev: i === 0 ? 'bascule2' : null, era: 'today', fx: [null, 'push'][i], at: [null, [50, 50]][i] })),
+  p10b: mk(P.p11.slice(2), i => ({ amb: 'museum', fx: ['push', 'push'][i], at: [[65, 40], [55, 45]][i] })),
+  p11: mk(P.p12, i => ({ amb: i < 1 ? 'museum' : 'frisson', mus: i >= 2 ? 'silence' : null, fx: ['push', 'push', 'froid', 'push'][i], at: [[45, 45], [50, 45], null, [40, 40]][i], hold: [0, 0, 3200, 0][i], coeur: [0, 0, 4, 0][i], sting: i === 2 }))
 };
 const FLOW = {
   START() { FLOW.NOM(); },
