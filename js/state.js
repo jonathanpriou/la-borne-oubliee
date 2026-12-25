@@ -147,13 +147,13 @@ export const STEP_TITLES2 = {
 export function screenDef(id) {
   const d = FLOW.find(s => s.id === id);
   if (d) return Object.assign({ ch: 1 }, d);
-  return FLOW2.find(s => s.id === id) || FLOW3.find(s => s.id === id) || FLOW4.find(s => s.id === id) || null;
+  return FLOW2.find(s => s.id === id) || FLOW3.find(s => s.id === id) || FLOW4.find(s => s.id === id) || FLOW5.find(s => s.id === id) || null;
 }
 export function nextScreenAny(id) {
   const d = screenDef(id);
   if (!d) return null;
-  if (d.ch !== 2 && d.ch !== 3 && d.ch !== 4) return nextScreen(id);
-  const F = d.ch === 4 ? FLOW4 : d.ch === 3 ? FLOW3 : FLOW2;
+  if (d.ch !== 2 && d.ch !== 3 && d.ch !== 4 && d.ch !== 5) return nextScreen(id);
+  const F = d.ch === 5 ? FLOW5 : d.ch === 4 ? FLOW4 : d.ch === 3 ? FLOW3 : FLOW2;
   const i = F.findIndex(s => s.id === id);
   return i >= 0 && i < F.length - 1 ? F[i + 1].id : null;
 }
@@ -212,7 +212,7 @@ export function reset2(storage) {
 // Dernier chapitre joué, pour « Reprendre l'enquête ».
 export const LAST_KEY = 'borne-oubliee.dernier-chapitre';
 export function lastChapter(storage) {
-  try { const v = storage && storage.getItem(LAST_KEY); return v === '4' ? 4 : v === '3' ? 3 : v === '2' ? 2 : 1; } catch (e) { return 1; }
+  try { const v = storage && storage.getItem(LAST_KEY); return v === '5' ? 5 : v === '4' ? 4 : v === '3' ? 3 : v === '2' ? 2 : 1; } catch (e) { return 1; }
 }
 export function setLastChapter(storage, ch) {
   try { storage && storage.setItem(LAST_KEY, String(ch)); } catch (e) { /* rien */ }
@@ -225,7 +225,9 @@ export function orderOf(id) {
   const j = FLOW2.findIndex(s => s.id === id);
   if (j >= 0) return j;
   const k = FLOW3.findIndex(s => s.id === id);
-  return k >= 0 ? k : FLOW4.findIndex(s => s.id === id);
+  if (k >= 0) return k;
+  const m = FLOW4.findIndex(s => s.id === id);
+  return m >= 0 ? m : FLOW5.findIndex(s => s.id === id);
 }
 export function furthestOf(a, b) { return orderOf(b) > orderOf(a) ? b : a; }
 
@@ -400,5 +402,89 @@ export function save4(storage, state) {
 export function reset4(storage) {
   const s = Object.assign(freshState4(), { unlocked: true });
   save4(storage, s);
+  return s;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Chapitre 5 — La Chouette d'Athéna. Même principe : sauvegarde à part, ouverture à la fin du chapitre 4 ou avec son code.
+
+export const STORAGE_KEY5 = 'borne-oubliee.chapitre5.v1';
+export const UNLOCK_CODE5 = 'GLAUX';
+
+export const FLOW5 = [
+  { id: 'c5-planche-1',  title: 'Chapitre 5 · Planche I — au musée',                 kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-2',  title: 'Chapitre 5 · Planche II — la salle grecque',        kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-etape-1',    title: 'Chapitre 5 · Étape 1 — les vases et leurs noms',    kind: 'puzzle', step: 1, ch: 5, ported: true },
+  { id: 'c5-planche-3',  title: 'Chapitre 5 · Planche III — la bascule',             kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-4',  title: 'Chapitre 5 · Planche IV — l\'atelier de Philon',    kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-etape-2',    title: 'Chapitre 5 · Étape 2 — les chouettes',              kind: 'puzzle', step: 2, ch: 5, ported: true },
+  { id: 'c5-sauvegarde', title: 'Chapitre 5 · Fin de la matinée et sauvegarde',      kind: 'save', step: 2, ch: 5, ported: true },
+  { id: 'c5-planche-5',  title: 'Chapitre 5 · Planche V — le tas de tessons',        kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-6',  title: 'Chapitre 5 · Planche VI — l\'agora',                kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-etape-3',    title: 'Chapitre 5 · Étape 3 — qui entre dans l\'enclos ?', kind: 'puzzle', step: 3, ch: 5, ported: true },
+  { id: 'c5-planche-7',  title: 'Chapitre 5 · Planche VII — le vote',                kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-8',  title: 'Chapitre 5 · Planche VIII — la preuve',             kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-etape-4',    title: 'Chapitre 5 · Étape 4 — les tessons',               kind: 'puzzle', step: 4, ch: 5, ported: true },
+  { id: 'c5-planche-9',  title: 'Chapitre 5 · Planche IX — le soir du vote',         kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-10', title: 'Chapitre 5 · Planche X — retour à Mirebourg',       kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-11', title: 'Chapitre 5 · Planche XI — le portrait',             kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-carnet',     title: 'Chapitre 5 · Carnet d\'enquête',                    kind: 'notebook', ch: 5, ported: true }
+];
+
+export const PASSWORDS5 = {
+  'SKYPHOS-1': { solved: 1, resume: 'c5-planche-3' },
+  'DRACHME-2': { solved: 2, resume: 'c5-sauvegarde' },
+  'CITOYEN-3': { solved: 3, resume: 'c5-planche-7' },
+  'TESSON-4': { solved: 4, resume: 'c5-planche-9' }
+};
+
+export const STEP_TITLES5 = {
+  1: 'Les vases et leurs noms',
+  2: 'Les chouettes',
+  3: 'Qui entre dans l\'enclos ?',
+  4: 'Les tessons'
+};
+
+export function freshState5() {
+  return { v: 1, unlocked: false, solved: 0, screen: 'c5-planche-1', startedAt: null };
+}
+
+export function applyPassword5(state, raw) {
+  const key = normalizePassword(raw);
+  if (key === UNLOCK_CODE5) return { ok: true, key, unlock: true, state: Object.assign({}, state, { unlocked: true }) };
+  const p = PASSWORDS5[key];
+  if (!p) return { ok: false, state };
+  return { ok: true, key, state: Object.assign({}, state, { unlocked: true, solved: Math.max(state.solved || 0, p.solved), screen: p.resume, startedAt: state.startedAt || Date.now() }) };
+}
+
+export function resumeLabel5(state) {
+  if (!state || !state.unlocked || !state.startedAt) return null;
+  const i = FLOW5.findIndex(s => s.id === state.screen);
+  if (i < 0) return null;
+  const step = Math.min(4, (state.solved || 0) + 1);
+  if (state.screen === 'c5-carnet' || state.screen === 'c5-planche-11') return 'Chapitre terminé · Épilogue';
+  if (i === 0) return 'Prologue';
+  return 'Étape ' + step + ' · ' + STEP_TITLES5[step];
+}
+
+export function load5(storage) {
+  try {
+    const raw = storage && storage.getItem(STORAGE_KEY5);
+    if (!raw) return freshState5();
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1 || !FLOW5.some(d => d.id === s.screen)) return freshState5();
+    return Object.assign(freshState5(), s);
+  } catch (e) { return freshState5(); }
+}
+
+export function save5(storage, state) {
+  if (!storage) return false;
+  try { storage.setItem(STORAGE_KEY5, JSON.stringify(state)); return true; }
+  catch (e) { return false; }
+}
+
+export function reset5(storage) {
+  const s = Object.assign(freshState5(), { unlocked: true });
+  save5(storage, s);
   return s;
 }
