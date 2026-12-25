@@ -50,6 +50,6 @@ document.addEventListener('click', e => {
   if (t && $('#genBox').contains(t)) { const s = DRG.sel; unselect(); s.onDrop(t, e.clientX, e.clientY); }
 });
 function svgPt(svg, x, y) { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse()); return p; }
-function hintBtn(n, max, last) { return `<button class="mbtn" onclick="${n.fn}()">${n.h < max ? 'Un indice' : last}</button>`; }
+function hintBtn(n, max, last) { return `<button class="mbtn" onclick="${n.fn}()">${n.h < max ? '💡 Un indice' : '💡 ' + last}</button>`; }
 
 
