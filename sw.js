@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = 'baeb757a2a95';
+const VERSION = 'd087201da998';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -255,6 +255,10 @@ const FILES = [
  "assets/bd/c5/C5-P11-C2.jpg",
  "assets/bd/c5/C5-P11-C3.jpg",
  "assets/bd/c5/C5-P11-C4.jpg",
+ "assets/bd/c5/C5-P12-C1.jpg",
+ "assets/bd/c5/C5-P12-C2.jpg",
+ "assets/bd/c5/C5-P12-C3.jpg",
+ "assets/bd/c5/C5-P12-C4.jpg",
  "assets/bd/c5/C5-P2-C1.jpg",
  "assets/bd/c5/C5-P2-C2.jpg",
  "assets/bd/c5/C5-P2-C3.jpg",
@@ -806,6 +810,7 @@ const FILES = [
  "js/puzzles/c5-etape-2.js",
  "js/puzzles/c5-etape-3.js",
  "js/puzzles/c5-etape-4.js",
+ "js/puzzles/c5-mains.js",
  "js/puzzles/etape-1.js",
  "js/puzzles/etape-2.js",
  "js/puzzles/etape-3.js",
@@ -879,6 +884,7 @@ const FILES = [
  "screens/c5-planche-1.html",
  "screens/c5-planche-10.html",
  "screens/c5-planche-11.html",
+ "screens/c5-planche-12.html",
  "screens/c5-planche-2.html",
  "screens/c5-planche-3.html",
  "screens/c5-planche-4.html",
