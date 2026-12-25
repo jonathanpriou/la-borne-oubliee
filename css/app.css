@@ -54,7 +54,7 @@ body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 #stage[data-ecran="menu"] > div:first-child { overflow-y: auto !important; overflow-x: hidden !important; overscroll-behavior: contain; }
 #stage[data-ecran="menu"] > div > img { position: absolute !important; height: 240px !important; object-position: 30% 60% !important; }
 #stage[data-ecran="menu"] > div > div[aria-hidden] { height: 240px !important; background: linear-gradient(180deg, rgba(5,8,15,0) 60%, rgba(10,18,34,1) 100%) !important; }
-#stage[data-ecran="menu"] section { position: relative !important; right: auto !important; top: auto !important; width: auto !important; margin: 196px 12px 24px !important; padding: 18px 18px 16px !important; transform: none !important; }
+#stage[data-ecran="menu"] section { max-height: none !important; overflow: visible !important; position: relative !important; right: auto !important; top: auto !important; width: auto !important; margin: 196px 12px 24px !important; padding: 18px 18px 16px !important; transform: none !important; }
 #stage[data-ecran="menu"] section > div:first-child > p:first-child { font-size: 9px !important; white-space: normal !important; }
 #stage[data-ecran="menu"] section h1 { font-size: 30px !important; }
 #stage[data-ecran="menu"] section > a, #stage[data-ecran="menu"] section > button { font-size: 19px !important; flex-wrap: wrap; text-align: center; padding: 6px 12px !important; }
