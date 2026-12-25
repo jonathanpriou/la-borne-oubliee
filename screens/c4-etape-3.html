@@ -74,7 +74,7 @@
 <sc-if value="{{alertOn}}"><p role="alert" style="align-self: flex-start; margin: 0; padding: 5px 12px; background: {{alertBg}}; color: #F6EEDA; border: 1px solid #05080F; outline: 1px solid {{alertLine}}; font-family: 'Kalam', cursive; font-size: 17px; line-height: 1.2; animation: {{alertAnim}} 0.45s ease-out">{{alertTxt}}</p></sc-if>
 <p style="margin: 0; font-size: 15px; color: #D8CCAE">Glisse les coupelles (ou touche une coupelle, puis la case), puis vérifie.</p>
 </div>
-<button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
+<button type="button" onClick="{{hintClick}}" style="min-height: 52px; max-width: 190px; padding: 0 14px; background: transparent; color: #F0D9A0; border: 1px solid #B08A3E; font-family: 'Libre Baskerville', serif; font-size: 14px; line-height: 1.2">💡 {{hintLabel}}</button><button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
 </div>
 </sc-if>
 <sc-if value="{{solved}}">
