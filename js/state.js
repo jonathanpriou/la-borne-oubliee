@@ -417,25 +417,26 @@ export const FLOW5 = [
   { id: 'c5-etape-1',    title: 'Chapitre 5 · Étape 1 — les vases et leurs noms',    kind: 'puzzle', step: 1, ch: 5, ported: true },
   { id: 'c5-planche-3',  title: 'Chapitre 5 · Planche III — la bascule',             kind: 'comic', ch: 5, ported: true },
   { id: 'c5-planche-4',  title: 'Chapitre 5 · Planche IV — l\'atelier de Philon',    kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-5',  title: 'Chapitre 5 · Planche V — la commande',              kind: 'comic', ch: 5, ported: true },
   { id: 'c5-etape-2',    title: 'Chapitre 5 · Étape 2 — les chouettes',              kind: 'puzzle', step: 2, ch: 5, ported: true },
   { id: 'c5-sauvegarde', title: 'Chapitre 5 · Fin de la matinée et sauvegarde',      kind: 'save', step: 2, ch: 5, ported: true },
-  { id: 'c5-planche-5',  title: 'Chapitre 5 · Planche V — le tas de tessons',        kind: 'comic', ch: 5, ported: true },
-  { id: 'c5-planche-6',  title: 'Chapitre 5 · Planche VI — l\'agora',                kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-6',  title: 'Chapitre 5 · Planche VI — le tas de tessons',        kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-7',  title: 'Chapitre 5 · Planche VII — l\'agora',                kind: 'comic', ch: 5, ported: true },
   { id: 'c5-etape-3',    title: 'Chapitre 5 · Étape 3 — qui entre dans l\'enclos ?', kind: 'puzzle', step: 3, ch: 5, ported: true },
-  { id: 'c5-planche-7',  title: 'Chapitre 5 · Planche VII — le vote',                kind: 'comic', ch: 5, ported: true },
-  { id: 'c5-planche-8',  title: 'Chapitre 5 · Planche VIII — la preuve',             kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-8',  title: 'Chapitre 5 · Planche VIII — le vote',                kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-9',  title: 'Chapitre 5 · Planche IX — la preuve',             kind: 'comic', ch: 5, ported: true },
   { id: 'c5-etape-4',    title: 'Chapitre 5 · Étape 4 — les tessons',               kind: 'puzzle', step: 4, ch: 5, ported: true },
-  { id: 'c5-planche-9',  title: 'Chapitre 5 · Planche IX — le soir du vote',         kind: 'comic', ch: 5, ported: true },
-  { id: 'c5-planche-10', title: 'Chapitre 5 · Planche X — retour à Mirebourg',       kind: 'comic', ch: 5, ported: true },
-  { id: 'c5-planche-11', title: 'Chapitre 5 · Planche XI — le portrait',             kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-10',  title: 'Chapitre 5 · Planche X — le soir du vote',         kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-11', title: 'Chapitre 5 · Planche XI — retour à Mirebourg',       kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-12', title: 'Chapitre 5 · Planche XII — le portrait',             kind: 'comic', ch: 5, ported: true },
   { id: 'c5-carnet',     title: 'Chapitre 5 · Carnet d\'enquête',                    kind: 'notebook', ch: 5, ported: true }
 ];
 
 export const PASSWORDS5 = {
   'SKYPHOS-1': { solved: 1, resume: 'c5-planche-3' },
   'DRACHME-2': { solved: 2, resume: 'c5-sauvegarde' },
-  'CITOYEN-3': { solved: 3, resume: 'c5-planche-7' },
-  'TESSON-4': { solved: 4, resume: 'c5-planche-9' }
+  'CITOYEN-3': { solved: 3, resume: 'c5-planche-8' },
+  'TESSON-4': { solved: 4, resume: 'c5-planche-10' }
 };
 
 export const STEP_TITLES5 = {
@@ -462,7 +463,7 @@ export function resumeLabel5(state) {
   const i = FLOW5.findIndex(s => s.id === state.screen);
   if (i < 0) return null;
   const step = Math.min(4, (state.solved || 0) + 1);
-  if (state.screen === 'c5-carnet' || state.screen === 'c5-planche-11') return 'Chapitre terminé · Épilogue';
+  if (state.screen === 'c5-carnet' || state.screen === 'c5-planche-12') return 'Chapitre terminé · Épilogue';
   if (i === 0) return 'Prologue';
   return 'Étape ' + step + ' · ' + STEP_TITLES5[step];
 }

@@ -109,7 +109,7 @@ async function render(id) {
   if (id === 'c2-carnet' && app.state.screen === 'c2-planche-8') app.saveState({ screen: 'c2-carnet' });
   if (id === 'c3-carnet' && app.state.screen === 'c3-planche-11') app.saveState({ screen: 'c3-carnet' });
   if (id === 'c4-carnet' && app.state.screen === 'c4-planche-10') app.saveState({ screen: 'c4-carnet' });
-  if (id === 'c5-carnet' && app.state.screen === 'c5-planche-11') app.saveState({ screen: 'c5-carnet' });
+  if (id === 'c5-carnet' && app.state.screen === 'c5-planche-12') app.saveState({ screen: 'c5-carnet' });
   const html = await fragment(id);
   if (app.current !== id) return; // une autre navigation est passée entre-temps
   stage.innerHTML = html || '';
