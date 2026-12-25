@@ -86,7 +86,7 @@ export function init(root, app) {
   const close = $('#close-carnet');
   if (finished) close.textContent = 'Retour au dossier';
   // (si l'on relisait une ancienne planche, on y revient ; sinon au point de reprise)
-  const from = app.from && !['titre', 'menu', 'carnet', 'c2-carnet', 'c3-carnet', 'c4-carnet'].includes(app.from) ? app.from : null;
+  const from = app.from && !['titre', 'menu', 'carnet', 'c2-carnet', 'c3-carnet', 'c4-carnet', 'c5-carnet'].includes(app.from) ? app.from : null;
   close.addEventListener('click', () => app.go(finished || app.from === 'menu' || !st.startedAt ? 'menu' : from || st.screen));
 
   // Chapitre 3 terminé : le chapitre 4 est ouvert, avec son code pour une autre tablette.

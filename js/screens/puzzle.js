@@ -7,7 +7,7 @@ export async function init(root, app, def) {
   const { Component } = await import('../puzzles/' + def.id + '.js');
   if (app.current !== def.id) return;
   const html = tpl.innerHTML;
-  const comp = mount(root, html, def.ch === 4 ? withAlert(Component) : Component, c => {
+  const comp = mount(root, html, def.ch >= 4 ? withAlert(Component) : Component, c => {
     if (c.state.solved && (app.state.solved || 0) < def.step) {
       app.saveState({ solved: def.step });
     }
