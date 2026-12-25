@@ -31,23 +31,28 @@
 <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <div>
 <h1 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #EDE2C6">Qui entre dans l'enclos ?</h1>
-<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">Sept personnes de la foule. Pour chacune, lis sa fiche avec la règle de Démarètos.</p>
+<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">À savoir : pour voter, il faut les quatre conditions à la fois. S'il en manque une seule, on reste dehors.</p>
 </div>
-<section aria-label="L'entrée de l'enclos du vote : à gauche l'intérieur, à droite le dehors" style="position: relative; height: 290px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #8A6A42">
-<img src="assets/bd/c5/E5-3-FOND.jpg" alt="" aria-hidden="true" width="786" height="286" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%">
+<sc-if value="{{notSolved}}"><section aria-label="Ce que tu dois faire" style="flex-shrink: 0; box-sizing: border-box; padding: 6px 12px 7px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; font-family: 'Kalam', cursive; font-size: 15.5px; line-height: 1.25">
+<p style="margin: 0; font-family: 'IM Fell English SC', serif; font-size: 17px; color: #8E2A21">{{stepTitle}}</p>
+<ol style="margin: 2px 0 0; padding-left: 22px">
+<sc-for list="{{stepItems}}" as="it"><li>{{it}}</li></sc-for>
+</ol>
+</section></sc-if><section aria-label="L'entrée de l'enclos du vote : à gauche l'intérieur, à droite le dehors" style="position: relative; height: 232px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #8A6A42">
+<img src="assets/bd/c5/E5-3-FOND.jpg" alt="" aria-hidden="true" width="786" height="228" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%">
 <div data-zone="dedans" onClick="{{inClick}}" aria-label="{{inLabel}}" style="position: absolute; left: 0; top: 0; width: 50%; height: 100%; box-sizing: border-box; border: 3px dashed {{inBorder}}; background: rgba(240,185,90,0.10); display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 6px 6px; cursor: pointer">
 <sc-for list="{{inside}}" as="p">
-<button type="button" onPointerdown="{{p.down}}" onClick="{{p.click}}" aria-label="{{p.label}}" style="flex-shrink: 0; width: 52px; height: 150px; padding: 0; border: 0; background: url({{p.img}}) center bottom / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); touch-action: none; cursor: grab"></button>
+<button type="button" onPointerdown="{{p.down}}" onClick="{{p.click}}" aria-label="{{p.label}}" style="flex-shrink: 0; width: 46px; height: 132px; padding: 0; border: 0; background: url({{p.img}}) center bottom / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); touch-action: none; cursor: grab"></button>
 </sc-for>
 </div>
 <div data-zone="dehors" onClick="{{outClick}}" aria-label="{{outLabel}}" style="position: absolute; right: 0; top: 0; width: 50%; height: 100%; box-sizing: border-box; border: 3px dashed {{outBorder}}; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 6px 6px; cursor: pointer">
 <sc-for list="{{outside}}" as="p">
-<button type="button" onPointerdown="{{p.down}}" onClick="{{p.click}}" aria-label="{{p.label}}" style="flex-shrink: 0; width: 52px; height: 150px; padding: 0; border: 0; background: url({{p.img}}) center bottom / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); touch-action: none; cursor: grab"></button>
+<button type="button" onPointerdown="{{p.down}}" onClick="{{p.click}}" aria-label="{{p.label}}" style="flex-shrink: 0; width: 46px; height: 132px; padding: 0; border: 0; background: url({{p.img}}) center bottom / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); touch-action: none; cursor: grab"></button>
 </sc-for>
 </div>
 <p style="position: absolute; left: 10px; top: 8px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px; pointer-events: none">entre dans l'enclos</p>
 <p style="position: absolute; right: 10px; top: 8px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px; pointer-events: none">reste dehors</p>
-<p style="position: absolute; left: 50%; top: 46px; transform: translateX(-50%); margin: 0; padding: 5px 12px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; font-family: 'Kalam', cursive; font-size: 15px; white-space: nowrap; pointer-events: none">La règle : <b>homme</b> · <b>adulte</b> · <b>libre</b> · né d'un père et d'une mère <b>athéniens</b></p>
+<p style="position: absolute; left: 50%; top: 40px; transform: translateX(-50%); margin: 0; padding: 4px 12px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; font-family: 'Kalam', cursive; font-size: 15px; white-space: nowrap; pointer-events: none">La règle : <b>homme</b> · <b>adulte</b> · <b>libre</b> · né d'un père et d'une mère <b>athéniens</b></p>
 </section>
 <sc-if value="{{step1}}">
 <section aria-label="Les sept personnes de la foule" style="display: flex; gap: 6px; flex-shrink: 0; min-height: 196px">
@@ -76,9 +81,9 @@
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <style>@keyframes nudgeA { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } } @keyframes nudgeB { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }</style>
 <sc-if value="{{alertOn}}"><p role="alert" style="align-self: flex-start; margin: 0; padding: 5px 12px; background: {{alertBg}}; color: #F6EEDA; border: 1px solid #05080F; outline: 1px solid {{alertLine}}; font-family: 'Kalam', cursive; font-size: 17px; line-height: 1.2; animation: {{alertAnim}} 0.45s ease-out">{{alertTxt}}</p></sc-if>
-<p style="margin: 0; font-size: 15px; color: #D8CCAE">Glisse chaque personne dedans ou dehors, puis vérifie.</p>
+<p style="margin: 0; font-size: 15px; color: #D8CCAE">Suis les étapes, puis appuie sur « Vérifier ».</p>
 </div>
-<button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
+<button type="button" onClick="{{hintClick}}" style="min-height: 52px; max-width: 190px; padding: 0 14px; background: transparent; color: #F0D9A0; border: 1px solid #B08A3E; font-family: 'Libre Baskerville', serif; font-size: 14px; line-height: 1.2">💡 {{hintLabel}}</button><button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
 </div>
 </sc-if>
 <sc-if value="{{solved}}">

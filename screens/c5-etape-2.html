@@ -31,31 +31,35 @@
 <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <div>
 <h1 style="margin: 0; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: #EDE2C6">Les chouettes</h1>
-<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">Douze coupes à la chouette pour Démarètos. Combien coûtent-elles, et quelle monnaie lui rendre ?</p>
+<p style="margin: 4px 0 0; font-family: 'IM Fell English', serif; font-style: italic; font-size: 17px; color: #C9B98F">À savoir : 1 coupe coûte 1 obole · 6 oboles valent 1 drachme · la grosse pièce d'argent, la « chouette », vaut 4 drachmes.</p>
 </div>
-<section aria-label="La table de l'atelier : douze coupes, la boîte de Philon et la main de Démarètos" style="position: relative; height: 330px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #8A6A42">
-<img src="assets/bd/c5/E5-2-FOND.jpg" alt="" aria-hidden="true" width="786" height="326" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%">
+<sc-if value="{{notSolved}}"><section aria-label="Ce que tu dois faire" style="flex-shrink: 0; box-sizing: border-box; padding: 6px 12px 7px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; font-family: 'Kalam', cursive; font-size: 15.5px; line-height: 1.25">
+<p style="margin: 0; font-family: 'IM Fell English SC', serif; font-size: 17px; color: #8E2A21">{{stepTitle}}</p>
+<ol style="margin: 2px 0 0; padding-left: 22px">
+<sc-for list="{{stepItems}}" as="it"><li>{{it}}</li></sc-for>
+</ol>
+</section></sc-if><section aria-label="La table de l'atelier : douze coupes, la boîte de Philon et la main de Démarètos" style="position: relative; height: 290px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #8A6A42">
+<img src="assets/bd/c5/E5-2-FOND.jpg" alt="" aria-hidden="true" width="786" height="286" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%">
 <sc-for list="{{cups}}" as="c">
 <button type="button" onClick="{{c.click}}" aria-label="{{c.label}}" aria-pressed="{{c.pressed}}" style="position: absolute; left: {{c.x}}%; top: {{c.y}}%; transform: translate(-50%, -50%); width: 92px; height: 64px; padding: 0; border: 0; background: url(assets/bd/c5/O5-SKYPHOS.png) center / contain no-repeat; cursor: {{c.cursor}}">
 <sc-if value="{{c.coin}}"><span aria-hidden="true" style="position: absolute; left: 50%; top: 10px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: url(assets/bd/c5/O5-OBOLE.png) center / cover; box-shadow: 0 2px 4px rgba(0,0,0,0.6)"></span></sc-if>
 </button>
 </sc-for>
-<div data-zone="boite" onClick="{{boxClick}}" aria-label="La boîte de Philon" style="position: absolute; left: 5%; top: 40%; width: 22%; height: 46%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 3px; padding: 18px 10px 6px">
+<div data-zone="boite" onClick="{{boxClick}}" aria-label="La boîte de Philon" style="position: absolute; left: 5%; top: 44%; width: 22%; height: 46%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 3px; padding: 18px 10px 6px">
 <sc-for list="{{box}}" as="m">
 <button type="button" onPointerdown="{{m.down}}" onClick="{{m.click}}" aria-label="{{m.label}}" aria-pressed="{{m.pressed}}" style="width: {{m.s}}px; height: {{m.s}}px; padding: 0; border-radius: 50%; border: 2px solid {{m.border}}; background: url({{m.img}}) center / cover; box-shadow: 0 2px 4px rgba(0,0,0,0.6); touch-action: none; cursor: grab"></button>
 </sc-for>
 </div>
-<div data-zone="main" onClick="{{handClick}}" aria-label="{{handLabel}}" style="position: absolute; right: 0; top: 40%; width: 27%; height: 46%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 3px; padding: 6px 10px; border: 2px dashed {{handBorder}}; border-radius: 14px; cursor: pointer">
+<div data-zone="main" onClick="{{handClick}}" aria-label="{{handLabel}}" style="position: absolute; right: 0; top: 46%; width: 27%; height: 42%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 3px; padding: 6px 10px; border: 2px dashed {{handBorder}}; border-radius: 14px; cursor: pointer">
 <sc-for list="{{hand}}" as="m">
 <button type="button" onClick="{{m.click}}" aria-label="{{m.label}}" style="width: {{m.s}}px; height: {{m.s}}px; padding: 0; border-radius: 50%; border: 2px solid #2A1A0E; background: url({{m.img}}) center / cover; box-shadow: 0 2px 4px rgba(0,0,0,0.6); cursor: pointer"></button>
 </sc-for>
 </div>
-<sc-if value="{{step2}}"><div aria-label="La chouette de Démarètos, une pièce de 4 drachmes" role="img" style="position: absolute; right: 29%; top: 50%; width: 62px; height: 62px; border-radius: 50%; background: url(assets/bd/c5/O5-CHOUETTE.png) center / cover; box-shadow: 0 3px 6px rgba(0,0,0,0.6)"></div></sc-if>
+<sc-if value="{{step2}}"><div aria-label="La chouette de Démarètos, une pièce de 4 drachmes" role="img" style="position: absolute; right: 29%; top: 52%; width: 62px; height: 62px; border-radius: 50%; background: url(assets/bd/c5/O5-CHOUETTE.png) center / cover; box-shadow: 0 3px 6px rgba(0,0,0,0.6)"></div></sc-if>
 <p style="position: absolute; left: 6%; bottom: 8px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 14px; pointer-events: none">la boîte de Philon</p>
 <p style="position: absolute; right: 8px; bottom: 8px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 14px; pointer-events: none">la main de Démarètos</p>
 </section>
 <section aria-label="Le compte" style="box-sizing: border-box; padding: 10px 14px; background: #EFE2C2; color: #2A1A0E; border: 1px solid #05080F; outline: 1px solid #5A3A1C; outline-offset: -5px; display: flex; flex-direction: column; gap: 8px; font-family: 'Kalam', cursive; font-size: 16.5px">
-<p style="margin: 0; font-size: 15px; color: #5A4428">Aide-mémoire de Nikias : <b>6 oboles = 1 drachme</b> · la grosse pièce, « la chouette », vaut <b>4 drachmes</b> · une coupe coûte <b>1 obole</b>.</p>
 <sc-if value="{{step1}}">
 <div style="display: flex; align-items: center; gap: 10px; min-height: 46px">
 <span style="white-space: nowrap">Le prix :</span>
@@ -65,15 +69,14 @@
 </sc-for>
 <sc-if value="{{trayEmpty}}"><span style="color: #8F7A58">touche chaque coupe pour y poser son obole</span></sc-if>
 </div>
-<button type="button" onClick="{{fuse}}" disabled="{{noFuse}}" style="flex-shrink: 0; min-height: 44px; padding: 0 12px; background: #22385A; color: #EDE2C6; border: 1px solid #05080F; font-family: 'Kalam', cursive; font-size: 15.5px; opacity: {{fuseOpacity}}">6 oboles → 1 drachme</button>
+<button type="button" onClick="{{fuse}}" disabled="{{noFuse}}" style="flex-shrink: 0; min-height: 44px; padding: 0 12px; background: #22385A; color: #EDE2C6; border: 1px solid #05080F; font-family: 'Kalam', cursive; font-size: 15.5px; opacity: {{fuseOpacity}}">Échanger 6 oboles contre 1 drachme</button>
 </div>
 <label style="display: flex; align-items: center; gap: 8px">Douze coupes coûtent <input type="text" inputmode="numeric" maxlength="2" aria-label="Prix des douze coupes, en drachmes" value="{{price}}" onInput="{{setPrice}}" style="width: 54px; height: 36px; box-sizing: border-box; text-align: center; font-size: 19px; font-family: 'Special Elite', monospace; background: #FBF4E2; border: 1px solid #5A3A1C"> drachmes.</label>
 </sc-if>
 <sc-if value="{{step2}}">
-<p style="margin: 0">Démarètos paie avec une <b>chouette</b> (4 drachmes). Glisse la monnaie de la boîte jusqu'à sa main. Touche une pièce dans sa main pour la reprendre.</p>
 <div style="display: flex; align-items: center; gap: 10px">
 <span>Dans sa main : <b>{{handTxt}}</b></span>
-<button type="button" onClick="{{fuseHand}}" disabled="{{noFuseHand}}" style="margin-left: auto; min-height: 40px; padding: 0 12px; background: #22385A; color: #EDE2C6; border: 1px solid #05080F; font-family: 'Kalam', cursive; font-size: 15px; opacity: {{fuseHandOpacity}}">6 oboles de sa main → 1 drachme</button>
+<button type="button" onClick="{{fuseHand}}" disabled="{{noFuseHand}}" style="margin-left: auto; min-height: 40px; padding: 0 12px; background: #22385A; color: #EDE2C6; border: 1px solid #05080F; font-family: 'Kalam', cursive; font-size: 15px; opacity: {{fuseHandOpacity}}">Échanger 6 oboles de sa main contre 1 drachme</button>
 </div>
 </sc-if>
 </section>
@@ -82,9 +85,9 @@
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <style>@keyframes nudgeA { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } } @keyframes nudgeB { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(5px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }</style>
 <sc-if value="{{alertOn}}"><p role="alert" style="align-self: flex-start; margin: 0; padding: 5px 12px; background: {{alertBg}}; color: #F6EEDA; border: 1px solid #05080F; outline: 1px solid {{alertLine}}; font-family: 'Kalam', cursive; font-size: 17px; line-height: 1.2; animation: {{alertAnim}} 0.45s ease-out">{{alertTxt}}</p></sc-if>
-<p style="margin: 0; font-size: 15px; color: #D8CCAE">Pose une obole sur chaque coupe, fais des paquets de six, puis écris le prix.</p>
+<p style="margin: 0; font-size: 15px; color: #D8CCAE">Suis les étapes, puis appuie sur « Vérifier ».</p>
 </div>
-<button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
+<button type="button" onClick="{{hintClick}}" style="min-height: 52px; max-width: 190px; padding: 0 14px; background: transparent; color: #F0D9A0; border: 1px solid #B08A3E; font-family: 'Libre Baskerville', serif; font-size: 14px; line-height: 1.2">💡 {{hintLabel}}</button><button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
 </div>
 </sc-if>
 <sc-if value="{{solved}}">

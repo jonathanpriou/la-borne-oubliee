@@ -65,7 +65,7 @@
 <a href="#planche-4" style="display: flex; align-items: center; min-height: 52px; padding: 0 24px; background: #8E2A21; color: #F3E9D2; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px; text-decoration: none">Se rendre à la fontaine →</a>
 </sc-if>
 <sc-if value="{{notSolved}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
+<button type="button" onClick="{{hintClick}}" style="min-height: 52px; max-width: 190px; padding: 0 14px; background: transparent; color: #F0D9A0; border: 1px solid #B08A3E; font-family: 'Libre Baskerville', serif; font-size: 14px; line-height: 1.2">💡 {{hintLabel}}</button><button type="button" onClick="{{check}}" style="min-height: 52px; padding: 0 30px; background: #22385A; color: #EDE2C6; border: 2px solid #05080F; outline: 1px solid #B08A3E; font-family: 'IM Fell English SC', serif; font-size: 22px">Vérifier</button>
 </sc-if>
 </div>
 </main>
