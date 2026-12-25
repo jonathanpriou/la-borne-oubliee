@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Carnet de Léonie — La Chouette d’Athéna, version immersive</title>
+<link rel="stylesheet" href="../moteur/moteur.css">
+<link rel="stylesheet" href="chapitre5.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <p class="t">Le Carnet de Léonie<small id="where">CHAPITRE 5 · IMMERSIF</small></p>
+    <div style="display:flex; gap:8px">
+      <button class="hb" id="bHome" aria-label="Revenir au début">⌂</button>
+      <button class="hb" id="bSon" aria-label="Couper le son" aria-pressed="true">🔊</button>
+      <button class="hb" id="bCarnet" aria-label="Mon carnet">Carnet<span class="badge" id="badge"></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="screen on" id="intro">
+      <h1>La Chouette d’Athéna</h1>
+      <p>Chapitre 5 en version immersive : la salle grecque du musée, la bascule dans l’Athènes de 443 avant J.-C., l’atelier de Philon le potier, le tas de tessons, l’agora le matin du vote d’ostracisme, puis le retour au musée et un portrait inattendu. Ton carnet se remplit tout seul.</p>
+      <button class="go" id="bResume" hidden>Reprendre derrière l’atelier, après la matinée</button>
+      <button class="go" id="bGo">Commencer</button>
+      <a class="skip back" href="../../#menu">← Revenir au menu du jeu</a>
+      <p class="small">Mets le son, avec un casque si tu peux : le musée, la cour de l’atelier, l’agora pleine de monde, le soir du vote. Aucune voix.<br>Rien n'est envoyé sur Internet.</p>
+      <p class="small credits">Lina, Djon, Claude &amp; Gemini · Sons et musiques : ElevenLabs</p>
+    </section>
+    <section class="screen" id="reader">
+      <div id="stage"></div>
+      <p id="tapHint">Touche l'image pour continuer</p>
+      <div id="rfoot">
+        <button class="hb" id="bPrev" aria-label="Case précédente">‹</button>
+        <div id="dots"></div>
+        <button class="hb" id="bNext" aria-label="Suite">›</button>
+      </div>
+    </section>
+    <section class="screen" id="explore">
+      <div id="roomWrap"><div id="scene"><img id="roomImg" alt=""></div></div>
+      <p id="narr" class="parch"></p><div class="edge l" id="edgeL" style="--n:-6px">‹</div><div class="edge r" id="edgeR">›</div>
+      <div id="archBar">
+        <div id="archRow"><img src="img/archi.jpg" alt="Archibald"><p id="archTxt"></p></div>
+        <div id="navRow"><button class="hb" id="navL"></button><span class="sp"></span><button class="hb" id="bLoupe" aria-label="Montrer les endroits à fouiller">🔍</button><span class="sp"></span><button class="hb" id="navR"></button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="carnet" role="dialog" aria-label="Mon carnet">
+  <div id="cbook" class="parch">
+    <h2><span id="ctitle">Mon carnet</span> <button id="cClose" aria-label="Fermer">✕</button></h2>
+    <div class="tabs"><button data-t="obj" aria-pressed="true">Objets</button><button data-t="appris" aria-pressed="false">Appris</button><button data-t="notes" aria-pressed="false">Notes</button></div>
+    <div id="cbody"></div>
+  </div>
+</div>
+<div class="modal" id="mGen"><div class="mbox parch" id="genBox"></div></div>
+<div class="modal" id="mHome"><div class="mbox parch"><h3>Quitter l’enquête ?</h3><p class="desc">Tu peux revenir au menu du jeu, ou recommencer depuis le musée. Dans les deux cas, cette enquête immersive repart du début la prochaine fois.</p><div class="choices"><a class="mbtn main" href="../../#menu" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Menu du jeu</a><button class="mbtn" id="homeYes">Recommencer</button><button class="mbtn" id="homeNo">Continuer</button></div></div></div>
+<div id="toast"></div>
+<div id="gloss" role="status"></div>
+<script src="panels.js"></script>
+<script src="../moteur/audio.js"></script>
+<script src="../moteur/sons-extra.js"></script>
+<script src="../moteur/acoustique.js"></script>
+<script src="../moteur/musique.js"></script>
+<script src="../moteur/sons-reels.js"></script>
+<script src="sons5.js"></script>
+<script src="../moteur/lecteur.js"></script>
+<script src="../moteur/outils.js"></script>
+<script src="chapitre5.js"></script>
+<script src="enigmes5.js"></script>
+</body>
+</html>

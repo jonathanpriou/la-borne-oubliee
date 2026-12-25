@@ -1,0 +1,98 @@
+/* Chapitre 5 immersif : styles des énigmes (vases, monnaie, enclos, tessons), du portrait et de la semaine qui passe. */
+/* ===== la nuit de la pierre : le froid, le silence ===== */
+.frame.froid .bg { filter: grayscale(.85) contrast(1.15) brightness(.85); animation: none; transition: filter 2s; }
+.frame.froid::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at 50% 55%, transparent 30%, rgba(0,0,0,.75) 100%); opacity: 0; animation: vign4 2.4s .6s ease-in forwards; }
+@keyframes vign4 { to { opacity: 1; } }
+
+/* ===== une semaine passe ===== */
+.jours { text-align: center; }
+.jours .defile { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 4px; font-size: 26px; color: #8E5A1E; }
+.jours .defile i { font-style: normal; opacity: 0; animation: jour .5s ease-out forwards; }
+.jours .defile i:nth-child(even) { color: #22385A; }
+@keyframes jour { from { opacity: 0; transform: translateY(8px) scale(.6); } to { opacity: 1; transform: none; } }
+
+/* ===== énigme 1 : la paroi de la fouille ===== */
+.paroi { position: relative; margin: 4px 0 8px; border: 2px solid #2A1A0E; background: #3A2A1A; line-height: 0; }
+/* ===== la page recollée ===== */
+.recolle { display: flex; justify-content: center; gap: 0; margin: 4px 0 10px; }
+.recolle i { width: 64px; opacity: 0; animation: recol .7s ease-out forwards; }
+.recolle i:nth-child(1) { --dx: -60px; } .recolle i:nth-child(2) { --dx: -20px; } .recolle i:nth-child(3) { --dx: 20px; } .recolle i:nth-child(4) { --dx: 60px; }
+@keyframes recol { from { opacity: 0; transform: translateX(var(--dx)) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+/* ===== la gravure fraîche sur la Pierre levée (dessinée par le jeu) ===== */
+.gravure { position: absolute; width: 6.5%; transform: translate(-50%, -50%); pointer-events: none; z-index: 1; }
+.gravure path { fill: none; stroke: rgba(250,246,236,.85); stroke-width: 2.4; stroke-linecap: round; }
+.gravure.brille path { stroke: #FFE08A; filter: drop-shadow(0 0 4px #F0B95A) drop-shadow(0 0 10px #F0B95A); animation: brille 1.8s ease-in-out infinite; }
+@keyframes brille { 50% { opacity: .55; } }
+
+/* aucune image d'énigme ne se « traîne » comme un fichier : sinon le doigt ou la souris perd le soleil */
+#genBox img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+.horizon img { pointer-events: none; }
+/* ===== énigmes 2, 3 et 4 refaites : étapes numérotées, encadrés « savoir », glisser-déposer ===== */
+.stepno { font-family: 'Patrick Hand SC', cursive; font-size: 16px; color: #8E2A21; margin: 0 0 2px; }
+.etapes { margin: 4px 0 8px; padding-left: 22px; font-size: 15px; line-height: 1.4; font-family: 'IM Fell English', serif; }
+.etapes li.fait { color: #5A7A3A; } .etapes li.fait::after { content: ' \2713'; font-weight: 700; }
+.etapes li.cur { font-weight: 600; } .etapes li.cur::marker { color: #8E2A21; }
+.savoir { margin: 6px 0 8px; padding: 8px 12px; background: #F6EEDA; border: 1px solid #5A3A1C; border-left: 5px solid #C79A2E; font-family: 'IM Fell English', serif; font-size: 15px; line-height: 1.35; }
+.savoir b { display: block; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 16px; }
+
+/* ===== décor d'énigme avec zones où déposer ===== */
+.sc5 { position: relative; margin: 6px 0 8px; border: 2px solid #2A1A0E; overflow: hidden; line-height: 0; background: #6A5232; }
+.sc5 > img { display: block; width: 100%; height: auto; pointer-events: none; }
+.sc5 .z { position: absolute; box-sizing: border-box; border: 2px dashed rgba(246,238,218,.7); border-radius: 10px; line-height: 1.2; }
+.sc5 .z.hov, .lab5.hov, .gz5.hov, .tas5.hov { box-shadow: 0 0 0 3px #F0B95A; background: rgba(240,185,90,.22); }
+.sc5 .z > span:not(.coin5), .sc5 .tag { position: absolute; left: 6px; top: 6px; padding: 2px 8px; background: rgba(246,238,218,.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 14px; line-height: 1.2; pointer-events: none; }
+/* énigme 1 : les vases */
+.vases5 { display: flex; justify-content: center; align-items: flex-end; gap: 10px; min-height: 120px; margin: 6px 0; padding: 6px; background: linear-gradient(#7A1F25, #4E1216); border: 2px solid #2A1A0E; }
+.vase5 { height: 108px; touch-action: none; cursor: grab; filter: drop-shadow(0 5px 5px rgba(0,0,0,.5)); }
+.vase5.sel { filter: drop-shadow(0 0 6px #F0B95A) drop-shadow(0 0 3px #F0B95A); }
+.vase5.lift { opacity: .35; }
+.sc5 .pose { position: absolute; transform: translateX(-50%); height: 30%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); animation: pose5 .6s ease-out; }
+@keyframes pose5 { from { transform: translate(-50%, -30px); opacity: 0; } }
+.labs5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.lab5 { min-height: 112px; padding: 6px; background: #F4E8C8; border: 1.5px solid #2A1A0E; box-shadow: 1px 2px 0 rgba(0,0,0,.3); font-family: 'Kalam', cursive; font-size: 14.5px; line-height: 1.2; color: #2A1A0E; transition: transform .5s; }
+.lab5 b { display: block; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 19px; color: #8E2A21; text-align: center; }
+.lab5.ok { background: #FBF4E2; border-color: #8E2A21; animation: flip5 .6s; }
+@keyframes flip5 { 50% { transform: rotateY(90deg); } }
+.gz5 { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 4px 8px; background: #EFE2C2; border: 2px dashed #A8916A; font-family: 'Kalam', cursive; font-size: 16px; }
+.gzrow5 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+.goutte { display: inline-block; width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #D9A93A; animation: goutte 1.2s ease-in infinite; }
+@keyframes goutte { from { transform: translateY(-8px); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(10px); opacity: 0; } }
+.pick5 { cursor: pointer; }
+.pick5.on { filter: drop-shadow(0 0 8px #F0B95A); }
+/* énigme 2 : les pièces */
+.coin5 { display: inline-block; border-radius: 50%; background: center / cover no-repeat; box-shadow: 0 2px 4px rgba(0,0,0,.55); border: 2px solid #2A1A0E; vertical-align: middle; touch-action: none; cursor: grab; }
+.coin5.o { width: 30px; height: 30px; background-image: url(../../assets/bd/c5/O5-OBOLE.png); }
+.coin5.d { width: 42px; height: 42px; background-image: url(../../assets/bd/c5/O5-DRACHME.png); }
+.coin5.t { width: 58px; height: 58px; background-image: url(../../assets/bd/c5/O5-CHOUETTE.png); cursor: default; }
+.coin5.sel { box-shadow: 0 0 0 3px #F0B95A; }
+.coin5.lift { opacity: .35; }
+.cup5 { position: absolute; width: 11%; aspect-ratio: 92 / 64; transform: translate(-50%, -50%); background: url(../../assets/bd/c5/O5-SKYPHOS.png) center / contain no-repeat; border: 0; padding: 0; cursor: pointer; }
+.cup5 .coin5 { position: absolute; left: 50%; top: 12%; width: 26px; height: 26px; margin-left: -13px; cursor: default; }
+.boite5, .main5 { position: absolute; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 3px; padding: 4px; line-height: 0; }
+.tray5 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 50px; padding: 6px; background: #EFE2C2; border: 1px dashed #5A3A1C; }
+.tray5 em { font-family: 'Kalam', cursive; color: #8F7A58; }
+/* énigme 3 : l'enclos */
+.gens5 { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+.gen5 { flex: 0 0 104px; padding: 4px; background: #F4E8C8; border: 1.5px solid #5A3A1C; text-align: center; font-family: 'Kalam', cursive; font-size: 12.5px; line-height: 1.15; color: #2A1A0E; }
+.gen5 img { height: 100px; touch-action: none; cursor: grab; pointer-events: auto; }
+.gen5 b { display: block; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 15px; }
+.gen5.sel { box-shadow: 0 0 0 3px #F0B95A; }
+.sc5 .fig { height: 52%; margin: 0 -4px; touch-action: none; cursor: grab; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.sc5 .z.foule { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.regle5 { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); padding: 4px 10px; background: #EFE2C2; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 14px; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+/* énigme 4 : les tessons */
+.heap5 { display: flex; flex-wrap: wrap; gap: 2px; min-height: 100px; padding: 6px; background: #D9C29A url(../../assets/bd/c5/E5-4-FOND.jpg) left top / cover; border: 2px solid #2A1A0E; }
+.tess5 { position: relative; width: 78px; height: 78px; touch-action: none; cursor: grab; }
+.tess5 img, .tess5 i { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: center / contain no-repeat; }
+.tess5.sel { filter: drop-shadow(0 0 6px #F0B95A); }
+.tas5row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
+.tas5 { min-height: 120px; padding: 4px; background: rgba(42,26,14,.12); border: 2px dashed #A8916A; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; }
+.tas5 > b { width: 100%; text-align: center; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 15px; }
+.tas5 .tess5 { width: 58px; height: 58px; }
+.loupe5 { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 6px 10px; background: #F6EEDA; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 15px; line-height: 1.25; }
+.loupe5 .rond { position: relative; flex-shrink: 0; width: 104px; height: 104px; border-radius: 50%; border: 3px solid #5A3A1C; background: radial-gradient(circle, #F6EEDA, #E0CFA8 72%); overflow: hidden; }
+.loupe5 .rond img, .loupe5 .rond i { position: absolute; left: -14px; top: -14px; width: 132px; height: 132px; background: center / contain no-repeat; }
+@media (max-width: 700px) { .labs5 { grid-template-columns: repeat(2, 1fr); } .tas5row { grid-template-columns: repeat(2, 1fr); } .tess5 { width: 64px; height: 64px; } }
+/* la chouette du skyphos, qui brille quand les étiquettes sont remises */
+.lueur5 { position: absolute; width: 7%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 1; background: radial-gradient(circle, rgba(255,224,138,.85), rgba(240,185,90,0) 70%); mix-blend-mode: screen; animation: brille 1.8s ease-in-out infinite; }
