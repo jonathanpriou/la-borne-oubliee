@@ -220,7 +220,7 @@ function renderTessons() {
   <div class="loupe5">${ronds}<span>${lt}</span></div>
   <div class="tas5row">${[['p1', 'Tas 1'], ['p2', 'Tas 2'], ['p3', 'Tas 3'], ['seuls', 'Votes seuls']].map(([k, n]) => `<div class="tas5" data-drop="${k}"><b>${n}</b>${TESS5.filter(t => s.where[t.id] === k).map(t => tessEl(t, s)).join('')}</div>`).join('')}</div>
   ${s.ph === 'mains' ? `<div class="choix"><span class="desc" style="margin:0">Combien de mains ont écrit les neuf tessons du panier ?</span>${[1, 3, 9].map(n => `<button class="mbtn${s.mains === n ? ' main' : ''}" onclick="e4mains(${n})">${n}</button>`).join('')}</div>` : ''}
-  ${s.solved ? savoir('À savoir', 'Ce n’est pas qu’une histoire : à Athènes, les archéologues ont retrouvé dans un puits plus de 190 tessons au nom de Thémistocle, écrits par une poignée de mains seulement, pour l’ostracisme de 472/471 av. J.-C. Des votes préparés d’avance, jamais distribués.') : ''}
+  ${s.solved ? savoir('À savoir', 'Ce n’est pas qu’une histoire. En 1937, des archéologues ont retrouvé dans un vieux puits, au pied de l’Acropole, environ 190 tessons au nom de Thémistocle, gravés à l’avance par quelques mains seulement, quarante ans avant notre enquête. Des historiens pensent qu’ils devaient être donnés à des votants payés pour truquer le vote. Notre enquête imagine la même chose contre Périclès.') : ''}
   ${fb(s.fb)}${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e4end()">Au fond du panier →</button></div>' : btnRow('<button class="mbtn main" onclick="e4check()">Vérifier</button>', s, 'e4hint')}
   ${arch(s.solved ? 'Un vote ne vaut que si chacun décide pour lui-même. Et une même écriture, c’est une même main.' : 'Écrire pour un voisin, c’est permis. Mais neuf votes de trois mains seulement… Regarde d’abord si les lettres sont penchées, grandes ou petites !')}`;
   modal(h, 'wide');
@@ -231,7 +231,7 @@ function e4put(id, z) { const s = E4; if (s.solved) return; if (z === 'tas') del
 function e4mains(n) { E4.mains = n; E4.fb = null; fx('tap'); keepScroll(renderTessons); }
 function e4check() { const s = E4;
   if (s.ph === 'mains') {
-    if (s.mains === 3) { s.solved = true; s.fb = { t: 'Trois mains pour neuf votes : ils ont été fabriqués.', ok: true }; fx('unlock'); appris('Les tessons du panier venaient de trois mains seulement : des votes fabriqués. Une même écriture, c’est une même main.'); return keepScroll(renderTessons); }
+    if (s.mains === 3) { s.solved = true; s.fb = { t: 'Trois mains pour neuf votes : ils ont été préparés pour être achetés.', ok: true }; fx('unlock'); appris('Les tessons du panier venaient de trois mains seulement : des votes achetés. Une même écriture, c’est une même main.'); return keepScroll(renderTessons); }
     s.fb = { t: s.mains === 9 ? 'Neuf tessons, mais combien de tas ? Chaque tas, c’est une main.' : s.mains === 1 ? 'Une seule main ? Regarde tes tas : les écritures ne se ressemblent pas.' : 'Choisis un nombre.' }; fx('deny'); return keepScroll(renderTessons); }
   const left = TESS5.filter(t => !s.where[t.id]).length;
   if (left) { s.fb = { t: 'Il reste ' + left + ' tesson' + (left > 1 ? 's' : '') + ' à ranger.' }; fx('deny'); return keepScroll(renderTessons); }
