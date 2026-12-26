@@ -230,7 +230,7 @@ function renderAmph1() {
   modal(`<h3>Qui a porté l’amphore ?</h3><p class="stepno">Étape 1 sur 2 · Le tableau des suspects</p>
   <p class="desc">Cette nuit, quelqu’un a porté l’amphore chez Matu. Trois indices le décrivent. Pour chaque suspect, réponds <b>Oui</b> si l’indice lui correspond, <b>Non</b> sinon. Celui qui a trois Oui a porté l’amphore.</p>
   ${stp}${body}${fb(s.fb)}
-  ${s.ok1 ? '<div class="nav4"><span></span><button class="mbtn main" onclick="E4.step=2;E4.fb=null;E4.hint=Math.max(E4.hint,2);fx(\'tap\');renderAmph()">Le nom gravé ›</button></div>'
+  ${s.ok1 ? '<div class="nav4"><span></span><button class="mbtn main" onclick="E4.step=2;E4.fb=null;E4.hint=Math.max(E4.hint,2);fx(\'tap\');keepScroll(renderAmph)">Le nom gravé ›</button></div>'
     : btnRow(`<button class="mbtn main"${all ? '' : ' disabled'} onclick="e4check1()">Vérifier</button>`, s, 'e4hint', 'Fais-le pour moi')}
   ${arch(s.ok1 ? 'Trois Oui pour Dano. Mais un enquêteur vérifie : lisons le nom gratté sur l’amphore.' : 'Un enquêteur coche ce qu’il sait, pas ce qu’il croit. Dans le doute, va relire ton carnet.')}`, 'wide');
 }
