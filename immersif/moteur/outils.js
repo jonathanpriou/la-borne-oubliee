@@ -5,7 +5,18 @@
 function playSnd(n, v = .9) { if (!A.ctx || !SND[n]) return; const s = A.ctx.createBufferSource(); s.buffer = SND[n]; const g = A.ctx.createGain(); g.gain.value = v; s.connect(g); g.connect(A.master); s.start(); }
 function arch(msg, id) { return `<div class="arch"><img src="img/archi.jpg" alt=""><span${id ? ` id="${id}"` : ''}>${msg}</span></div>`; }
 function fb(o) { return o && o.t ? `<p class="b3msg ${o.ok ? 'good' : 'bad'}" role="status">${o.t}</p>` : ''; }
-function keepScroll(f) { const g = $('#genBox'), sc = g.scrollTop; f(); g.scrollTop = sc; const m = g.querySelector('.b3msg'); if (m) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+/* Après un rendu : si on est passé à l'étape suivante (étape réussie), on remonte jusqu'à la nouvelle
+   consigne, on la fait briller et on recopie juste en dessous le message de réussite ; sinon, on
+   garde la position et on montre le message près du bouton. */
+function etapeSig(g) { const n = g.querySelector('.stepno'), l = [...g.querySelectorAll('ol.etapes li')]; return (n ? n.textContent : '') + '|' + l.findIndex(x => x.classList.contains('cur')); }
+function keepScroll(f) { const g = $('#genBox'), sc = g.scrollTop, s0 = etapeSig(g); f(); g.scrollTop = sc;
+  const s1 = etapeSig(g), cur = g.querySelector('ol.etapes li.cur');
+  if (s0.split('|')[0] !== s1.split('|')[0] && s0.split('|')[0] && cur) {
+    const ok = g.querySelector('.b3msg.good');
+    if (ok) { const e = ok.cloneNode(true); e.classList.add('echo'); e.removeAttribute('role'); cur.closest('ol').after(e); }
+    (g.querySelector('.stepno') || cur).scrollIntoView({ block: 'start', behavior: 'smooth' });
+    cur.classList.add('flash'); return; }
+  const m = g.querySelector('.b3msg'); if (m) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 
 
 /* ---------------- Glisser-déposer (ou toucher puis toucher) ---------------- */
