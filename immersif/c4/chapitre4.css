@@ -217,4 +217,13 @@
 @media (max-width: 700px) {
   .maisons { grid-template-columns: repeat(3, 1fr); } .drop4, .hyp4 { grid-template-columns: repeat(2, 1fr); } .frise { grid-template-columns: 104px repeat(7, 1fr); font-size: 13px; }
   .planche-sc { overflow-x: auto; -webkit-overflow-scrolling: touch; } .planche-sc .planche.bois { min-width: 620px; } }
-.planche.bois .soleil.cur { width: 28px; height: 28px; margin: -14px 0 0 -14px; line-height: 24px; font-size: 14px; opacity: .92; }
+.planche.bois .soleil.cur { width: 34px; height: 34px; margin: -17px 0 0 -17px; line-height: 30px; font-size: 16px; opacity: .95; }
+.hc .q4 { margin: 6px 0 4px; font-family: 'Kalam', cursive; font-size: 13.5px; line-height: 1.25; color: #2A1A0E; text-align: center; }
+.hc .q4.ok { color: #3E5E22; }
+.hc .on4 { display: flex; gap: 6px; justify-content: center; }
+.hc .on4 .mbtn { min-width: 64px; }
+.hyp4.q .hc img.p { aspect-ratio: 16 / 10; }
+.planche.bois .soleil.cur { animation: pouls4 1.4s ease-in-out infinite; }
+@keyframes pouls4 { 50% { box-shadow: 0 0 0 6px rgba(240,185,90,.45), 0 0 18px #F0B95A; } }
+.soleil.demo { line-height: 24px; }
+.soleil.demo .main4 { position: absolute; left: 60%; top: 55%; font-size: 26px; line-height: 1; font-weight: 400; color: #FFF; text-shadow: 0 0 3px #2A1A0E, 0 0 2px #2A1A0E; }

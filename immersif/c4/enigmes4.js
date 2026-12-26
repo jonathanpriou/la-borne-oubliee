@@ -156,8 +156,9 @@ function e2end() { S.e2 = true; frag(2); note('La réserve : 38 paniers de farin
 /* =====================================================================
    Énigme 3 : pourquoi les graines sont-elles mortes ? Une démarche scientifique.
    Étape 1 : chaque coupelle ne change qu'une chose par rapport à A ; on la glisse
-   sur ce qu'elle nous apprend. Étape 2 : on teste les hypothèses du village,
-   chacune avec la coupelle qui permet de la vérifier.
+   sur ce qu'elle nous apprend. Étape 2 : on teste les hypothèses du village. Pour
+   chacune, le jeu montre la coupelle qui la teste et pose une question simple
+   (oui ou non) ; puis l'enfant conclut.
    ===================================================================== */
 const CUPS4 = [
   { id: 'B', cond: 'terre sèche', res: 'rien', ans: 'eau', lesson: 'B : sans eau, les graines ne germent pas.' },
@@ -165,14 +166,26 @@ const CUPS4 = [
   { id: 'D', cond: 'noyées sous l’eau', res: 'rien', ans: 'air', lesson: 'D : noyées sous l’eau, les graines étouffent. Il leur faut de l’air.' },
   { id: 'E', cond: 'sous un pot retourné, dans le noir', res: 'germées, toutes pâles', ans: 'lumiere', lesson: 'E : dans le noir, elles germent quand même. La lumière n’est pas nécessaire pour germer.' }];
 const BESOINS = [['eau', 'Il faut de l’eau'], ['chaleur', 'Il faut de la chaleur'], ['air', 'Il faut de l’air'], ['lumiere', 'Pas besoin de lumière pour germer']];
-const PREUVES = { A: 'graines de Nella, terre humide, près du feu : ont poussé', D: 'graines de Nella noyées : rien', F: 'graines de la fosse, près du feu : rien, de la moisissure' };
 const HYP4 = [
-  { id: 'pierre', t: 'La colère de la pierre', img: 'S4-PIERRE', ok: ['A'], v: 'ecartee', why: { A: 'Si la pierre était en colère, les graines de Nella n’auraient pas poussé non plus. Or A a poussé.' } },
-  { id: 'froid', t: 'Le froid de l’hiver', img: 'S4-FROID', ok: ['F'], v: 'ecartee', why: { F: 'F est restée près du feu, bien au chaud, et rien n’a poussé : ce n’est pas le froid.' } },
-  { id: 'chevres', t: 'Les chèvres de Kel', img: 'S4-CHEVRES', ok: ['F'], v: 'ecartee', why: { F: 'Kel a surveillé les coupelles : aucune chèvre n’a touché F, et ses graines ont moisi quand même.' } },
-  { id: 'eau', t: 'L’eau de la fosse', img: 'S4-EAU', ok: ['F', 'D'], v: 'confirmee', why: { F: 'F a moisi, comme le fond de la fosse inondé par la source : l’humidité a pourri les graines.', D: 'Noyées, les graines ne germent pas. Et la fosse est pleine d’eau.' } }];
+  { id: 'pierre', t: 'La colère de la pierre', img: 'S4-PIERRE', c: 'A', preuve: 'graines de Nella, terre humide, près du feu',
+    q: 'Si la pierre était en colère, plus rien ne pousserait au village. Les graines de Nella ont-elles poussé ?', rep: 'oui', v: 'ecartee',
+    why: 'Les graines de Nella ont poussé : la pierre n’empêche rien de pousser. Hypothèse écartée.',
+    non: 'Regarde la coupelle A : les graines de Nella ont-elles germé ?' },
+  { id: 'froid', t: 'Le froid de l’hiver', img: 'S4-FROID', c: 'F', preuve: 'graines de la fosse, gardées au chaud près du feu',
+    q: 'Les graines de la fosse ont été gardées bien au chaud. Ont-elles poussé ?', rep: 'non', v: 'ecartee',
+    why: 'Même au chaud, les graines de la fosse n’ont pas poussé : ce n’est pas le froid. Hypothèse écartée.',
+    non: 'Regarde la coupelle F : on y voit de la moisissure, mais aucune pousse.' },
+  { id: 'chevres', t: 'Les chèvres de Kel', img: 'S4-CHEVRES', c: 'F', preuve: 'graines de la fosse, surveillées par Kel jour et nuit',
+    q: 'Aucune chèvre n’a approché la coupelle F. Les graines de la fosse ont-elles poussé ?', rep: 'non', v: 'ecartee',
+    why: 'Sans chèvre, les graines de la fosse n’ont toujours pas poussé : ce ne sont pas les chèvres. Hypothèse écartée.',
+    non: 'Regarde la coupelle F : on y voit de la moisissure, mais aucune pousse.' },
+  { id: 'eau', t: 'L’eau de la fosse', img: 'S4-EAU', c: 'D', preuve: 'graines de Nella, noyées sous l’eau',
+    q: 'La fosse est pleine de l’eau de la source. Les graines noyées de la coupelle D ont-elles poussé ?', rep: 'non', v: 'confirmee',
+    why: 'Noyées, les graines ne germent pas : elles pourrissent. Comme au fond de la fosse. Hypothèse confirmée !',
+    non: 'Regarde la coupelle D : les graines noyées ont-elles germé ?' }];
+const CONCL4 = [['pierre', 'La pierre est en colère'], ['eau', 'L’eau de la source les a fait pourrir'], ['chevres', 'Les chèvres les ont abîmées']];
 const E3 = {};
-function graines() { Object.assign(E3, { step: 1, pot: true, bes: {}, hyp: {}, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderGraines(); }
+function graines() { Object.assign(E3, { step: 1, pot: true, bes: {}, hyp: {}, concl: null, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderGraines(); }
 const BANC = { A: 18.2, B: 30.9, C: 43.5, D: 56.4, E: 69.1, F: 81.6 };
 function banc() { const s = E3;
   return `<div class="banc"><div class="banc-in"><img src="img/E3-BANC.jpg" alt="Le banc de Nella : six coupelles posées près du feu">
@@ -191,17 +204,20 @@ function renderGraines() {
     <div class="chips4">${CUPS4.filter(c => !s.bes[c.id]).map(c => chip4(c.id, `${c.cond} → ${c.id === 'E' && s.pot ? '?' : c.res}`)).join('') || '<em>Toutes les coupelles sont rangées.</em>'}</div>
     <div class="drop4">${BESOINS.map(([k, t]) => { const c = CUPS4.find(x => s.bes[x.id] === k); return `<div class="dz4${c ? ' ok' : ''}" data-drop="${k}"><b>${t}</b>${c ? chip4(c.id, `${c.cond} → ${c.res}`) : ''}</div>`; }).join('')}</div>
     <div class="appris"><b>Ce qu’on a appris</b>${placed.length ? '<ul>' + CUPS4.filter(c => s.bes[c.id]).map(c => `<li>${c.lesson}</li>`).join('') + '</ul>' : '<p>Rien encore : commence par comparer A et B.</p>'}</div>
-    ${fb(s.fb)}${placed.length === 4 ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E3.step=2;E3.hint=0;E3.fb=null;fx(\'tap\');renderGraines()">Tester les hypothèses du village →</button></div>' : btnRow('', s, 'e3hint', 'Montre-moi')}
+    ${fb(s.fb)}${placed.length === 4 ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E3.step=2;E3.hint=0;E3.fb=null;fx(\'tap\');keepScroll(renderGraines)">Tester les hypothèses du village →</button></div>' : btnRow('', s, 'e3hint', 'Montre-moi')}
     ${arch(placed.length === 4 ? 'De l’eau, de la chaleur, de l’air. Maintenant, on peut tester les explications du village.' : 'On ne change qu’une chose à la fois. Sinon, on ne sait pas laquelle compte.')}`;
   } else {
     const done = HYP4.filter(x => s.hyp[x.id]).length;
     h += `<p class="stepno">Étape 2 sur 2 · Tester les hypothèses</p>
-    <p class="desc">Au village, chacun a son explication : ce sont des <b>hypothèses</b>. Un scientifique ne les croit pas sur parole : il les teste par une expérience. <b>Pour chaque hypothèse, fais glisser la coupelle qui permet de la tester.</b> Une même coupelle peut servir plusieurs fois.</p>
-    ${etapes4([['Ce dont une graine a besoin : de l’eau, de la chaleur, de l’air.', true], ['Pour chaque hypothèse, trouve la coupelle qui la teste.', done === 4], ['Conclus : pourquoi les graines de la fosse sont-elles mortes ?', s.solved]])}
-    <div class="chips4">${Object.entries(PREUVES).map(([id, t]) => chip4(id, t)).join('')}</div>
-    <div class="hyp4">${HYP4.map(x => { const c = s.hyp[x.id]; return `<div class="hc" data-drop="${x.id}"><img class="p" src="img/${x.img}.jpg" alt="">${c ? `<em class="${x.v}">${x.v === 'ecartee' ? 'Hypothèse écartée' : 'Hypothèse confirmée'}</em>` : ''}<h4>${x.t}</h4><div class="slot${c ? ' full' : ''}">${c ? `<b>${c}</b> : ${x.why[c]}` : 'Dépose ici la coupelle qui teste cette hypothèse'}</div></div>`; }).join('')}</div>
+    <p class="desc">Au village, chacun a son explication : ce sont des <b>hypothèses</b>. Un scientifique ne les croit pas sur parole : il regarde ce que montre l’expérience. <b>Pour chaque hypothèse, regarde la coupelle indiquée et réponds à la question.</b></p>
+    ${etapes4([['Ce dont une graine a besoin : de l’eau, de la chaleur, de l’air.', true], ['Pour chaque hypothèse, réponds à la question en regardant la coupelle.', done === 4], ['Conclus : pourquoi les graines de la fosse sont-elles mortes ?', s.solved]])}
+    ${banc()}
+    <div class="hyp4 q">${HYP4.map(x => { const ok = s.hyp[x.id]; return `<div class="hc"><img class="p" src="img/${x.img}.jpg" alt="">${ok ? `<em class="${x.v}">${x.v === 'ecartee' ? 'Hypothèse écartée' : 'Hypothèse confirmée'}</em>` : ''}<h4>${x.t}</h4>
+      <div class="slot full"><b>Coupelle ${x.c}</b> : ${x.preuve}</div>
+      ${ok ? `<p class="q4 ok">${x.why}</p>` : `<p class="q4">${x.q}</p><div class="on4"><button class="mbtn" onclick="e3hyp('${x.id}','oui')">Oui</button><button class="mbtn" onclick="e3hyp('${x.id}','non')">Non</button></div>`}</div>`; }).join('')}</div>
+    ${done === 4 ? `<p class="desc" style="margin-top:10px"><b>Alors, pourquoi les graines de la fosse sont-elles mortes ?</b></p><div class="choix">${CONCL4.map(([k, t]) => `<button class="mbtn${s.concl === k ? ' main' : ''}" onclick="e3concl('${k}')"${s.solved ? ' disabled' : ''}>${t}</button>`).join('')}</div>` : ''}
     ${fb(s.fb)}${s.solved ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="e3end()">Montrer les coupelles au village →</button></div>' : btnRow('', s, 'e3hint', 'Montre-moi')}
-    ${arch(s.solved ? 'Une graine, ça se mesure. Une colère, non. Ama court déjà le dire à Brann.' : 'Une hypothèse, ça se vérifie par une expérience. Laquelle de nos coupelles parle de celle-là ?')}`;
+    ${arch(s.solved ? 'Une graine, ça se mesure. Une colère, non. Ama court déjà le dire à Brann.' : done === 4 ? 'Trois hypothèses écartées, une confirmée. Il ne reste qu’à conclure.' : 'Une hypothèse, ça se vérifie par une expérience. Que montre la coupelle ?')}`;
   }
   modal(h, 'wide');
   document.querySelectorAll('#genBox .chips4 .chip4').forEach(el => grab(el, t => (E3.step === 1 ? e3bes : e3hyp)(el.dataset.c, t.dataset.drop)));
@@ -211,15 +227,16 @@ function e3bes(id, k) { const s = E3, c = CUPS4.find(x => x.id === id); if (!c |
   if (id === 'E' && s.pot) { s.fb = { t: 'Soulève d’abord le pot retourné, pour voir ce qu’il cache.' }; fx('deny'); return keepScroll(renderGraines); }
   if (c.ans === k) { s.bes[id] = k; s.fb = { t: c.lesson, ok: true }; if (!C.appris.includes(c.lesson)) { C.appris.push(c.lesson); bump('Noté dans ton carnet'); } fx('unlock'); return keepScroll(renderGraines); }
   s.fb = { t: `Compare ${id} avec A : une seule chose change, ${c.cond}. Et ${c.res === 'rien' ? 'rien n’a poussé' : 'elles ont poussé'}. Qu’est-ce que ça prouve ?` }; fx('deny'); keepScroll(renderGraines); }
-function e3hyp(id, k) { const s = E3, x = HYP4.find(h => h.id === k); if (!x) return;
-  if (x.ok.includes(id)) { s.hyp[k] = id; const all = HYP4.every(h => s.hyp[h.id]);
-    s.fb = all ? { t: 'Trois hypothèses écartées, une confirmée : les graines de la fosse ont pourri dans l’humidité de la source. Ama : « Ce n’est pas la pierre. Les graines de ma mère sont vivantes ! »', ok: true } : { t: x.why[id] + (x.v === 'ecartee' ? ' Hypothèse écartée.' : ' Hypothèse confirmée !'), ok: true };
-    if (all) s.solved = true; fx('unlock'); return keepScroll(renderGraines); }
-  s.fb = { t: id === 'A' ? 'A a poussé : elle ne dit rien sur ce qui a tué les graines de la fosse. Sauf pour la pierre…' : k === 'pierre' ? 'Pour tester la colère de la pierre, il faut des graines qui n’ont jamais été dans la fosse.' : 'Cette coupelle ne permet pas de tester cette hypothèse. Cherche celle qui parle des graines de la fosse.' }; fx('deny'); keepScroll(renderGraines); }
+function e3hyp(k, r) { const s = E3, x = HYP4.find(h => h.id === k); if (!x || s.hyp[k]) return;
+  if (r === x.rep) { s.hyp[k] = true; s.fb = { t: x.why, ok: true }; fx('unlock'); return keepScroll(renderGraines); }
+  s.fb = { t: x.non }; fx('deny'); keepScroll(renderGraines); }
+function e3concl(k) { const s = E3; if (s.solved) return; s.concl = k;
+  if (k === 'eau') { s.solved = true; s.fb = { t: 'Trois hypothèses écartées, une confirmée : les graines de la fosse ont pourri dans l’humidité de la source. Ama : « Ce n’est pas la pierre. Les graines de ma mère sont vivantes ! »', ok: true }; fx('unlock'); return keepScroll(renderGraines); }
+  s.fb = { t: k === 'pierre' ? 'Les graines de Nella ont poussé : la pierre n’y est pour rien. Hypothèse écartée.' : 'Kel a surveillé les coupelles : aucune chèvre ne les a touchées. Hypothèse écartée.' }; fx('deny'); keepScroll(renderGraines); }
 function e3hint() { const s = E3;
-  if (s.hint < 2) { s.fb = { t: 'Indice : ' + (s.step === 1 ? ['Compare chaque coupelle avec A : une seule chose change. Si rien n’a poussé, c’est que cette chose manquait.', 'B : la terre sèche → l’eau. C : le gel → la chaleur. D : noyées → l’air. E : le noir → la lumière.'] : ['A, ce sont les graines de Nella : elles servent à tester la pierre. F, ce sont celles de la fosse.', 'F était au chaud, surveillée, et a moisi : ni le froid ni les chèvres. L’eau de la fosse, si.'])[s.hint], ok: true }; s.hint++; return keepScroll(renderGraines); }
+  if (s.hint < 2) { s.fb = { t: 'Indice : ' + (s.step === 1 ? ['Compare chaque coupelle avec A : une seule chose change. Si rien n’a poussé, c’est que cette chose manquait.', 'B : la terre sèche → l’eau. C : le gel → la chaleur. D : noyées → l’air. E : le noir → la lumière.'] : ['Pour chaque hypothèse, lis la ligne « Coupelle » de la carte : elle dit ce qu’on a fait et ce qui s’est passé.', 'A a poussé. F n’a pas poussé, même au chaud et sans chèvre. D, noyée, n’a pas poussé : c’est l’eau.'])[s.hint], ok: true }; s.hint++; return keepScroll(renderGraines); }
   if (s.step === 1) { s.pot = false; CUPS4.forEach(c => { s.bes[c.id] = c.ans; if (!C.appris.includes(c.lesson)) C.appris.push(c.lesson); }); s.fb = null; return keepScroll(renderGraines); }
-  HYP4.forEach(x => { s.hyp[x.id] = x.ok[0]; }); s.solved = true; s.fb = { t: 'Trois hypothèses écartées, une confirmée : les graines de la fosse ont pourri dans l’humidité de la source.', ok: true }; keepScroll(renderGraines); }
+  HYP4.forEach(x => { s.hyp[x.id] = true; }); s.concl = 'eau'; s.solved = true; s.fb = { t: 'Trois hypothèses écartées, une confirmée : les graines de la fosse ont pourri dans l’humidité de la source.', ok: true }; keepScroll(renderGraines); }
 function e3end() { S.e3 = true; note('Les graines de la fosse ont pourri dans l’humidité de la source. Ce n’est pas la colère de la pierre.', true); delete $('#genBox').dataset.lock; closeModal(); FLOW.CONSEIL(); }
 
 /* =====================================================================
@@ -234,7 +251,7 @@ function tileSvg(x) { const t = x / 100, cy = 44 - 32 * t * (1 - t) - 7, cx = x 
   return `<svg viewBox="0 0 80 52" aria-hidden="true"><path d="M0 44 Q40 28 80 44" fill="none" stroke="#2A1A0E" stroke-width="1.6"/>${REP.map(r => { const u = r / 100; return `<path d="M${(r * .8).toFixed(1)} ${(44 - 32 * u * (1 - u) - 2.5).toFixed(1)} v5" stroke="#2A1A0E" stroke-width="1.3"/>`; }).join('')}<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="none" stroke="#2A1A0E" stroke-width="1.5"/><path d="M${cx.toFixed(1)} ${(cy - 10).toFixed(1)} v4 M${(cx - 7).toFixed(1)} ${(cy - 7).toFixed(1)} l2.5 3 M${(cx + 7).toFixed(1)} ${(cy - 7).toFixed(1)} l-2.5 3" stroke="#2A1A0E" stroke-width="1.3"/></svg>`; }
 function renderCal() {
   const s = E4, PH = ['placer', 'tours', 'milieu', 'jour'], k = PH.indexOf(s.ph);
-  const desc = { placer: `Le lendemain, à l’aube. Ama a apporté la planche du père de Brann. <b>Dessin ${s.i + 1} sur 8</b> : regarde où se lève le soleil sur ce dessin, puis <b>fais glisser son soleil doré jusqu’au repère rouge de l’horizon</b> où il se lève (ou touche le soleil, puis le repère).`,
+  const desc = { placer: `Le lendemain, à l’aube. Ama a apporté la planche du père de Brann. <b>Dessin ${s.i + 1} sur 8</b> : regarde où se lève le soleil sur ce dessin. Puis <b>attrape le soleil doré n° ${s.i + 1}, posé sur la planche, et fais-le glisser avec le doigt jusqu’au trait rouge de l’horizon</b> où il se lève.`,
     tours: 'Les huit levers sont sur l’horizon. Suis le trait de 1 à 8. <b>Touche les deux soleils où le lever fait demi-tour</b> : là où il s’arrête d’avancer et repart dans l’autre sens.', milieu: 'Le milieu entre les deux demi-tours, c’est plein est. <b>Touche sur la planche les deux dessins qui y tombent.</b>',
     jour: 'Entre le cœur de l’hiver et le cœur de l’été, les jours grandissent : c’est le printemps. <b>Touche celui des deux dessins du milieu qui tombe à ce moment-là.</b>' }[s.ph];
   const tiles = SX.map((x, i) => { const sel = (s.ph === 'milieu' && s.mids.includes(i)) || (s.ph === 'jour' && s.sow === i) || (s.solved && i === 4); const cap = s.ph === 'milieu' || s.ph === 'jour' || s.solved ? (i === 2 ? 'hiver' : i === 6 ? 'été' : '') : '';
@@ -254,11 +271,20 @@ function renderCal() {
   ${arch(s.solved ? 'Le dessin 5 : le printemps ! La pierre écoute le soleil, et toi aussi.' : { placer: s.i ? 'Le soleil ne se lève pas toujours au même endroit. Regarde bien chaque dessin.' : 'Sur le dessin 1, le soleil se lève juste au milieu, derrière la colline.', tours: 'Le soleil aussi fait demi-tour, enquêteur. Suis le trait…', milieu: 'Le milieu, c’est plein est. Mais il y a deux soleils au milieu…', jour: 'Après le cœur de l’hiver, les jours grandissent jusqu’au cœur de l’été.' }[s.ph])}`, 'wide');
   if (s.ph === 'placer') poserJeton();
 }
-/* le soleil doré se pose sur le soleil du dessin en cours, puis se glisse jusqu'à un repère de l'horizon */
+/* le soleil doré se pose sous le dessin en cours (sans le cacher), puis se glisse jusqu'à un repère de l'horizon */
 function poserJeton() { const t = $('#curSun'), pl = $('.planche.bois'), im = pl && pl.querySelector('img'); if (!t || !pl) return;
-  const place = () => { const c = pl.querySelector('.tuile.cur circle'); if (!c) return; const a = c.getBoundingClientRect(), b = pl.getBoundingClientRect(); t.style.left = (a.left + a.width / 2 - b.left) + 'px'; t.style.top = (a.top + a.height / 2 - b.top) + 'px'; const sc = pl.parentElement; if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, a.left + a.width / 2 - b.left - sc.clientWidth / 2); };
+  const place = () => { const c = pl.querySelector('.tuile.cur'); if (!c) return; const a = c.getBoundingClientRect(), b = pl.getBoundingClientRect(); t.style.left = (a.left + a.width / 2 - b.left) + 'px'; t.style.top = (a.bottom - b.top - 2) + 'px'; const sc = pl.parentElement; if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, a.left + a.width / 2 - b.left - sc.clientWidth / 2); };
   if (!im.complete) im.onload = place; place();
-  grab(t, z => { if (z.dataset.drop === 'rep') e4place(+z.dataset.x); }); }
+  grab(t, z => { if (z.dataset.drop === 'rep') e4place(+z.dataset.x); });
+  if (!E4.demo) { E4.demo = true; setTimeout(demoJeton, 900); } }
+/* la première fois, un soleil fantôme montre le geste : de la planche jusqu'au repère du milieu */
+function demoJeton() { const t = $('#curSun'), z = document.querySelector('.horizon .rep:nth-of-type(3)') || document.querySelector('.horizon .rep'); if (!t || !z || E4.ph !== 'placer' || E4.i) return;
+  const a = t.getBoundingClientRect(), b = z.getBoundingClientRect(); if (!a.width) return;
+  const g = t.cloneNode(true); g.removeAttribute('id'); g.classList.add('demo'); Object.assign(g.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: 0, pointerEvents: 'none', zIndex: 60 });
+  g.innerHTML = t.innerHTML + '<b class="main4" aria-hidden="true">☝</b>'; document.body.appendChild(g);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const an = g.animate([{ transform: 'none', opacity: 0 }, { transform: 'none', opacity: .9, offset: .15 }, { transform: `translate(${dx}px, ${dy}px)`, opacity: .9, offset: .75 }, { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }], { duration: 1900, iterations: 2, easing: 'ease-in-out' });
+  an.onfinish = () => g.remove(); }
 function e4place(x) { const s = E4, want = SX[s.i];
   if (x !== want) { s.x = x; s.fb = { t: 'Compare avec le dessin ' + (s.i + 1) + ' : le soleil s’y lève ' + (want > x ? 'plus à droite, vers le sud.' : 'plus à gauche, vers le nord.') }; fx('deny'); return keepScroll(renderCal); }
   s.pos.push(x); s.i++; s.x = 50; s.fb = null; fx('pick');
