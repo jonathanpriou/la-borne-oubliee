@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = 'd4d09f0ab32d';
+const VERSION = 'e01d2c3378a2';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -259,6 +259,10 @@ const FILES = [
  "assets/bd/c5/C5-P12-C2.jpg",
  "assets/bd/c5/C5-P12-C3.jpg",
  "assets/bd/c5/C5-P12-C4.jpg",
+ "assets/bd/c5/C5-P13-C1.jpg",
+ "assets/bd/c5/C5-P13-C2.jpg",
+ "assets/bd/c5/C5-P13-C3.jpg",
+ "assets/bd/c5/C5-P13-C4.jpg",
  "assets/bd/c5/C5-P2-C1.jpg",
  "assets/bd/c5/C5-P2-C2.jpg",
  "assets/bd/c5/C5-P2-C3.jpg",
@@ -885,6 +889,7 @@ const FILES = [
  "screens/c5-planche-10.html",
  "screens/c5-planche-11.html",
  "screens/c5-planche-12.html",
+ "screens/c5-planche-13.html",
  "screens/c5-planche-2.html",
  "screens/c5-planche-3.html",
  "screens/c5-planche-4.html",
