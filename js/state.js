@@ -427,8 +427,9 @@ export const FLOW5 = [
   { id: 'c5-planche-9',  title: 'Chapitre 5 · Planche IX — la preuve',             kind: 'comic', ch: 5, ported: true },
   { id: 'c5-etape-4',    title: 'Chapitre 5 · Étape 4 — les tessons',               kind: 'puzzle', step: 4, ch: 5, ported: true },
   { id: 'c5-planche-10',  title: 'Chapitre 5 · Planche X — le soir du vote',         kind: 'comic', ch: 5, ported: true },
-  { id: 'c5-planche-11', title: 'Chapitre 5 · Planche XI — retour à Mirebourg',       kind: 'comic', ch: 5, ported: true },
-  { id: 'c5-planche-12', title: 'Chapitre 5 · Planche XII — le portrait',             kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-11',  title: 'Chapitre 5 · Planche XI — les adieux',               kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-12', title: 'Chapitre 5 · Planche XII — retour à Mirebourg',       kind: 'comic', ch: 5, ported: true },
+  { id: 'c5-planche-13', title: 'Chapitre 5 · Planche XIII — le portrait',             kind: 'comic', ch: 5, ported: true },
   { id: 'c5-carnet',     title: 'Chapitre 5 · Carnet d\'enquête',                    kind: 'notebook', ch: 5, ported: true }
 ];
 
@@ -463,7 +464,7 @@ export function resumeLabel5(state) {
   const i = FLOW5.findIndex(s => s.id === state.screen);
   if (i < 0) return null;
   const step = Math.min(4, (state.solved || 0) + 1);
-  if (state.screen === 'c5-carnet' || state.screen === 'c5-planche-12') return 'Chapitre terminé · Épilogue';
+  if (state.screen === 'c5-carnet' || state.screen === 'c5-planche-13') return 'Chapitre terminé · Épilogue';
   if (i === 0) return 'Prologue';
   return 'Étape ' + step + ' · ' + STEP_TITLES5[step];
 }
