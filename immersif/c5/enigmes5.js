@@ -78,7 +78,7 @@ const E2 = {};
 let uid5 = 0; const piece = k => ({ id: 'm' + (++uid5), k });
 const val5 = l => l.reduce((n, m) => n + (m.k === 'd' ? 6 : 1), 0);
 const dit5 = l => { const d = l.filter(m => m.k === 'd').length, o = l.length - d; if (!d && !o) return 'rien'; return [d ? d + ' drachme' + (d > 1 ? 's' : '') : '', o ? o + ' obole' + (o > 1 ? 's' : '') : ''].filter(Boolean).join(' et '); };
-function monnaie() { Object.assign(E2, { ph: 'prix', cups: [], tray: [], prix: 0, box: [], hand: [], hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderMonnaie(); }
+function monnaie() { Object.assign(E2, { ph: 'prix', cups: CUPS5.map((c, i) => i), tray: CUPS5.map(() => piece('o')), anim: true, prix: 0, box: [], hand: [], hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderMonnaie(); }
 const coinEl = (m, where) => `<span class="coin5 ${m.k}" data-m="${m.id}" data-w="${where}" role="img" aria-label="${m.k === 'd' ? 'une drachme' : 'une obole'}"></span>`;
 function renderMonnaie() {
   const s = E2; let h = '<h3>Les chouettes</h3>';
@@ -86,13 +86,14 @@ function renderMonnaie() {
   if (s.ph === 'prix') {
     const nO = s.tray.filter(m => m.k === 'o').length;
     h += `<p class="stepno">Étape 1 sur 2 · Le prix des douze coupes</p>${memo}
-    ${etapes5([['Touche chaque coupe : tu poses 1 obole dessus (' + s.cups.length + ' sur 12).', s.cups.length === 12], ['Appuie sur « Échanger 6 oboles contre 1 drachme » autant de fois que tu peux.', s.tray.some(m => m.k === 'd') && s.tray.filter(m => m.k === 'o').length < 6], ['Règle le prix en drachmes, puis appuie sur « Vérifier ».', false]])}
-    <div class="sc5"><img src="${AS}E5-2-FOND.jpg" alt="La table de l’atelier, douze coupes">${CUPS5.map(([x, y], i) => `<button class="cup5" style="left:${x}%;top:${y + 6}%" onclick="e2cup(${i})" aria-label="Coupe ${i + 1}">${s.cups.includes(i) ? '<span class="coin5 o"></span>' : ''}</button>`).join('')}</div>
-    <div class="tray5" aria-label="Le compte">${s.tray.map(m => `<span class="coin5 ${m.k}" ${m.k === 'd' ? `onclick="e2split('tray','${m.id}')" title="Touche : la drachme éclate en six oboles"` : ''}></span>`).join('') || '<em>Les oboles des coupes arrivent ici.</em>'}
+    ${etapes5([['Philon pose 1 obole sur chaque coupe : 12 oboles sur la table.', true], ['Appuie sur « Échanger 6 oboles contre 1 drachme » autant de fois que tu peux.', s.tray.some(m => m.k === 'd') && s.tray.filter(m => m.k === 'o').length < 6], ['Règle le prix en drachmes, puis appuie sur « Vérifier ».', false]])}
+    <div class="sc5"><img src="${AS}E5-2-FOND.jpg" alt="La table de l’atelier, douze coupes">${CUPS5.map(([x, y], i) => `<button class="cup5" style="left:${x}%;top:${y + 6}%" aria-label="Coupe ${i + 1} : une obole posée">${s.cups.includes(i) ? `<span class="coin5 o${s.anim ? ' drop5' : ''}" style="animation-delay:${(i * 0.12).toFixed(2)}s"></span>` : ''}</button>`).join('')}</div>
+    <div class="tray5" aria-label="Le compte">${s.tray.map((m, i) => `<span class="coin5 ${m.k}${s.anim ? ' drop5' : ''}" style="animation-delay:${(1.5 + i * 0.06).toFixed(2)}s" ${m.k === 'd' ? `onclick="e2split('tray','${m.id}')" title="Touche : la drachme éclate en six oboles"` : ''}></span>`).join('') || '<em>Les oboles des coupes arrivent ici.</em>'}
       <button class="mbtn" style="margin-left:auto" onclick="e2fuse('tray')" ${nO < 6 ? 'disabled style="margin-left:auto;opacity:.5"' : ''}>Échanger 6 oboles contre 1 drachme</button></div>
     <div class="nombre"><span>Douze coupes coûtent</span><button class="mbtn" onclick="e2p(-1)">−1</button><b>${s.prix}</b><button class="mbtn" onclick="e2p(1)">+1</button><span>drachme${s.prix > 1 ? 's' : ''}</span></div>
     ${fb(s.fb)}${btnRow('<button class="mbtn main" onclick="e2check()">Vérifier</button>', s, 'e2hint')}
     ${arch('Ici, on compte en six : six oboles dans une drachme. Et regarde l’oiseau qu’ils mettent sur leur argent…')}`;
+    s.anim = false;
   } else {
     const nO = s.hand.filter(m => m.k === 'o').length;
     h += `<p class="stepno">Étape 2 sur 2 · Rendre la monnaie</p>${memo}

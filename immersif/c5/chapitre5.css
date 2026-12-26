@@ -65,9 +65,11 @@
 .coin5.o { width: 30px; height: 30px; background-image: url(../../assets/bd/c5/O5-OBOLE.png); }
 .coin5.d { width: 42px; height: 42px; background-image: url(../../assets/bd/c5/O5-DRACHME.png); }
 .coin5.t { width: 58px; height: 58px; background-image: url(../../assets/bd/c5/O5-CHOUETTE.png); cursor: default; }
+.coin5.drop5 { animation: drop5 .45s ease-out both; }
+@keyframes drop5 { from { transform: translateY(-26px); opacity: 0; } }
 .coin5.sel { box-shadow: 0 0 0 3px #F0B95A; }
 .coin5.lift { opacity: .35; }
-.cup5 { position: absolute; width: 11%; aspect-ratio: 92 / 64; transform: translate(-50%, -50%); background: url(../../assets/bd/c5/O5-SKYPHOS.png) center / contain no-repeat; border: 0; padding: 0; cursor: pointer; }
+.cup5 { position: absolute; width: 11%; aspect-ratio: 92 / 64; transform: translate(-50%, -50%); background: url(../../assets/bd/c5/O5-SKYPHOS.png) center / contain no-repeat; border: 0; padding: 0; cursor: default; }
 .cup5 .coin5 { position: absolute; left: 50%; top: 12%; width: 26px; height: 26px; margin-left: -13px; cursor: default; }
 .boite5, .main5 { position: absolute; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 3px; padding: 4px; line-height: 0; }
 .tray5 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 50px; padding: 6px; background: #EFE2C2; border: 1px dashed #5A3A1C; }
