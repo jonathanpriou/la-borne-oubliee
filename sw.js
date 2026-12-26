@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = 'ffd46ac031bf';
+const VERSION = '8f42574f0ffe';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
