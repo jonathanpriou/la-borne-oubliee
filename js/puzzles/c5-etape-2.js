@@ -1,5 +1,5 @@
 // Chapitre 5, étape 2 — Les chouettes : compter en oboles et en drachmes.
-// 1. Une obole par coupe (12 coupes), puis des paquets de six oboles : 2 drachmes.
+// 1. Philon pose une obole par coupe (12 coupes, posées d'office), puis des paquets de six oboles : 2 drachmes.
 // 2. Démarètos paie avec une chouette (4 drachmes) : on lui rend 2 drachmes. La boîte de Philon n'a
 //    qu'une drachme et neuf oboles : on donne la drachme et six oboles (ou on les fond en une drachme).
 import { DCLogic } from '../dc-lite.js';
@@ -22,17 +22,19 @@ const say = list => { const d = list.filter(m => m.k === 'd').length, o = list.l
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 1, onCups: [], tray: [], price: '', box: [], hand: [], sel: null, hint: 0, solved: false, revealed: false, msg: null };
+    this.state = { step: 1, onCups: CUPS.map((c, i) => i), tray: CUPS.map(() => coin('o')), anim: true, price: '', box: [], hand: [], sel: null, hint: 0, solved: false, revealed: false, msg: null };
   }
   renderVals() {
     const s = this.state;
     const cups = CUPS.map(([x, y], i) => {
       const has = s.onCups.includes(i);
-      return { x, y, coin: has, pressed: has ? 'true' : 'false', cursor: s.step === 1 && !has ? 'pointer' : 'default',
-        label: 'Coupe ' + (i + 1) + (has ? ' : une obole posée' : s.step === 1 ? ' : toucher pour y poser une obole' : ''),
-        click: () => { if (s.step === 1 && !s.solved) this.payCup(i); } };
+      return { x, y, coin: has, pressed: has ? 'true' : 'false', cursor: 'default',
+        anim: s.anim ? 'animation: c5drop 0.45s ease-out ' + (i * 0.12).toFixed(2) + 's both;' : '',
+        label: 'Coupe ' + (i + 1) + (has ? ' : une obole posée' : ''),
+        click: () => {} };
     });
-    const tok = (m, where) => ({
+    const tok = (m, where, i) => ({
+      anim: s.anim && where === 'tray' ? 'animation: c5drop 0.45s ease-out ' + (1.5 + i * 0.06).toFixed(2) + 's both;' : '',
       img: IMG[m.k], s: SIZE[m.k], border: s.sel === m.id ? '#F0B95A' : '#2A1A0E', pressed: s.sel === m.id ? 'true' : 'false',
       label: (m.k === 'd' ? 'Une drachme' : 'Une obole') + (where === 'tray' && m.k === 'd' ? ' : toucher pour la changer en six oboles' : where === 'box' ? ' : à glisser dans la main de Démarètos' + (m.k === 'd' ? ', ou toucher deux fois pour la changer en six oboles' : '') : where === 'hand' ? ' : toucher pour la reprendre' : ''),
       down: e => { if (where === 'box' && !s.solved) glisse(e, { onDrop: z => { if (z === 'main') this.give(m.id); }, onTap: () => this.tapBox(m.id) }); },
@@ -45,11 +47,11 @@ class Component extends DCLogic {
     return {
       archi, cups, step1: s.step === 1, step2: s.step === 2,
       stepTitle: s.step === 1 ? 'Étape 1 sur 2 · Combien coûtent les 12 coupes ?' : 'Étape 2 sur 2 · Rendre la monnaie à Démarètos',
-      stepItems: s.step === 1 ? ['Touche chaque coupe : tu poses 1 obole dessus (' + s.onCups.length + ' sur 12).', 'Appuie sur « Échanger 6 oboles contre 1 drachme » autant de fois que tu peux.', 'Écris le prix en drachmes, puis appuie sur « Vérifier ».']
+      stepItems: s.step === 1 ? ['Philon pose 1 obole sur chaque coupe : 12 oboles sur la table.', 'Appuie sur « Échanger 6 oboles contre 1 drachme » autant de fois que tu peux.', 'Écris le prix en drachmes, puis appuie sur « Vérifier ».']
         : ['Démarètos donne une chouette (4 drachmes). Les coupes coûtent 2 drachmes : combien faut-il lui rendre ?', 'Glisse cette somme de la boîte de Philon jusqu\'à sa main (ou touche une pièce, puis sa main).', 'Il n\'y a qu\'une drachme dans la boîte : complète avec des oboles. Puis appuie sur « Vérifier ».'],
-      tray: s.tray.map(m => tok(m, 'tray')), trayEmpty: !s.tray.length,
+      tray: s.tray.map((m, i) => tok(m, 'tray', i)), trayEmpty: !s.tray.length,
       fuse: () => this.fuse('tray'), noFuse: nTrayO < 6 || s.solved, fuseOpacity: nTrayO < 6 ? 0.45 : 1,
-      price: s.price, setPrice: e => this.setState({ price: e.target.value.replace(/\D/g, ''), msg: null }),
+      price: s.price, setPrice: e => this.setState({ price: e.target.value.replace(/\D/g, ''), msg: null, anim: false }),
       box: s.box.map(m => tok(m, 'box')), boxClick: () => {},
       hand: s.hand.map(m => tok(m, 'hand')),
       handLabel: 'La main de Démarètos : ' + say(s.hand) + (s.sel ? '. Toucher pour y poser la pièce choisie.' : ''),
@@ -72,13 +74,13 @@ class Component extends DCLogic {
     const list = this.state[where]; let n = 0;
     const kept = list.filter(m => { if (m.k === 'o' && n < 6) { n++; return false; } return true; });
     if (n < 6) return;
-    this.setState({ [where]: [coin('d')].concat(kept.filter(m => m.k === 'd'), kept.filter(m => m.k === 'o')), msg: 'Six oboles… et voilà une drachme !' });
+    this.setState({ [where]: [coin('d')].concat(kept.filter(m => m.k === 'd'), kept.filter(m => m.k === 'o')), msg: 'Six oboles… et voilà une drachme !', anim: false });
   }
   // Une drachme éclate en six oboles
   split(where, id) {
     const list = this.state[where];
     if (!list.some(m => m.id === id && m.k === 'd')) return;
-    this.setState({ [where]: list.filter(m => m.id !== id).concat([1, 2, 3, 4, 5, 6].map(() => coin('o'))), sel: null, msg: 'La drachme éclate en six oboles.' });
+    this.setState({ [where]: list.filter(m => m.id !== id).concat([1, 2, 3, 4, 5, 6].map(() => coin('o'))), sel: null, msg: 'La drachme éclate en six oboles.', anim: false });
   }
   tapBox(id) {
     const s = this.state, m = s.box.find(x => x.id === id);
@@ -98,6 +100,7 @@ class Component extends DCLogic {
   }
   check() {
     const s = this.state;
+    if (s.anim) this.setState({ anim: false });
     if (s.step === 1) {
       if (s.onCups.length < 12) { this.setState({ msg: 'Il reste des coupes sans obole : une obole par coupe.' }); return; }
       if (!s.price) { this.setState({ msg: 'Écris le prix des douze coupes, en drachmes.' }); return; }
@@ -118,7 +121,7 @@ class Component extends DCLogic {
     if (v > 12) { this.setState({ msg: 'Démarètos : « 4 moins 2, ça fait combien, jeune homme ? »' }); return; }
     this.setState({ msg: 'Il manque encore de l\'argent : tu dois rendre 2 drachmes. Une drachme, c\'est six oboles.' });
   }
-  alreadySolved() { const d = coin('d'); return { step: 2, onCups: CUPS.map((c, i) => i), tray: [], price: '2', box: [1, 2, 3].map(() => coin('o')), hand: [d].concat([1, 2, 3, 4, 5, 6].map(() => coin('o'))), sel: null, solved: true }; }
+  alreadySolved() { const d = coin('d'); return { step: 2, onCups: CUPS.map((c, i) => i), tray: [], price: '2', box: [1, 2, 3].map(() => coin('o')), hand: [d].concat([1, 2, 3, 4, 5, 6].map(() => coin('o'))), sel: null, solved: true, anim: false }; }
   hintClick() {
     if (this.state.solved) return;
     if (this.state.hint < 3) { this.setState({ hint: this.state.hint + 1 }); return; }
