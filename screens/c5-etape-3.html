@@ -42,12 +42,12 @@
 <img src="assets/bd/c5/E5-3-FOND.jpg" alt="" aria-hidden="true" width="786" height="228" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%">
 <div data-zone="dedans" onClick="{{inClick}}" aria-label="{{inLabel}}" style="position: absolute; left: 0; top: 0; width: 50%; height: 100%; box-sizing: border-box; border: 3px dashed {{inBorder}}; background: rgba(240,185,90,0.10); display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 6px 6px; cursor: pointer">
 <sc-for list="{{inside}}" as="p">
-<button type="button" onPointerdown="{{p.down}}" onClick="{{p.click}}" aria-label="{{p.label}}" style="flex-shrink: 0; width: 46px; height: 132px; padding: 0; border: 0; background: url({{p.img}}) center bottom / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); touch-action: none; cursor: grab"></button>
+<button type="button" onPointerdown="{{p.down}}" onClick="{{p.click}}" aria-label="{{p.label}}" style="flex-shrink: 0; width: 56px; height: 132px; padding: 0; border: 0; background: url({{p.img}}) center bottom / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); touch-action: none; cursor: grab"></button>
 </sc-for>
 </div>
 <div data-zone="dehors" onClick="{{outClick}}" aria-label="{{outLabel}}" style="position: absolute; right: 0; top: 0; width: 50%; height: 100%; box-sizing: border-box; border: 3px dashed {{outBorder}}; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 6px 6px; cursor: pointer">
 <sc-for list="{{outside}}" as="p">
-<button type="button" onPointerdown="{{p.down}}" onClick="{{p.click}}" aria-label="{{p.label}}" style="flex-shrink: 0; width: 46px; height: 132px; padding: 0; border: 0; background: url({{p.img}}) center bottom / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); touch-action: none; cursor: grab"></button>
+<button type="button" onPointerdown="{{p.down}}" onClick="{{p.click}}" aria-label="{{p.label}}" style="flex-shrink: 0; width: 56px; height: 132px; padding: 0; border: 0; background: url({{p.img}}) center bottom / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); touch-action: none; cursor: grab"></button>
 </sc-for>
 </div>
 <p style="position: absolute; left: 10px; top: 8px; margin: 0; padding: 3px 10px; background: rgba(246,238,218,0.93); color: #2A1A0E; border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 16px; pointer-events: none">entre dans l'enclos</p>
