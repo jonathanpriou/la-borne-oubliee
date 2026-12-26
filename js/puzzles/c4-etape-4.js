@@ -13,7 +13,7 @@ const HINTS = [
   'Deux dessins sont au milieu. Lequel vient après le cœur de l\'hiver, quand les jours grandissent ?'
 ];
 const STAGE = [
-  'Étape 1 sur 4 · glisse chaque soleil de la planche sur le repère qui correspond à son dessin.',
+  'Étape 1 sur 4 · attrape un dessin de la planche avec le doigt et fais-le glisser jusqu\'au trait rouge de l\'horizon où son soleil se lève.',
   'Étape 2 sur 4 · touche sur l\'horizon les deux soleils où le lever fait demi-tour.',
   'Étape 3 sur 4 · touche sur la planche les deux dessins pile au milieu des deux demi-tours.',
   'Étape 4 sur 4 · entre l\'hiver et l\'été, les jours grandissent. Lequel des deux dessins du milieu tombe à ce moment-là ?'
@@ -38,6 +38,7 @@ class Component extends DCLogic {
         bg: chosen(i) ? '#F3D9A0' : (s.pos[i] === null ? '#D9B886' : '#B8955F'),
         border: s.sel === i || chosen(i) ? '#F0B95A' : '#3A2410',
         cursor: s.solved ? 'default' : 'pointer',
+        anim: s.stage === 0 && !s.solved && s.pos[i] === null ? 'animation: c4pouls 1.6s ease-in-out infinite;' : '',
         pressed: s.sel === i || chosen(i) ? 'true' : 'false',
         label: 'Dessin ' + (i + 1) + (s.pos[i] === null ? ', pas encore reporté' : ', déjà reporté') + (chosen(i) ? ', choisi' : ''),
         down: e => { if (s.stage === 0 && !s.solved) glisse(e, { onDrop: (z, fx) => this.drop(i, z, fx) }); },
