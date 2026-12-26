@@ -138,10 +138,11 @@ const SEQ = {
   p6: mk(P.p7, i => ({ amb: 'agora', fx: ['pan', 'pan', 'push', 'push'][i], at: [null, null, [25, 50], [35, 40]][i] })),
   p7: mk(P.p8, i => ({ amb: 'agora', fx: ['pan', 'push', 'push', 'push'][i], at: [null, [50, 50], [55, 55], [50, 45]][i], snd2: i === 3 ? 'tesson' : null })),
   p8: mk(P.p9, i => ({ amb: 'agora', fx: ['shake', 'bounce', 'push', 'push'][i], at: [null, null, [65, 45], [55, 45]][i] })),
-  p9: mk(P.p10, i => ({ amb: i < 2 ? 'soir' : 'atelier', fx: ['pan', 'push', 'push', 'push'][i], at: [null, [65, 40], [50, 55], [50, 55]][i], give: i === 3 ? 'obole' : null })),
-  p10a: mk(P.p11.slice(0, 2), i => ({ amb: 'museum', ev: i === 0 ? 'bascule2' : null, era: 'today', fx: [null, 'push'][i], at: [null, [50, 50]][i] })),
-  p10b: mk(P.p11.slice(2), i => ({ amb: 'museum', fx: ['push', 'push'][i], at: [[65, 40], [55, 45]][i] })),
-  p11: mk(P.p12, i => ({ amb: i < 1 ? 'museum' : 'frisson', mus: i >= 2 ? 'silence' : null, fx: ['push', 'push', 'froid', 'push'][i], at: [[45, 45], [50, 45], null, [40, 40]][i], hold: [0, 0, 3200, 0][i], coeur: [0, 0, 4, 0][i], sting: i === 2 }))
+  p9: mk(P.p10, i => ({ amb: i < 3 ? 'soir' : 'atelier', fx: ['pan', 'push', 'push', 'push'][i], at: [null, [65, 40], [60, 40], [65, 40]][i] })),
+  p9b: mk(P.p11, i => ({ amb: i < 1 ? 'atelier' : 'soir', fx: ['push', 'push', 'push', 'pan'][i], at: [[50, 55], [65, 40], [50, 55], [70, 40]][i], give: i === 2 ? 'obole' : null })),
+  p10a: mk(P.p12.slice(0, 2), i => ({ amb: 'museum', ev: i === 0 ? 'bascule2' : null, era: 'today', fx: [null, 'push'][i], at: [null, [50, 50]][i] })),
+  p10b: mk(P.p12.slice(2), i => ({ amb: 'museum', fx: ['push', 'push'][i], at: [[65, 40], [55, 45]][i] })),
+  p11: mk(P.p13, i => ({ amb: i < 1 ? 'museum' : 'frisson', mus: i >= 2 ? 'silence' : null, fx: ['push', 'push', 'froid', 'push'][i], at: [[45, 45], [50, 45], null, [40, 40]][i], hold: [0, 0, 3200, 0][i], coeur: [0, 0, 4, 0][i], sting: i === 2 }))
 };
 const FLOW = {
   START() { FLOW.NOM(); },
@@ -154,7 +155,7 @@ const FLOW = {
   TESSONS() { startSeq(SEQ.p5, () => goRoom('tessons', true), 'LE TAS DE TESSONS'); },
   AGORA() { startSeq(SEQ.p6, () => goRoom('agora', true), 'L’AGORA'); },
   VOTE() { startSeq(SEQ.p7, () => startSeq(SEQ.p8, () => tessons(), 'LA PREUVE'), 'LE VOTE · MIDI'); },
-  SOIR() { startSeq(SEQ.p9, FLOW.RETOUR, 'LE SOIR DU VOTE'); },
+  SOIR() { startSeq(SEQ.p9, () => startSeq(SEQ.p9b, FLOW.RETOUR, 'LES ADIEUX'), 'LE SOIR DU VOTE'); },
   RETOUR() { startSeq(SEQ.p10a, () => pageLeonie(), 'DE RETOUR'); },
   PORTRAIT() { startSeq(SEQ.p10b, () => startSeq(SEQ.p11, FLOW.FIN, 'LE PORTRAIT'), 'LE MUSÉE'); },
   FIN() {
