@@ -38,11 +38,11 @@
 <ol style="margin: 2px 0 0; padding-left: 22px">
 <sc-for list="{{stepItems}}" as="it"><li>{{it}}</li></sc-for>
 </ol>
-</section></sc-if><section aria-label="La table de l'atelier : douze coupes, la boîte de Philon et la main de Démarètos" style="position: relative; height: 290px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #8A6A42">
+</section></sc-if><style>@keyframes c5drop { from { transform: translateY(-26px); opacity: 0; } }</style><section aria-label="La table de l'atelier : douze coupes, la boîte de Philon et la main de Démarètos" style="position: relative; height: 290px; flex-shrink: 0; border: 2px solid #E8DCC0; outline: 2px solid #05080F; overflow: hidden; background: #8A6A42">
 <img src="assets/bd/c5/E5-2-FOND.jpg" alt="" aria-hidden="true" width="786" height="286" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%">
 <sc-for list="{{cups}}" as="c">
 <button type="button" onClick="{{c.click}}" aria-label="{{c.label}}" aria-pressed="{{c.pressed}}" style="position: absolute; left: {{c.x}}%; top: {{c.y}}%; transform: translate(-50%, -50%); width: 92px; height: 64px; padding: 0; border: 0; background: url(assets/bd/c5/O5-SKYPHOS.png) center / contain no-repeat; cursor: {{c.cursor}}">
-<sc-if value="{{c.coin}}"><span aria-hidden="true" style="position: absolute; left: 50%; top: 10px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: url(assets/bd/c5/O5-OBOLE.png) center / cover; box-shadow: 0 2px 4px rgba(0,0,0,0.6)"></span></sc-if>
+<sc-if value="{{c.coin}}"><span aria-hidden="true" style="position: absolute; left: 50%; top: 10px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: url(assets/bd/c5/O5-OBOLE.png) center / cover; box-shadow: 0 2px 4px rgba(0,0,0,0.6); {{c.anim}}"></span></sc-if>
 </button>
 </sc-for>
 <div data-zone="boite" onClick="{{boxClick}}" aria-label="La boîte de Philon" style="position: absolute; left: 5%; top: 44%; width: 22%; height: 46%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 3px; padding: 18px 10px 6px">
@@ -65,7 +65,7 @@
 <span style="white-space: nowrap">Le prix :</span>
 <div style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
 <sc-for list="{{tray}}" as="m">
-<button type="button" onClick="{{m.click}}" aria-label="{{m.label}}" aria-pressed="{{m.pressed}}" style="width: {{m.s}}px; height: {{m.s}}px; padding: 0; border-radius: 50%; border: 2px solid {{m.border}}; background: url({{m.img}}) center / cover; box-shadow: 0 2px 4px rgba(0,0,0,0.5); cursor: pointer"></button>
+<button type="button" onClick="{{m.click}}" aria-label="{{m.label}}" aria-pressed="{{m.pressed}}" style="width: {{m.s}}px; height: {{m.s}}px; padding: 0; border-radius: 50%; border: 2px solid {{m.border}}; background: url({{m.img}}) center / cover; box-shadow: 0 2px 4px rgba(0,0,0,0.5); cursor: pointer; {{m.anim}}"></button>
 </sc-for>
 <sc-if value="{{trayEmpty}}"><span style="color: #8F7A58">touche chaque coupe pour y poser son obole</span></sc-if>
 </div>
