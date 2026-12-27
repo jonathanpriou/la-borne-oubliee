@@ -227,3 +227,7 @@
 @keyframes pouls4 { 50% { box-shadow: 0 0 0 6px rgba(240,185,90,.45), 0 0 18px #F0B95A; } }
 .soleil.demo { line-height: 24px; }
 .soleil.demo .main4 { position: absolute; left: 60%; top: 55%; font-size: 26px; line-height: 1; font-weight: 400; color: #FFF; text-shadow: 0 0 3px #2A1A0E, 0 0 2px #2A1A0E; }
+
+.sous4 { position: absolute; top: 92.5%; transform: translateX(-50%); padding: 0 5px; background: rgba(246,238,218,.92); border: 1px solid #5A3A1C; font-family: 'Kalam', cursive; font-size: 13px; line-height: 1.3; color: #2A1A0E; white-space: nowrap; }
+.note4 { margin: 6px 0 4px; padding: 6px 10px; background: #FBF4E2; border-left: 4px solid #F0B95A; font-size: 15px; line-height: 1.35; }
+@media (max-width: 560px) { .sous4 { font-size: 11px; } }

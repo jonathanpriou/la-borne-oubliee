@@ -187,10 +187,11 @@ const CONCL4 = [['pierre', 'La pierre est en colère'], ['eau', 'L’eau de la s
 const E3 = {};
 function graines() { Object.assign(E3, { step: 1, pot: true, bes: {}, hyp: {}, concl: null, hint: 0, fb: null, solved: false }); $('#genBox').dataset.lock = 1; renderGraines(); }
 const BANC = { A: 18.2, B: 30.9, C: 43.5, D: 56.4, E: 69.1, F: 81.6 };
+const SOUS4 = { A: 'témoin', F: 'fosse' };
 function banc() { const s = E3;
   return `<div class="banc"><div class="banc-in"><img src="img/E3-BANC.jpg" alt="Le banc de Nella : six coupelles posées près du feu">
   <img class="ouvert${s.pot ? '' : ' on'}" src="img/E3-E-OUVERT.jpg" alt="">
-  ${Object.entries(BANC).map(([id, x]) => `<span class="etiq vue" style="left:${x}%">${id}</span>`).join('')}
+  ${Object.entries(BANC).map(([id, x]) => `<span class="etiq vue" style="left:${x}%">${id}</span>${SOUS4[id] ? `<span class="sous4" style="left:${x}%">${SOUS4[id]}</span>` : ''}`).join('')}
   ${s.step === 1 && s.pot ? '<button class="soulever" style="left:69.1%" onclick="e3pot()" aria-label="Soulever le pot retourné"><span>Soulève le pot</span></button>' : ''}</div></div>`; }
 const chip4 = (id, txt, used) => `<span class="chip4${used ? ' used' : ''}" data-c="${id}"><b>${id}</b> ${txt}</span>`;
 function renderGraines() {
@@ -201,7 +202,7 @@ function renderGraines() {
     <p class="desc">Une semaine plus tard. Dans la coupelle <b>A</b>, tout a poussé : graines de Nella, terre humide, près du feu. Chaque autre coupelle change <b>une seule chose</b> par rapport à A.</p>
     ${etapes4([['Compare chaque coupelle avec A : qu’est-ce qui change ? A-t-elle poussé ?', placed.length > 0], ['Fais glisser chaque coupelle sur ce qu’elle nous apprend (ou touche-la, puis touche la case).', placed.length === 4]])}
     ${banc()}
-    <div class="chips4">${CUPS4.filter(c => !s.bes[c.id]).map(c => chip4(c.id, `${c.cond} → ${c.id === 'E' && s.pot ? '?' : c.res}`)).join('') || '<em>Toutes les coupelles sont rangées.</em>'}</div>
+    <div class="chips4">${CUPS4.filter(c => !s.bes[c.id]).map(c => chip4(c.id, `${c.cond} → ${c.id === 'E' && s.pot ? '?' : c.res}`)).join('') || '<em>Toutes les coupelles sont rangées.</em>'}</div>${CUPS4.every(c => s.bes[c.id]) ? '<p class="note4"><b>A</b> : la coupelle de comparaison. Toutes les autres changent une seule chose par rapport à elle.<br><b>F</b> : les graines de la fosse. On s’en servira à l’étape 2.</p>' : ''}
     <div class="drop4">${BESOINS.map(([k, t]) => { const c = CUPS4.find(x => s.bes[x.id] === k); return `<div class="dz4${c ? ' ok' : ''}" data-drop="${k}"><b>${t}</b>${c ? chip4(c.id, `${c.cond} → ${c.res}`) : ''}</div>`; }).join('')}</div>
     <div class="appris"><b>Ce qu’on a appris</b>${placed.length ? '<ul>' + CUPS4.filter(c => s.bes[c.id]).map(c => `<li>${c.lesson}</li>`).join('') + '</ul>' : '<p>Rien encore : commence par comparer A et B.</p>'}</div>
     ${fb(s.fb)}${placed.length === 4 ? '<div style="text-align:center;margin-top:8px"><button class="mbtn main" onclick="E3.step=2;E3.hint=0;E3.fb=null;fx(\'tap\');keepScroll(renderGraines)">Tester les hypothèses du village →</button></div>' : btnRow('', s, 'e3hint', 'Montre-moi')}
