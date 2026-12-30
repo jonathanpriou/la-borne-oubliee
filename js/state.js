@@ -147,13 +147,13 @@ export const STEP_TITLES2 = {
 export function screenDef(id) {
   const d = FLOW.find(s => s.id === id);
   if (d) return Object.assign({ ch: 1 }, d);
-  return FLOW2.find(s => s.id === id) || FLOW3.find(s => s.id === id) || FLOW4.find(s => s.id === id) || FLOW5.find(s => s.id === id) || null;
+  return FLOW2.find(s => s.id === id) || FLOW3.find(s => s.id === id) || FLOW4.find(s => s.id === id) || FLOW5.find(s => s.id === id) || FLOW6.find(s => s.id === id) || null;
 }
 export function nextScreenAny(id) {
   const d = screenDef(id);
   if (!d) return null;
-  if (d.ch !== 2 && d.ch !== 3 && d.ch !== 4 && d.ch !== 5) return nextScreen(id);
-  const F = d.ch === 5 ? FLOW5 : d.ch === 4 ? FLOW4 : d.ch === 3 ? FLOW3 : FLOW2;
+  if (d.ch !== 2 && d.ch !== 3 && d.ch !== 4 && d.ch !== 5 && d.ch !== 6) return nextScreen(id);
+  const F = d.ch === 6 ? FLOW6 : d.ch === 5 ? FLOW5 : d.ch === 4 ? FLOW4 : d.ch === 3 ? FLOW3 : FLOW2;
   const i = F.findIndex(s => s.id === id);
   return i >= 0 && i < F.length - 1 ? F[i + 1].id : null;
 }
@@ -212,7 +212,7 @@ export function reset2(storage) {
 // Dernier chapitre joué, pour « Reprendre l'enquête ».
 export const LAST_KEY = 'borne-oubliee.dernier-chapitre';
 export function lastChapter(storage) {
-  try { const v = storage && storage.getItem(LAST_KEY); return v === '5' ? 5 : v === '4' ? 4 : v === '3' ? 3 : v === '2' ? 2 : 1; } catch (e) { return 1; }
+  try { const v = storage && storage.getItem(LAST_KEY); return v === '6' ? 6 : v === '5' ? 5 : v === '4' ? 4 : v === '3' ? 3 : v === '2' ? 2 : 1; } catch (e) { return 1; }
 }
 export function setLastChapter(storage, ch) {
   try { storage && storage.setItem(LAST_KEY, String(ch)); } catch (e) { /* rien */ }
@@ -227,7 +227,9 @@ export function orderOf(id) {
   const k = FLOW3.findIndex(s => s.id === id);
   if (k >= 0) return k;
   const m = FLOW4.findIndex(s => s.id === id);
-  return m >= 0 ? m : FLOW5.findIndex(s => s.id === id);
+  if (m >= 0) return m;
+  const n = FLOW5.findIndex(s => s.id === id);
+  return n >= 0 ? n : FLOW6.findIndex(s => s.id === id);
 }
 export function furthestOf(a, b) { return orderOf(b) > orderOf(a) ? b : a; }
 
@@ -488,5 +490,89 @@ export function save5(storage, state) {
 export function reset5(storage) {
   const s = Object.assign(freshState5(), { unlocked: true });
   save5(storage, s);
+  return s;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Chapitre 6 — La Dernière Page. Même principe : sauvegarde à part, ouverture à la fin du chapitre 5 ou avec son code.
+
+export const STORAGE_KEY6 = 'borne-oubliee.chapitre6.v1';
+export const UNLOCK_CODE6 = 'PLUME';
+
+export const FLOW6 = [
+  { id: 'c6-planche-1', title: 'Chapitre 6 · Planche I — le dernier billet', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-2', title: 'Chapitre 6 · Planche II — les archives', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-etape-1', title: 'Chapitre 6 · Étape 1 — le calque', kind: 'puzzle', step: 1, ch: 6, ported: true },
+  { id: 'c6-planche-3', title: 'Chapitre 6 · Planche III — la bascule', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-4', title: 'Chapitre 6 · Planche IV — Léonie', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-5', title: 'Chapitre 6 · Planche V — ce qui s\'est passé', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-6', title: 'Chapitre 6 · Planche VI — la maison Marchand', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-7', title: 'Chapitre 6 · Planche VII — Mirebourg en 1868', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-8', title: 'Chapitre 6 · Planche VIII — l\'ingénieur', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-etape-2', title: 'Chapitre 6 · Étape 2 — la déviation', kind: 'puzzle', step: 2, ch: 6, ported: true },
+  { id: 'c6-sauvegarde', title: 'Chapitre 6 · Fin de la journée et sauvegarde', kind: 'save', step: 2, ch: 6, ported: true },
+  { id: 'c6-planche-9', title: 'Chapitre 6 · Planche IX — la nuit au bureau', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-10', title: 'Chapitre 6 · Planche X — le conseil municipal', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-etape-3', title: 'Chapitre 6 · Étape 3 — répondre aux objections', kind: 'puzzle', step: 3, ch: 6, ported: true },
+  { id: 'c6-planche-11', title: 'Chapitre 6 · Planche XI — la borne sauvée', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-12', title: 'Chapitre 6 · Planche XII — les adieux', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-13', title: 'Chapitre 6 · Planche XIII — le retour', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-14', title: 'Chapitre 6 · Planche XIV — la dernière page', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-carnet', title: 'Chapitre 6 · Carnet d\'enquête', kind: 'notebook', ch: 6, ported: true }
+];
+
+export const PASSWORDS6 = {
+  'CALQUE-1': { solved: 1, resume: 'c6-planche-3' },
+  'JALON-2': { solved: 2, resume: 'c6-sauvegarde' },
+  'REGISTRE-3': { solved: 3, resume: 'c6-planche-11' }
+};
+
+export const STEP_TITLES6 = {
+  1: 'Le calque',
+  2: 'La déviation',
+  3: 'Répondre aux objections'
+};
+
+export function freshState6() {
+  return { v: 1, unlocked: false, solved: 0, screen: 'c6-planche-1', startedAt: null };
+}
+
+export function applyPassword6(state, raw) {
+  const key = normalizePassword(raw);
+  if (key === UNLOCK_CODE6) return { ok: true, key, unlock: true, state: Object.assign({}, state, { unlocked: true }) };
+  const p = PASSWORDS6[key];
+  if (!p) return { ok: false, state };
+  return { ok: true, key, state: Object.assign({}, state, { unlocked: true, solved: Math.max(state.solved || 0, p.solved), screen: p.resume, startedAt: state.startedAt || Date.now() }) };
+}
+
+export function resumeLabel6(state) {
+  if (!state || !state.unlocked || !state.startedAt) return null;
+  const i = FLOW6.findIndex(s => s.id === state.screen);
+  if (i < 0) return null;
+  const step = Math.min(3, (state.solved || 0) + 1);
+  if (state.screen === 'c6-carnet' || state.screen === 'c6-planche-14') return 'Chapitre terminé · La dernière page';
+  if (i === 0) return 'Prologue';
+  return 'Étape ' + step + ' · ' + STEP_TITLES6[step];
+}
+
+export function load6(storage) {
+  try {
+    const raw = storage && storage.getItem(STORAGE_KEY6);
+    if (!raw) return freshState6();
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1 || !FLOW6.some(d => d.id === s.screen)) return freshState6();
+    return Object.assign(freshState6(), s);
+  } catch (e) { return freshState6(); }
+}
+
+export function save6(storage, state) {
+  if (!storage) return false;
+  try { storage.setItem(STORAGE_KEY6, JSON.stringify(state)); return true; }
+  catch (e) { return false; }
+}
+
+export function reset6(storage) {
+  const s = Object.assign(freshState6(), { unlocked: true });
+  save6(storage, s);
   return s;
 }
