@@ -2,7 +2,7 @@
 // Chaque version a son propre cache, rempli d'un coup à l'installation. Une fois installée, la nouvelle
 // version prend la main aussitôt ; l'application recharge la page dès qu'elle passe sur un écran sans
 // énigme en cours, sans jamais charger un écran de la nouvelle version avec le code de l'ancienne.
-const VERSION = '9db625b5d228';
+const VERSION = '5dea101ce2e9';
 const CACHE = 'borne-oubliee-' + VERSION;
 const FILES = [
  "./",
@@ -363,6 +363,10 @@ const FILES = [
  "assets/bd/c6/C6-P5-C2.jpg",
  "assets/bd/c6/C6-P5-C3.jpg",
  "assets/bd/c6/C6-P5-C4.jpg",
+ "assets/bd/c6/C6-P5b-C1.jpg",
+ "assets/bd/c6/C6-P5b-C2.jpg",
+ "assets/bd/c6/C6-P5b-C3.jpg",
+ "assets/bd/c6/C6-P5b-C4.jpg",
  "assets/bd/c6/C6-P6-C1.jpg",
  "assets/bd/c6/C6-P6-C2.jpg",
  "assets/bd/c6/C6-P6-C3.jpg",
@@ -898,6 +902,7 @@ const FILES = [
  "js/screens/c4-carnet.js",
  "js/screens/c5-carnet.js",
  "js/screens/c6-carnet.js",
+ "js/screens/c6-frise.js",
  "js/screens/carnet.js",
  "js/screens/menu.js",
  "js/screens/planche-3.js",
@@ -977,6 +982,7 @@ const FILES = [
  "screens/c6-etape-1.html",
  "screens/c6-etape-2.html",
  "screens/c6-etape-3.html",
+ "screens/c6-frise.html",
  "screens/c6-planche-1.html",
  "screens/c6-planche-10.html",
  "screens/c6-planche-11.html",
@@ -987,6 +993,7 @@ const FILES = [
  "screens/c6-planche-3.html",
  "screens/c6-planche-4.html",
  "screens/c6-planche-5.html",
+ "screens/c6-planche-5b.html",
  "screens/c6-planche-6.html",
  "screens/c6-planche-7.html",
  "screens/c6-planche-8.html",
