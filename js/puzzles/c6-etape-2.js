@@ -1,18 +1,19 @@
 // Chapitre 6, étape 2 — La déviation : poser trois jalons pour que la voie contourne la borne
-// en respectant les quatre règles de l'ingénieur (virage, pente, cimetière, borne).
+// en respectant les règles de l'ingénieur (virage, pente, cimetière, pont) et les 20 mètres demandés pour la borne.
 import { DCLogic } from '../dc-lite.js';
 import { curve, judge, SOLUTION, W, H } from './c6-trace.js';
 
 const RULES = [
-  ['virage', 'Pas de virage plus serré que le rond du gabarit.'],
-  ['pente', 'Pas sur la colline : là où les lignes sont serrées, ça monte trop.'],
+  ['virage', 'Jamais de virage plus serré que le gabarit (le rond en haut à gauche du plan).'],
+  ['pente', 'Pas de pente : la voie ne coupe aucune courbe de niveau de la colline.'],
   ['cimetiere', 'Pas dans le cimetière.'],
-  ['borne', 'Pas dans le cercle rouge autour de la borne.']
+  ['riviere', 'Pas de pont neuf : la voie ne traverse pas la rivière.'],
+  ['borne', 'À vingt mètres de la borne : hors du cercle rouge.']
 ];
 const HINTS = [
-  'La ligne de M. Delorme passe sur la borne : il faut la contourner, par-dessus ou par-dessous.',
-  'Les courbes serrées de la colline veulent dire une pente forte. Par-dessous, attention au cimetière.',
-  'Essaie : un jalon avant la borne, un sous la borne, un après, juste au-dessus du cimetière. Et des jalons bien écartés, pour des virages larges.'
+  'Par-dessous, la rivière est trop proche de la borne : il faudrait un pont. Il faut passer par-dessus.',
+  'Par-dessus, reste entre la colline et le cercle de la borne, et passe sous le cimetière.',
+  'Essaie : un jalon à gauche un peu au-dessus des rails, un juste au-dessus du cercle de la borne, un à droite sous le cimetière. Écarte bien les jalons, pour des virages larges.'
 ];
 const path = pts => pts.length ? 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') : '';
 
@@ -24,11 +25,11 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, placed = s.j.filter(Boolean), full = placed.length === 3;
     const pts = full ? curve(placed) : [], bad = full ? judge(pts) : null;
-    const badIdx = bad ? new Set([].concat(bad.virage, bad.pente, bad.cimetiere, bad.borne)) : new Set();
+    const badIdx = bad ? new Set([].concat(bad.virage, bad.pente, bad.cimetiere, bad.riviere, bad.borne)) : new Set();
     // segments fautifs, à surligner en rouge
     let badPath = '';
     pts.forEach((p, i) => { if (badIdx.has(i) && i > 0) badPath += 'M' + pts[i - 1][0].toFixed(1) + ' ' + pts[i - 1][1].toFixed(1) + ' L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' '; });
-    let archi = 'Trois jalons, quatre règles. Et la borne reste où elle est.';
+    let archi = 'Trois jalons, cinq règles. Et la borne reste où elle est.';
     if (s.msg) archi = s.msg;
     if (s.solved) archi = 'Un détour de vingt mètres. Pour une pierre de dix-huit siècles, c\'est donné.';
     return {
@@ -70,8 +71,9 @@ class Component extends DCLogic {
     if (placed.length < 3) { this.setState({ msg: 'Il reste ' + (3 - placed.length) + ' jalon' + (placed.length === 2 ? '' : 's') + ' à poser sur le plan.' }); return; }
     const bad = judge(curve(placed));
     if (bad.borne.length) { this.setState({ msg: 'M. Delorme : « Votre voie passe encore sur le caillou, mademoiselle. »' }); return; }
+    if (bad.riviere.length) { this.setState({ msg: 'M. Delorme : « Un pont neuf ? Vous savez ce que coûte un pont, mademoiselle ? »' }); return; }
     if (bad.cimetiere.length) { this.setState({ msg: 'M. Delorme : « Dans le cimetière ? Le maire ne signera jamais. »' }); return; }
-    if (bad.pente.length) { this.setState({ msg: 'M. Delorme : « Là, ça grimpe ! Ma locomotive n\'est pas une chèvre. »' }); return; }
+    if (bad.pente.length) { this.setState({ msg: 'M. Delorme : « Là, vous coupez les courbes de niveau : ça grimpe ! Ma locomotive n\'est pas une chèvre. »' }); return; }
     if (bad.virage.length) { this.setState({ msg: 'M. Delorme : « Ce virage est trop serré : mon train déraillerait. »' }); return; }
     this.setState({ solved: true, msg: null });
   }

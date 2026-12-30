@@ -1,10 +1,17 @@
 // Géométrie de l'énigme de la déviation (chapitre 6, étape 2), partagée par la version classique et la version immersive.
 // Coordonnées dans l'image du plan (E6-2-PLAN.jpg, 1248 x 832).
 export const W = 1248, H = 832;
-export const A = [258, 415], B = [990, 415], BORNE = [623, 415], R_BORNE = 75;  // 75 unités = 15 m sur le plan
-export const HILL = { cx: 450, cy: 195, rx: 185, ry: 120 };                       // courbes serrées : pente forte
-export const CIM = [[657, 570], [848, 500], [912, 640], [722, 715]];               // mur du cimetière
-export const R_MIN = 150;                                                          // rayon du gabarit
+export const A = [258, 418], B = [990, 418], BORNE = [623, 418], R_BORNE = 125;  // 125 unités = 20 m sur le plan
+// courbes de niveau de la colline (contour extérieur) : on ne coupe aucune courbe
+export const HILL = [[262, 230], [290, 299], [320, 309], [350, 311], [380, 327], [410, 343], [440, 346], [470, 337], [500, 320], [530, 294], [560, 270], [600, 265], [650, 258], [700, 220], [710, 150], [660, 80], [560, 45], [440, 40], [330, 80], [270, 150]];
+export const CIM = [[772, 268], [858, 178], [1012, 236], [935, 362]];               // mur du cimetière
+// rive nord de la rivière (y en fonction de x) : au-delà, il faudrait un pont
+const BANK = [[0, 508], [104, 506], [156, 502], [208, 507], [260, 490], [312, 478], [364, 479], [416, 508], [468, 527], [520, 532], [572, 548], [624, 554], [676, 527], [728, 518], [780, 495], [832, 483], [884, 489], [936, 500], [988, 519], [1040, 531], [1092, 535], [1144, 527], [1196, 524], [1248, 524]];
+export function bank(x) {
+  for (let i = 1; i < BANK.length; i++) if (x <= BANK[i][0]) { const [x0, y0] = BANK[i - 1], [x1, y1] = BANK[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+  return 524;
+}
+export const R_MIN = 115;                                                          // rayon du gabarit
 
 // Courbe de Catmull-Rom centripète passant par le départ, les jalons (triés de gauche à droite) et l'arrivée.
 export function curve(jalons) {
@@ -37,9 +44,10 @@ function inPoly(p, poly) {
 
 // Règles : renvoie, pour chaque règle, les indices des points fautifs.
 export function judge(pts) {
-  const bad = { virage: [], pente: [], cimetiere: [], borne: [] };
+  const bad = { virage: [], pente: [], cimetiere: [], borne: [], riviere: [] };
   pts.forEach((p, i) => {
-    if (((p[0] - HILL.cx) / HILL.rx) ** 2 + ((p[1] - HILL.cy) / HILL.ry) ** 2 < 1) bad.pente.push(i);
+    if (inPoly(p, HILL)) bad.pente.push(i);
+    if (p[1] > bank(p[0])) bad.riviere.push(i);
     if (inPoly(p, CIM)) bad.cimetiere.push(i);
     if (Math.hypot(p[0] - BORNE[0], p[1] - BORNE[1]) < R_BORNE) bad.borne.push(i);
     if (i >= 3 && i < pts.length - 3) {
@@ -52,4 +60,4 @@ export function judge(pts) {
   });
   return bad;
 }
-export const SOLUTION = [[420, 470], [623, 505], [820, 465]];
+export const SOLUTION = [[399, 384], [640, 277], [867, 358]];
