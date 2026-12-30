@@ -56,7 +56,7 @@ window.addEventListener('resize', fit);
 fit();
 
 // Écrans qui ont un script à eux ; les autres n'ont que des liens.
-const CONTROLLERS = new Set(['menu', 'planche-3', 'carnet', 'c2-carnet', 'c3-carnet', 'c4-carnet', 'c5-carnet', 'c6-carnet']);
+const CONTROLLERS = new Set(['menu', 'planche-3', 'carnet', 'c2-carnet', 'c3-carnet', 'c4-carnet', 'c5-carnet', 'c6-carnet', 'c6-frise']);
 
 const fragments = {};
 async function fragment(id) {
@@ -115,7 +115,7 @@ async function render(id) {
   if (id === 'c3-carnet' && app.state.screen === 'c3-planche-11') app.saveState({ screen: 'c3-carnet' });
   if (id === 'c4-carnet' && app.state.screen === 'c4-planche-10') app.saveState({ screen: 'c4-carnet' });
   if (id === 'c5-carnet' && app.state.screen === 'c5-planche-13') app.saveState({ screen: 'c5-carnet' });
-  if (id === 'c6-carnet' && app.state.screen === 'c6-planche-14') app.saveState({ screen: 'c6-carnet' });
+  if (id === 'c6-carnet' && (app.state.screen === 'c6-planche-14' || app.state.screen === 'c6-frise')) app.saveState({ screen: 'c6-carnet' });
   const html = await fragment(id);
   if (app.current !== id) return; // une autre navigation est passée entre-temps
   stage.innerHTML = html || '';

@@ -506,6 +506,7 @@ export const FLOW6 = [
   { id: 'c6-planche-3', title: 'Chapitre 6 · Planche III — la bascule', kind: 'comic', ch: 6, ported: true },
   { id: 'c6-planche-4', title: 'Chapitre 6 · Planche IV — Léonie', kind: 'comic', ch: 6, ported: true },
   { id: 'c6-planche-5', title: 'Chapitre 6 · Planche V — ce qui s\'est passé', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-planche-5b', title: 'Chapitre 6 · Planche V bis — L\'Ombre', kind: 'comic', ch: 6, ported: true },
   { id: 'c6-planche-6', title: 'Chapitre 6 · Planche VI — la maison Marchand', kind: 'comic', ch: 6, ported: true },
   { id: 'c6-planche-7', title: 'Chapitre 6 · Planche VII — Mirebourg en 1868', kind: 'comic', ch: 6, ported: true },
   { id: 'c6-planche-8', title: 'Chapitre 6 · Planche VIII — l\'ingénieur', kind: 'comic', ch: 6, ported: true },
@@ -518,6 +519,7 @@ export const FLOW6 = [
   { id: 'c6-planche-12', title: 'Chapitre 6 · Planche XII — les adieux', kind: 'comic', ch: 6, ported: true },
   { id: 'c6-planche-13', title: 'Chapitre 6 · Planche XIII — le retour', kind: 'comic', ch: 6, ported: true },
   { id: 'c6-planche-14', title: 'Chapitre 6 · Planche XIV — la dernière page', kind: 'comic', ch: 6, ported: true },
+  { id: 'c6-frise', title: 'Chapitre 6 · Frise — les six époques du carnet', kind: 'comic', ch: 6, ported: true },
   { id: 'c6-carnet', title: 'Chapitre 6 · Carnet d\'enquête', kind: 'notebook', ch: 6, ported: true }
 ];
 
@@ -550,7 +552,7 @@ export function resumeLabel6(state) {
   const i = FLOW6.findIndex(s => s.id === state.screen);
   if (i < 0) return null;
   const step = Math.min(3, (state.solved || 0) + 1);
-  if (state.screen === 'c6-carnet' || state.screen === 'c6-planche-14') return 'Chapitre terminé · La dernière page';
+  if (state.screen === 'c6-carnet' || state.screen === 'c6-planche-14' || state.screen === 'c6-frise') return 'Chapitre terminé · La dernière page';
   if (i === 0) return 'Prologue';
   return 'Étape ' + step + ' · ' + STEP_TITLES6[step];
 }
