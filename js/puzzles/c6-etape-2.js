@@ -12,8 +12,8 @@ const RULES = [
 ];
 const HINTS = [
   'Par-dessous, la rivière est trop proche de la borne : il faudrait un pont. Il faut passer par-dessus.',
-  'Par-dessus, reste entre la colline et le cercle de la borne, et passe sous le cimetière.',
-  'Essaie : un jalon à gauche un peu au-dessus des rails, un juste au-dessus du cercle de la borne, un à droite sous le cimetière. Écarte bien les jalons, pour des virages larges.'
+  'Par-dessus, reste entre la colline et le cercle de la borne, puis redescends vers l’arrivée.',
+  'Essaie : un jalon à gauche un peu au-dessus des rails, un juste au-dessus du cercle de la borne, un à droite, à mi-chemin de l’arrivée. Écarte bien les jalons, pour des virages larges.'
 ];
 const path = pts => pts.length ? 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') : '';
 
