@@ -1,7 +1,7 @@
 // Chapitre 6 — la frise finale : ranger les six pages du carnet dans l'ordre du temps.
 // Les cartes sont présentées dans l'ordre des chapitres ; l'enfant les touche de la plus ancienne à la plus récente.
 const PAGES = [
-  { ch: 1, img: 'assets/bd/P6-C1.jpg', name: 'Les Romains', date: 'vers 200 apr. J.-C.', learn: 'Une voie romaine et sa borne : MIREBVRGVM, 12 milles.' },
+  { ch: 1, img: 'assets/bd/P6-C1.jpg', name: 'Les Romains', date: 'vers 225 apr. J.-C.', learn: 'Une voie romaine et sa borne : MIREBVRGVM, 12 milles.' },
   { ch: 2, img: 'assets/bd/c2/C2-P5b-C1.jpg', name: 'La Révolution', date: 'juillet 1790', learn: 'La fête de la Fédération et le serment sur la place.' },
   { ch: 3, img: 'assets/bd/c3/E-CHATELARD.jpg', name: 'Les Gaulois', date: '52 av. J.-C.', learn: 'L\'oppidum du Châtelard, ses artisans et son bronze.' },
   { ch: 4, img: 'assets/bd/c4/E-VILLAGE.jpg', name: 'Les premiers paysans', date: 'vers 3800 av. J.-C.', learn: 'On sème au printemps, quand le soleil se lève plein est.' },
